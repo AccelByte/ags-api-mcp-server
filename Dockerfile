@@ -19,7 +19,7 @@ RUN pnpm run build
 RUN pnpm prune --prod
 
 # Runtime stage
-FROM node:24-alpine
+FROM public.ecr.aws/c0i0b4n8/accelbyte/base-images/node-24:1.0.1-alpine3.23
 WORKDIR /app
 
 RUN apk add --no-cache curl
