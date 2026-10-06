@@ -1356,7 +1356,7 @@
         },
         "summary": "To list integration configurations",
         "tags": [
-          "Admin Integration Configurations"
+          "[Admin] Integration Configurations"
         ],
         "x-operationid": "inventory/admin/integrations/v1/list",
         "x-security": [
@@ -1419,7 +1419,7 @@
         },
         "summary": "To create integration configuration",
         "tags": [
-          "Admin Integration Configurations"
+          "[Admin] Integration Configurations"
         ],
         "x-operationid": "inventory/admin/integrations/v1/create",
         "x-security": [
@@ -1497,7 +1497,7 @@
         },
         "summary": "To update integration configuration",
         "tags": [
-          "Admin Integration Configurations"
+          "[Admin] Integration Configurations"
         ],
         "x-operationid": "inventory/admin/integrations/v1/update",
         "x-security": [
@@ -1575,7 +1575,7 @@
         },
         "summary": "To update status integration configuration to be active / not active ",
         "tags": [
-          "Admin Integration Configurations"
+          "[Admin] Integration Configurations"
         ],
         "x-operationid": "inventory/admin/integrations/v1/update-status",
         "x-security": [
@@ -1668,7 +1668,7 @@
         },
         "summary": "To list all inventories",
         "tags": [
-          "Admin Inventories"
+          "[Admin] Inventories"
         ],
         "x-operationid": "inventory/admin/inventories/v1/list",
         "x-security": [
@@ -1725,7 +1725,7 @@
         },
         "summary": "To create inventory",
         "tags": [
-          "Admin Inventories"
+          "[Admin] Inventories"
         ],
         "x-operationid": "inventory/admin/inventories/v1/create",
         "x-security": [
@@ -1794,7 +1794,7 @@
         },
         "summary": "To delete inventory",
         "tags": [
-          "Admin Inventories"
+          "[Admin] Inventories"
         ],
         "x-operationid": "inventory/admin/inventories/v1/delete",
         "x-security": [
@@ -1856,7 +1856,7 @@
         },
         "summary": "To get an inventory",
         "tags": [
-          "Admin Inventories"
+          "[Admin] Inventories"
         ],
         "x-operationid": "inventory/admin/inventories/v1/get",
         "x-security": [
@@ -1926,7 +1926,7 @@
         },
         "summary": "To update inventory",
         "tags": [
-          "Admin Inventories"
+          "[Admin] Inventories"
         ],
         "x-operationid": "inventory/admin/inventories/v1/update",
         "x-security": [
@@ -2023,7 +2023,7 @@
         },
         "summary": "To list all items",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/list",
         "x-security": [
@@ -2101,7 +2101,7 @@
         },
         "summary": "To get an item",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/get",
         "x-security": [
@@ -2188,7 +2188,7 @@
         },
         "summary": "To list inventory configurations",
         "tags": [
-          "Admin Inventory Configurations"
+          "[Admin] Inventory Configurations"
         ],
         "x-operationid": "inventory/admin/inventory-definitions/v1/list",
         "x-security": [
@@ -2251,7 +2251,7 @@
         },
         "summary": "To create inventory configuration",
         "tags": [
-          "Admin Inventory Configurations"
+          "[Admin] Inventory Configurations"
         ],
         "x-operationid": "inventory/admin/inventory-definitions/v1/create",
         "x-security": [
@@ -2312,7 +2312,7 @@
         },
         "summary": "To delete inventory configuration",
         "tags": [
-          "Admin Inventory Configurations"
+          "[Admin] Inventory Configurations"
         ],
         "x-operationid": "inventory/admin/inventory-definitions/v1/delete",
         "x-security": [
@@ -2374,7 +2374,7 @@
         },
         "summary": "To get inventory configuration",
         "tags": [
-          "Admin Inventory Configurations"
+          "[Admin] Inventory Configurations"
         ],
         "x-operationid": "inventory/admin/inventory-definitions/v1/get",
         "x-security": [
@@ -2450,7 +2450,7 @@
         },
         "summary": "To update inventory configuration",
         "tags": [
-          "Admin Inventory Configurations"
+          "[Admin] Inventory Configurations"
         ],
         "x-operationid": "inventory/admin/inventory-definitions/v1/update",
         "x-security": [
@@ -2528,7 +2528,7 @@
         },
         "summary": "To list itemtypes",
         "tags": [
-          "Admin Item Types"
+          "[Admin] Item Types"
         ],
         "x-operationid": "inventory/admin/item-types/v1/list",
         "x-security": [
@@ -2591,7 +2591,7 @@
         },
         "summary": "To create an itemtype",
         "tags": [
-          "Admin Item Types"
+          "[Admin] Item Types"
         ],
         "x-operationid": "inventory/admin/item-types/v1/create",
         "x-security": [
@@ -2646,7 +2646,7 @@
         },
         "summary": "To delete an item type",
         "tags": [
-          "Admin Item Types"
+          "[Admin] Item Types"
         ],
         "x-operationid": "inventory/admin/item-types/v1/delete",
         "x-security": [
@@ -2730,7 +2730,7 @@
         },
         "summary": "To list tags",
         "tags": [
-          "Admin Tags"
+          "[Admin] Tags"
         ],
         "x-operationid": "inventory/admin/tags/v1/list",
         "x-security": [
@@ -2793,7 +2793,7 @@
         },
         "summary": "To create a tag",
         "tags": [
-          "Admin Tags"
+          "[Admin] Tags"
         ],
         "x-operationid": "inventory/admin/tags/v1/create",
         "x-security": [
@@ -2848,7 +2848,7 @@
         },
         "summary": "To delete a tag",
         "tags": [
-          "Admin Tags"
+          "[Admin] Tags"
         ],
         "x-operationid": "inventory/admin/tags/v1/delete",
         "x-security": [
@@ -2933,7 +2933,7 @@
         },
         "summary": "To consume item",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/consume-user",
         "x-security": [
@@ -3018,7 +3018,7 @@
         },
         "summary": "To bulk remove items",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/bulk-remove",
         "x-security": [
@@ -3107,7 +3107,7 @@
         },
         "summary": "To save item to specific inventory",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/add",
         "x-security": [
@@ -3190,7 +3190,7 @@
         },
         "summary": "To bulk update items",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/bulk-update",
         "x-security": [
@@ -3293,7 +3293,7 @@
         },
         "summary": "Bulk save items to specific inventory",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/bulk-add",
         "x-security": [
@@ -3387,7 +3387,7 @@
         },
         "summary": "To update user inventories by inventory code",
         "tags": [
-          "Admin Inventories"
+          "[Admin] Inventories"
         ],
         "x-operationid": "inventory/admin/inventories/v1/update-user",
         "x-security": [
@@ -3453,7 +3453,7 @@
         },
         "summary": "To save item",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/add-user",
         "x-security": [
@@ -3549,7 +3549,7 @@
         },
         "summary": "Bulk save items to inventory",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/bulk-add-user",
         "x-security": [
@@ -3622,7 +3622,7 @@
         },
         "summary": "To sync user's entitlements to e-commerce",
         "tags": [
-          "Admin Items"
+          "[Admin] Items"
         ],
         "x-operationid": "inventory/admin/items/v1/sync-entitlements",
         "x-security": [
@@ -3697,7 +3697,7 @@
         },
         "summary": "To validate user inventory capacity when purchase ecommerce item",
         "tags": [
-          "Admin Inventories"
+          "[Admin] Inventories"
         ],
         "x-operationid": "inventory/admin/inventories/v1/check-purchasable",
         "x-security": [
@@ -3787,7 +3787,7 @@
         },
         "summary": "To list inventory configurations",
         "tags": [
-          "Public Inventory Configurations"
+          "[Public] Inventory Configurations"
         ],
         "x-operationid": "inventory/public/inventory-definitions/v1/list",
         "x-errorCodes": {}
@@ -3861,7 +3861,7 @@
         },
         "summary": "To list item types",
         "tags": [
-          "Public Item Types"
+          "[Public] Item Types"
         ],
         "x-operationid": "inventory/public/item-types/v1/list",
         "x-errorCodes": {}
@@ -3935,7 +3935,7 @@
         },
         "summary": "To list tags",
         "tags": [
-          "Public Tags"
+          "[Public] Tags"
         ],
         "x-operationid": "inventory/public/tags/v1/list",
         "x-errorCodes": {}
@@ -4015,7 +4015,7 @@
         },
         "summary": "To list all my inventories",
         "tags": [
-          "Public Inventories"
+          "[Public] Inventories"
         ],
         "x-operationid": "inventory/public/inventories/v1/list",
         "x-errorCodes": {}
@@ -4083,7 +4083,7 @@
         },
         "summary": "To consume item",
         "tags": [
-          "Public Items"
+          "[Public] Items"
         ],
         "x-operationid": "inventory/public/items/v1/consume-my",
         "x-errorCodes": {}
@@ -4157,7 +4157,7 @@
         },
         "summary": "To bulk remove items",
         "tags": [
-          "Public Items"
+          "[Public] Items"
         ],
         "x-operationid": "inventory/public/items/v1/bulk-remove-my",
         "x-errorCodes": {}
@@ -4248,7 +4248,7 @@
         },
         "summary": "To list all items",
         "tags": [
-          "Public Items"
+          "[Public] Items"
         ],
         "x-operationid": "inventory/public/items/v1/list",
         "x-errorCodes": {}
@@ -4320,7 +4320,7 @@
         },
         "summary": "To bulk update items",
         "tags": [
-          "Public Items"
+          "[Public] Items"
         ],
         "x-operationid": "inventory/public/items/v1/bulk-update-my",
         "x-errorCodes": {}
@@ -4382,7 +4382,7 @@
         },
         "summary": "To move items between my inventories",
         "tags": [
-          "Public Items"
+          "[Public] Items"
         ],
         "x-operationid": "inventory/public/items/v1/move-my",
         "x-errorCodes": {}
@@ -4456,7 +4456,7 @@
         },
         "summary": "To get an item",
         "tags": [
-          "Public Items"
+          "[Public] Items"
         ],
         "x-operationid": "inventory/public/items/v1/get",
         "x-errorCodes": {}

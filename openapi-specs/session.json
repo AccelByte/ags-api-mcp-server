@@ -1421,8 +1421,7 @@
             ],
             "in": "query",
             "name": "statusV2",
-            "type": "string",
-            "x-enum-ignore": true
+            "type": "string"
           },
           {
             "description": "end of game session creation time range in RFC 3339 format e.g. 2022-10-21T07:20:50Z",
