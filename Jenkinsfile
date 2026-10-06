@@ -18,7 +18,7 @@ imageName = 'ags-api-mcp-server'
 
 pipeline {
   agent {
-    label "extend-builder-ci"
+    label "extend-builder-ci && linux-amd64"
   }
   stages {
     stage('Prepare') {
