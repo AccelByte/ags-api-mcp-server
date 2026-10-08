@@ -510,7 +510,7 @@ export class OpenApiTools {
       // The facade stamps the merged analytics catalog it served. Remembering
       // it here is what lets a later submit on this session say which catalog
       // revision the model actually read.
-      if (operation.specName === "afs") {
+      if (this.isAfsSpec(operation.specName)) {
         recordContextVersion(
           args.pathParams?.namespace,
           response.headers?.["x-context-version"],
@@ -1528,6 +1528,15 @@ export class OpenApiTools {
   }
 
   /**
+   * Whether a spec is the AFS facade. Spec names are slugified from the
+   * document title (`athena-facade-poc`), so match through the `afs` alias
+   * rather than comparing the raw name.
+   */
+  private isAfsSpec(specName: string): boolean {
+    return this.specLookup.get("afs") === specName;
+  }
+
+  /**
    * AFS endpoints that execute SQL and therefore produce a corpus entry.
    * `pinned-queries/{id}/refresh` re-runs a pinned query's SQL, so it needs
    * the same attribution as a fresh submit; `queries/estimate` does not
@@ -1539,7 +1548,7 @@ export class OpenApiTools {
     path: string;
   }): boolean {
     return (
-      operation.specName === "afs" &&
+      this.isAfsSpec(operation.specName) &&
       operation.method === "POST" &&
       /\/(?:queries|pinned-queries\/\{[^}]+\}\/refresh)$/.test(operation.path)
     );

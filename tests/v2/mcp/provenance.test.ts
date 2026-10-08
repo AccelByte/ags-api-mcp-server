@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 const afsSpec = `openapi: 3.0.0
-info: { title: AFS, version: 1.0.0 }
+info: { title: Athena Facade POC, version: 1.0.0 }
 servers: [{ url: https://afs.invalid }]
 paths:
   /afs/v1/admin/namespaces/{namespace}/context:
