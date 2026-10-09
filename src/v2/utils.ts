@@ -175,4 +175,43 @@ function deriveBaseUrl(
   return fallbackUrl || "https://development.accelbyte.io";
 }
 
-export { maskToken, jsonRPCError, logError, deriveBaseUrl };
+/**
+ * Origin from `deriveBaseUrl` plus the configured URL's path. With `appending`,
+ * the trailing slash is dropped so a following segment can't produce `//`.
+ */
+function derivePublicResourceBase(
+  req: Parameters<typeof deriveBaseUrl>[0],
+  configuredUrl: string | undefined,
+  options: { allowHostedContext: boolean; appending: boolean },
+): string {
+  const derived = deriveBaseUrl(req, configuredUrl, {
+    allowHostedContext: options.allowHostedContext,
+  });
+
+  let origin: string;
+  let path: string;
+  try {
+    origin = new URL(derived).origin;
+    // URL reports an empty path as "/"; keep what the operator wrote.
+    const configuredPath = configuredUrl ? new URL(configuredUrl).pathname : "";
+    path =
+      configuredPath === "/" && !configuredUrl!.endsWith("/")
+        ? ""
+        : configuredPath;
+  } catch {
+    return options.appending ? derived.replace(/\/+$/, "") : derived;
+  }
+
+  if (options.appending) {
+    path = path.replace(/\/+$/, "");
+  }
+  return `${origin}${path}`;
+}
+
+export {
+  maskToken,
+  jsonRPCError,
+  logError,
+  deriveBaseUrl,
+  derivePublicResourceBase,
+};

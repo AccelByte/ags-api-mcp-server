@@ -1410,3 +1410,138 @@ describe("version.json when MCP is mounted at the web root", () => {
     assert.equal(((await res.json()) as { version: string }).version, "9.9.9");
   });
 });
+
+describe("advertised URLs keep the configured path behind a trusted proxy", () => {
+  type Mode = "trusted" | "untrusted" | "direct";
+
+  async function withApp(
+    mode: Mode,
+    serverUrl: string,
+    mcpPath: string,
+    run: (base: string, headers: Record<string, string>) => Promise<void>,
+  ): Promise<void> {
+    const app = express();
+    if (mode === "trusted") app.set("trust proxy", "loopback");
+    app.use(express.json());
+    registerOAuthRoutes(app, serverUrl, AGS_BASE_URL, {
+      hostedMode: false,
+      mcpPath,
+    });
+    registerMcpRoutes(
+      app,
+      async () => {
+        throw new Error("factory should not be called for unauthenticated 401");
+      },
+      {
+        path: mcpPath,
+        enableAuth: true,
+        defaultAgsBaseUrl: AGS_BASE_URL,
+        mcpServerUrl: serverUrl,
+        hostedMode: false,
+      },
+    );
+    const headers: Record<string, string> =
+      mode === "direct"
+        ? {}
+        : { "X-Forwarded-Host": "public.example", "X-Forwarded-Proto": "https" };
+
+    const srv = await new Promise<http.Server>((resolve) => {
+      const s = app.listen(0, "127.0.0.1", () => resolve(s));
+    });
+    try {
+      const addr = srv.address() as { port: number };
+      await run(`http://127.0.0.1:${addr.port}`, headers);
+    } finally {
+      await new Promise<void>((resolve) => srv.close(() => resolve()));
+    }
+  }
+
+  async function resourceAt(
+    base: string,
+    path: string,
+    headers: Record<string, string>,
+  ): Promise<string> {
+    const res = await fetch(`${base}${path}`, { headers });
+    assert.equal(res.status, 200);
+    return ((await res.json()) as { resource: string }).resource;
+  }
+
+  async function resourceMetadataAt(
+    base: string,
+    mcpPath: string,
+    headers: Record<string, string>,
+  ): Promise<string> {
+    const res = await fetch(`${base}${mcpPath}`, {
+      method: "POST",
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+    });
+    assert.equal(res.status, 401);
+    const match = res.headers
+      .get("www-authenticate")!
+      .match(/resource_metadata="([^"]+)"/);
+    return match![1];
+  }
+
+  const rootCases: [Mode, string][] = [
+    ["trusted", "https://public.example/"],
+    ["untrusted", "https://internal.example/"],
+    ["direct", "https://internal.example/"],
+  ];
+  for (const [mode, expected] of rootCases) {
+    test(`root mount keeps the configured trailing slash (${mode})`, async () => {
+      await withApp(mode, "https://internal.example/", "/", async (base, h) => {
+        assert.equal(
+          await resourceAt(base, "/.well-known/oauth-protected-resource", h),
+          expected,
+        );
+      });
+    });
+  }
+
+  const subPathCases: [Mode, string][] = [
+    ["trusted", "https://public.example/base"],
+    ["untrusted", "https://internal.example/base"],
+    ["direct", "https://internal.example/base"],
+  ];
+  for (const [mode, prefix] of subPathCases) {
+    test(`sub-path deployment keeps the sub-path (${mode})`, async () => {
+      await withApp(mode, "https://internal.example/base", "/mcp", async (base, h) => {
+        assert.equal(
+          await resourceAt(base, "/.well-known/oauth-protected-resource/mcp", h),
+          `${prefix}/mcp`,
+        );
+        assert.equal(
+          await resourceAt(
+            base,
+            "/.well-known/oauth-protected-resource/mcp/myns",
+            h,
+          ),
+          `${prefix}/mcp/myns`,
+        );
+        assert.equal(
+          await resourceMetadataAt(base, "/mcp", h),
+          `${prefix}/.well-known/oauth-protected-resource/mcp`,
+        );
+      });
+    });
+  }
+
+  test("resource_metadata has no double slash and agrees with resource", async () => {
+    await withApp("direct", "https://mcp.example/", "/mcp", async (base, h) => {
+      const metadataUrl = await resourceMetadataAt(base, "/mcp", h);
+      assert.equal(
+        metadataUrl,
+        "https://mcp.example/.well-known/oauth-protected-resource/mcp",
+      );
+      assert.equal(
+        await resourceAt(base, new URL(metadataUrl).pathname, h),
+        "https://mcp.example/mcp",
+      );
+    });
+  });
+});

@@ -8,7 +8,7 @@ import { OAuthProtectedResourceMetadata } from "@modelcontextprotocol/sdk/shared
 import log from "../logger.js";
 import { downstreamUserAgent } from "../mcp/provenance.js";
 import { assertNotPrivateUrl } from "../ssrf-guard.js";
-import { deriveBaseUrl } from "../utils.js";
+import { deriveBaseUrl, derivePublicResourceBase } from "../utils.js";
 
 /**
  * Simple in-memory cache for authorization server metadata.
@@ -452,27 +452,10 @@ function registerOAuthRoutes(
     // `resource` stays host-aware by contrast: RFC 9728 requires it to match
     // the public URL the client actually connected to. There is no same-origin
     // requirement between the two fields.
-    //
-    // Normalized on the same grounds as the issuer, and only on the configured
-    // fallback — the forwarded-host branch already yields a bare origin. A
-    // configured `https://mcp.example/` otherwise advertised
-    // `https://mcp.example//mcp`, and RFC 9728 §3.3 has the client discard
-    // metadata whose `resource` is not identical to the URL it requested. Not
-    // reduced to an origin the way the issuer is: a deployment mounted under a
-    // sub-path legitimately carries that path here.
-    //
-    // Stripped only when something is appended. At a root mount
-    // (`MCP_PATH="/"`) with no namespace nothing is, and the configured value
-    // is then the whole answer — normalizing `https://mcp.example/` down to
-    // `https://mcp.example` there would advertise a resource that is not
-    // identical to the URL the client requested, which is the very failure
-    // this normalization exists to prevent.
-    const appendsToResourceBase = Boolean(mcpBasePath) || Boolean(namespace);
-    const resourceBaseUrl = deriveBaseUrl(
-      req,
-      appendsToResourceBase ? normalizedResourceServerUrl : resourceServerUrl,
-      { allowHostedContext: !hostedMode },
-    );
+    const resourceBaseUrl = derivePublicResourceBase(req, resourceServerUrl, {
+      allowHostedContext: !hostedMode,
+      appending: Boolean(mcpBasePath) || Boolean(namespace),
+    });
 
     const protectedResourceUrl = namespace
       ? `${resourceBaseUrl}${mcpBasePath}/${namespace}`

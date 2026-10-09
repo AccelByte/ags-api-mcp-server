@@ -14,7 +14,7 @@ import setAuthFromToken, {
 } from "../auth/middleware.js";
 import log from "../logger.js";
 import securityLog from "../security-logger.js";
-import { jsonRPCError, logError, deriveBaseUrl } from "../utils.js";
+import { jsonRPCError, logError, derivePublicResourceBase } from "../utils.js";
 import { getPlaybookVersion } from "./prompts/playbooks.js";
 import { recallSession, rememberSession } from "./session-cache.js";
 import { clientUserAgent, runWithRequestProvenance } from "./provenance.js";
@@ -195,9 +195,11 @@ function registerMcpRoutes(
       // RFC 9728 inserts the protected-resource well-known path before the
       // complete MCP resource path. For example, /mcp/foundations maps to
       // /.well-known/oauth-protected-resource/mcp/foundations.
-      const baseUrl = deriveBaseUrl(req, mcpServerUrl || defaultAgsBaseUrl, {
-        allowHostedContext: !hostedMode,
-      });
+      const baseUrl = derivePublicResourceBase(
+        req,
+        mcpServerUrl || defaultAgsBaseUrl,
+        { allowHostedContext: !hostedMode, appending: true },
+      );
       const resourcePath = namespace
         ? `${mcpBasePath}/${namespace}`
         : mcpBasePath;

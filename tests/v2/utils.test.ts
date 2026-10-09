@@ -4,7 +4,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 
-import { deriveBaseUrl } from "../../src/v2/utils.js";
+import { deriveBaseUrl, derivePublicResourceBase } from "../../src/v2/utils.js";
 
 // Minimal request double for deriveBaseUrl with a trusted proxy peer, so the
 // forwarded-header branch (and its port-inclusion logic) is exercised.
@@ -95,6 +95,51 @@ describe("deriveBaseUrl forwarded-port handling", () => {
         }),
       ),
       "https://api.example.com:9000",
+    );
+  });
+});
+
+describe("derivePublicResourceBase", () => {
+  const forwarded = trustedProxyReq({
+    "x-forwarded-host": "public.example",
+    "x-forwarded-proto": "https",
+  });
+  const direct = trustedProxyReq({});
+
+  const cases: [string, ReturnType<typeof trustedProxyReq>, string, boolean, string][] = [
+    ["root with slash, nothing appended", forwarded, "https://internal/", false, "https://public.example/"],
+    ["root without slash, nothing appended", forwarded, "https://internal", false, "https://public.example"],
+    ["root with slash, appending", forwarded, "https://internal/", true, "https://public.example"],
+    ["sub-path, appending", forwarded, "https://internal/base", true, "https://public.example/base"],
+    ["sub-path with slash, appending", forwarded, "https://internal/base/", true, "https://public.example/base"],
+    ["sub-path with slash, nothing appended", forwarded, "https://internal/base/", false, "https://public.example/base/"],
+    ["direct request uses the configured URL", direct, "https://internal/base/", true, "https://internal/base"],
+  ];
+
+  for (const [name, req, configured, appending, expected] of cases) {
+    test(name, () => {
+      assert.equal(
+        derivePublicResourceBase(req, configured, {
+          allowHostedContext: false,
+          appending,
+        }),
+        expected,
+      );
+    });
+  }
+
+  test("keeps a non-default forwarded port", () => {
+    const req = trustedProxyReq({
+      "x-forwarded-host": "public.example",
+      "x-forwarded-proto": "https",
+      "x-forwarded-port": "8443",
+    });
+    assert.equal(
+      derivePublicResourceBase(req, "https://internal/base", {
+        allowHostedContext: false,
+        appending: true,
+      }),
+      "https://public.example:8443/base",
     );
   });
 });
