@@ -1,4 +1,12 @@
-import { test, describe, before, after } from "node:test";
+import {
+  test,
+  describe,
+  before,
+  after,
+  beforeEach,
+  afterEach,
+  mock,
+} from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import http from "node:http";
@@ -8,6 +16,7 @@ import setAuthFromToken, {
   setJwksUriCacheForTests,
   clearJwksUriCacheForTests,
 } from "../../../src/v2/auth/middleware.js";
+import securityLog from "../../../src/v2/security-logger.js";
 
 // ---------------------------------------------------------------------------
 // Helpers: generate an RSA key pair and build a minimal JWKS endpoint
@@ -498,5 +507,127 @@ describe("setAuthFromToken - allowParentDomainIssuer end-to-end (JWKS-verified)"
 
     assert.equal(nextCalled, false, "next() must NOT be called when flag is off");
     assert.equal(res.statusCode, 401);
+  });
+});
+
+describe("discoverJwksUri jwks_uri SSRF guard", () => {
+  const realFetch = globalThis.fetch;
+  const realCrossDomain = process.env.ALLOW_CROSS_DOMAIN_JWKS;
+  let metadataFetches: string[];
+  let failureReasons: string[];
+
+  // jwks-client fetches keys through node-fetch, which this stub can't see, so
+  // tests observe whether discovery accepted and cached the URI instead.
+  function serveDiscovery(jwksUri: string) {
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.endsWith("/.well-known/oauth-authorization-server")) {
+        metadataFetches.push(url);
+        return new Response(JSON.stringify({ jwks_uri: jwksUri }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("{}", { status: 404 });
+    }) as typeof fetch;
+  }
+
+  async function authenticate(baseUrl: string) {
+    const middleware = setAuthFromToken({ defaultAgsBaseUrl: baseUrl });
+    const req = createReq(`Bearer ${signToken({ iss: baseUrl })}`);
+    const res = createRes();
+    let nextCalled = false;
+    await middleware(req, res, () => {
+      nextCalled = true;
+    });
+    return { res, nextCalled };
+  }
+
+  beforeEach(() => {
+    clearJwksUriCacheForTests();
+    metadataFetches = [];
+    failureReasons = [];
+    mock.method(securityLog, "authFailure", (details: { reason: string }) => {
+      failureReasons.push(details.reason);
+    });
+  });
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+    if (realCrossDomain === undefined) {
+      delete process.env.ALLOW_CROSS_DOMAIN_JWKS;
+    } else {
+      process.env.ALLOW_CROSS_DOMAIN_JWKS = realCrossDomain;
+    }
+    mock.restoreAll();
+    clearJwksUriCacheForTests();
+  });
+
+  // Distinct IP-literal base URLs: the per-URL discovery rate limit persists
+  // across tests, and IP literals skip DNS in the metadata guard.
+  const rejects = [
+    {
+      name: "rejects a loopback jwks_uri with the cross-domain flag on",
+      flag: "true",
+      baseUrl: "https://93.184.216.34",
+      jwksUri: "https://localhost/jwks",
+    },
+    {
+      name: "rejects a link-local jwks_uri with the cross-domain flag off",
+      flag: undefined,
+      baseUrl: "https://93.184.216.35",
+      jwksUri: "https://169.254.169.254/jwks",
+    },
+    {
+      name: "rejects a private RFC 1918 jwks_uri",
+      flag: "true",
+      baseUrl: "https://93.184.216.36",
+      jwksUri: "https://10.0.0.5/jwks",
+    },
+  ];
+
+  for (const { name, flag, baseUrl, jwksUri } of rejects) {
+    test(name, async () => {
+      if (flag === undefined) {
+        delete process.env.ALLOW_CROSS_DOMAIN_JWKS;
+      } else {
+        process.env.ALLOW_CROSS_DOMAIN_JWKS = flag;
+      }
+      serveDiscovery(jwksUri);
+
+      const first = await authenticate(baseUrl);
+      assert.equal(first.nextCalled, false);
+      assert.equal(first.res.statusCode, 401);
+      assert.match(
+        failureReasons[0] ?? "",
+        /Refusing to fetch from private\/internal address/,
+        "rejected by the private-address guard, not the host comparison",
+      );
+
+      // Not cached: a second request re-runs discovery.
+      await authenticate(baseUrl);
+      assert.equal(metadataFetches.length, 2);
+    });
+  }
+
+  test("still accepts a public cross-domain jwks host with the flag on", async () => {
+    process.env.ALLOW_CROSS_DOMAIN_JWKS = "true";
+    serveDiscovery("https://keys.other.invalid/jwks");
+
+    await authenticate("https://ns.base.invalid");
+
+    // Discovery passed; the failure comes from the unreachable JWKS fetch.
+    assert.equal(failureReasons.length, 1);
+    assert.doesNotMatch(failureReasons[0], /Failed to discover JWKS URI/);
+  });
+
+  test("accepts a jwks_uri on the parent of a tenant subdomain", async () => {
+    process.env.ALLOW_CROSS_DOMAIN_JWKS = "true";
+    serveDiscovery("https://tenant.invalid/jwks");
+
+    await authenticate("https://ns.tenant.invalid");
+
+    assert.equal(failureReasons.length, 1);
+    assert.doesNotMatch(failureReasons[0], /Failed to discover JWKS URI/);
   });
 });

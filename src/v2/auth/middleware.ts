@@ -219,6 +219,9 @@ async function discoverJwksUri(agsBaseUrl: string): Promise<string> {
         `JWKS URI must use HTTPS, got: ${jwksUrl.protocol} (${jwksUri})`,
       );
     }
+    // In hosted mode the caller picks the discovery origin, so the jwks_uri it
+    // returns needs the same private-address guard as the metadata URL.
+    await assertNotPrivateUrl(jwksUrl);
     // Block if JWKS host differs from the authorization server (prevents
     // compromised discovery endpoints from redirecting to attacker JWKS).
     const agsHost = new URL(agsBaseUrl).hostname;
