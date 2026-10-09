@@ -140,6 +140,11 @@ export function validateUrlMatchesIssuer(
 const VALID_HOSTNAME_RE =
   /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i;
 
+/**
+ * The returned host is caller-controlled. Everything derived from it must
+ * target that same host: don't persist data, authorize, or fetch another
+ * origin based on it without constraining it first.
+ */
 function getRequestHost(
   req: Parameters<RequestHandler>[0],
 ): string | undefined {
