@@ -51,7 +51,19 @@ const McpConfigSchema = z.object({
       if (!trimmed) return "/";
       return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
     }),
-  serverUrl: z.string().url(),
+  serverUrl: z
+    .string()
+    .url()
+    .refine(
+      (value) => {
+        const url = new URL(value);
+        return !url.search && !url.hash && !url.username && !url.password;
+      },
+      {
+        message:
+          "MCP_SERVER_URL must not contain a query string, fragment, or credentials",
+      },
+    ),
   enableAuth: EnvBooleanSchema.default(true),
   enableRenderTools: EnvBooleanSchema.default(true),
   // Direct/snapshot dashboard pins (inline data routed through the model) are

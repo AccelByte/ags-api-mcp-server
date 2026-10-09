@@ -33,6 +33,7 @@ This document describes environment variables for the AGS API MCP Server.
 - **Default**: Auto-derived from `MCP_PROTOCOL`, `MCP_HOSTNAME`, and `MCP_PORT`
 - **Required**: No
 - **Example**: `http://localhost:3000`
+- **Note**: An origin with an optional path. The path and trailing slash are kept in the advertised `resource` and `resource_metadata` URLs, including when a trusted proxy supplies the host, so set this to the exact URL clients connect to (e.g. `https://example.com/base/` for a deployment under `/base/`). A query string, fragment, or credentials fail startup.
 
 ### `MCP_PROTOCOL`
 - **Description**: Server protocol

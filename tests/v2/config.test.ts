@@ -137,6 +137,45 @@ describe("config startup guards (V2)", () => {
   });
 });
 
+describe("MCP_SERVER_URL shape", () => {
+  const rejected: [string, string][] = [
+    ["a query string", "https://mcp.example/?region=us"],
+    ["a fragment", "https://mcp.example/#frag"],
+    ["credentials", "https://user:pass@mcp.example/"],
+  ];
+
+  for (const [what, url] of rejected) {
+    test(`rejects MCP_SERVER_URL with ${what}`, () => {
+      const result = runConfigImport({
+        MCP_AUTH: "false",
+        MCP_SERVER_URL: url,
+        AB_BASE_URL: "https://development.accelbyte.io",
+      });
+
+      assert.notEqual(
+        result.status,
+        0,
+        `expected non-zero exit; stdout=${result.stdout} stderr=${result.stderr}`,
+      );
+      assert.match(`${result.stdout}\n${result.stderr}`, /MCP_SERVER_URL/);
+    });
+  }
+
+  test("accepts MCP_SERVER_URL with a sub-path and trailing slash", () => {
+    const result = runConfigImport({
+      MCP_AUTH: "false",
+      MCP_SERVER_URL: "https://mcp.example/base/",
+      AB_BASE_URL: "https://development.accelbyte.io",
+    });
+
+    assert.equal(
+      result.status,
+      0,
+      `expected clean exit; stdout=${result.stdout} stderr=${result.stderr}`,
+    );
+  });
+});
+
 describe("read-only mode resolution (V2)", () => {
   /** The effective values from the "Configuration loaded" log line. */
   function resolved(env: Record<string, string>): {
