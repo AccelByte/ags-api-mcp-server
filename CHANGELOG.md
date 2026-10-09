@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- **JWKS discovery refuses a `jwks_uri` on a private or internal address.** The private-address guard covered the discovery document's URL but not the `jwks_uri` it returned, and with `ALLOW_CROSS_DOMAIN_JWKS=true` that URL was checked only for HTTPS. In hosted mode the discovery origin follows the request host, so a caller could steer the server's key fetch to an internal HTTPS address. The returned `jwks_uri` now goes through the same guard, whether the flag is on or off. Cross-domain behavior is otherwise unchanged.
+
 ## v2026.4.11 (2026-10-06)
 
 ### Added
