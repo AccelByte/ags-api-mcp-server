@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Advertised resource URLs keep the configured path behind a trusted proxy.** When a trusted proxy supplied the host, the protected-resource `resource` and the `WWW-Authenticate` `resource_metadata` URL kept only its scheme and host. A deployment under a sub-path lost the sub-path, and a root mount lost its trailing slash, so clients enforcing RFC 9728 §3.3 discarded the metadata. Both URLs now combine the forwarded host with the path from `MCP_SERVER_URL`. `resource_metadata` also no longer gains a double slash when `MCP_SERVER_URL` ends in `/`. `authorization_servers` is unchanged.
+
+### Changed
+
+- **`MCP_SERVER_URL` with a query string, fragment, or credentials now fails startup.** These were accepted before and then produced broken advertised URLs. Bare origins and origins with a path are unaffected.
+
 ### Security
 
 - **JWKS discovery refuses a `jwks_uri` on a private or internal address.** The private-address guard covered the discovery document's URL but not the `jwks_uri` it returned, and with `ALLOW_CROSS_DOMAIN_JWKS=true` that URL was checked only for HTTPS. In hosted mode the discovery origin follows the request host, so a caller could steer the server's key fetch to an internal HTTPS address. The returned `jwks_uri` now goes through the same guard, whether the flag is on or off. Cross-domain behavior is otherwise unchanged.
