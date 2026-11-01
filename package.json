@@ -4,7 +4,7 @@
   "description": "Stateless MCP server for AccelByte Gaming Services APIs with OpenAPI integration",
   "type": "module",
   "main": "dist/v2/index.js",
-  "packageManager": "pnpm@10.17.0",
+  "packageManager": "pnpm@10.34.5",
   "scripts": {
     "build:renderer": "tsc -p tsconfig.renderer.json --noEmit && vite build --config vite.config.ts",
     "sync:server-version": "node sync-server-version.js",
