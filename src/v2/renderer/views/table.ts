@@ -1,7 +1,7 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { z } from "zod/v3";
+import type { z } from "zod";
 import { TableOutputSchema } from "../../shared/render-schemas.js";
 import { mountShell, renderHtmlTable } from "./base.js";
 import { toRows } from "./coerce.js";

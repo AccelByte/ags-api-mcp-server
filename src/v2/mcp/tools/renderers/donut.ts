@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import { DonutChartOutputSchema } from "../../../shared/render-schemas.js";
 import type { ProviderRegistry } from "../providers/registry.js";

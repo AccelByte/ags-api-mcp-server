@@ -4,7 +4,7 @@
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
-import type { AnyZodObject, ZodTypeAny } from "zod/v3";
+import type { ZodObject, ZodType } from "zod";
 
 import { RENDERER_RESOURCE_URI } from "../../renderer-resource.js";
 import { FacadeError } from "../providers/facade.js";
@@ -13,14 +13,14 @@ import { resolveData, sharedRenderFields } from "./shared-input.js";
 
 type ToolInput = { provider: string } & Record<string, unknown>;
 
-interface DefineRenderToolOptions<TSchema extends AnyZodObject> {
+interface DefineRenderToolOptions<TSchema extends ZodObject> {
   server: McpServer;
   registry: ProviderRegistry;
   name: string;
   title: string;
   description: string;
   chartType: string;
-  optionFields: Record<string, ZodTypeAny>;
+  optionFields: Record<string, ZodType>;
   outputSchema: TSchema;
   mapInputToOptions(input: ToolInput): Record<string, unknown>;
 }
@@ -33,7 +33,7 @@ interface DefineRenderToolOptions<TSchema extends AnyZodObject> {
  */
 export interface RenderToolEntry {
   chartType: string;
-  outputSchema: AnyZodObject;
+  outputSchema: ZodObject;
 }
 
 const renderToolRegistry = new Map<string, RenderToolEntry>();
@@ -80,7 +80,7 @@ export function buildPinRenderOutput(
   }) as Record<string, unknown>;
 }
 
-export function defineRenderTool<TSchema extends AnyZodObject>({
+export function defineRenderTool<TSchema extends ZodObject>({
   server,
   registry,
   name,

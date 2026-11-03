@@ -28,7 +28,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import log from "../../logger.js";
 

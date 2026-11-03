@@ -1,7 +1,7 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import log from "../../../logger.js";
 import type { OpenApiTools } from "../../../../tools/openapi-tools.js";

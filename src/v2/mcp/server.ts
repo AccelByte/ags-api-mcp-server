@@ -22,8 +22,8 @@ type ListToolsHandler = (
 ) => ListToolsResult | Promise<ListToolsResult>;
 
 /**
- * Drops the draft-07 `$schema` that zod-to-json-schema stamps on each
- * `outputSchema`; clients with a 2020-12-only validator reject it. The SDK has
+ * Drops the draft-07 `$schema` that the SDK's zod `toJSONSchema` call stamps on
+ * each `outputSchema`; clients with a 2020-12-only validator reject it. The SDK has
  * no hook for this, so the `tools/list` handler is wrapped directly.
  */
 function stripOutputSchemaDialect(server: McpServer): void {

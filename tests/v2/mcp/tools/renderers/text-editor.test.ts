@@ -4,7 +4,7 @@ import type {
   RegisteredTool,
   ToolCallback,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ZodError, z } from "zod/v3";
+import { ZodError, z } from "zod";
 
 import { TextEditorOutputSchema } from "../../../../../src/v2/shared/render-schemas.js";
 import { setupRenderTextEditor } from "../../../../../src/v2/mcp/tools/renderers/text-editor.js";
@@ -12,7 +12,7 @@ import { setupRenderTextEditor } from "../../../../../src/v2/mcp/tools/renderers
 interface CapturedTool {
   name: string;
   config: Record<string, unknown>;
-  callback: ToolCallback<Record<string, z.ZodTypeAny>>;
+  callback: ToolCallback<Record<string, z.ZodType>>;
 }
 
 function createCapturingServer(captured: CapturedTool) {
@@ -20,7 +20,7 @@ function createCapturingServer(captured: CapturedTool) {
     registerTool(
       name: string,
       config: Record<string, unknown>,
-      callback: ToolCallback<Record<string, z.ZodTypeAny>>,
+      callback: ToolCallback<Record<string, z.ZodType>>,
     ): RegisteredTool {
       captured.name = name;
       captured.config = config;
@@ -40,7 +40,7 @@ describe("setupRenderTextEditor", () => {
 
     const inputSchema = captured.config.inputSchema as Record<
       string,
-      z.ZodTypeAny
+      z.ZodType
     >;
     for (const key of ["content", "language", "title"]) {
       assert.ok(inputSchema[key], `expected render_text_editor field ${key}`);

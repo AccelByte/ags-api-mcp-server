@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { RegisteredTool, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import { BarChartOutputSchema } from "../../../../../src/v2/shared/render-schemas.js";
 import { createProviderRegistry } from "../../../../../src/v2/mcp/tools/providers/registry.js";
@@ -11,7 +11,7 @@ import { setupRenderBarChart } from "../../../../../src/v2/mcp/tools/renderers/b
 interface CapturedBarTool {
   name: string;
   config: Record<string, unknown>;
-  callback: ToolCallback<Record<string, z.ZodTypeAny>>;
+  callback: ToolCallback<Record<string, z.ZodType>>;
 }
 
 function createCapturingServer(captured: CapturedBarTool) {
@@ -19,7 +19,7 @@ function createCapturingServer(captured: CapturedBarTool) {
     registerTool(
       name: string,
       config: Record<string, unknown>,
-      callback: ToolCallback<Record<string, z.ZodTypeAny>>,
+      callback: ToolCallback<Record<string, z.ZodType>>,
     ): RegisteredTool {
       captured.name = name;
       captured.config = config;
@@ -40,7 +40,7 @@ describe("setupRenderBarChart", () => {
 
     const inputSchema = captured.config.inputSchema as Record<
       string,
-      z.ZodTypeAny
+      z.ZodType
     >;
     for (const key of ["x", "y", "color", "bar_mode", "orientation"]) {
       assert.ok(inputSchema[key], `expected render_bar_chart field ${key}`);

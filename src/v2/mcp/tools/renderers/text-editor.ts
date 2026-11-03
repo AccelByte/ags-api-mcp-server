@@ -3,7 +3,7 @@
 
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import { TextEditorOutputSchema } from "../../../shared/render-schemas.js";
 import { RENDERER_RESOURCE_URI } from "../../renderer-resource.js";

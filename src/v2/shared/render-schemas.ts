@@ -1,7 +1,7 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { z } from "zod/v3";
+import { z } from "zod";
 
 // Bumped to 1.7.0 for the pin edit affordances (inline title rename + "Wider"/
 // "Narrower" resize via the new `update_pinned_query` tool → facade PATCH). No
@@ -18,8 +18,8 @@ export const BUNDLE_VERSION = "1.7.0";
 
 export function strictObject<T extends z.ZodRawShape>(
   shape: T,
-): z.ZodObject<T, "strict"> {
-  return z.object(shape).strict();
+): z.ZodObject<T, z.core.$strict> {
+  return z.strictObject(shape);
 }
 
 export const ProviderColumnSchema = strictObject({

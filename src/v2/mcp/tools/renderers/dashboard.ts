@@ -3,7 +3,7 @@
 
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import log from "../../../logger.js";
 import type { OpenApiTools } from "../../../../tools/openapi-tools.js";

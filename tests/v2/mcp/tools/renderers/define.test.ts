@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { RegisteredTool, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import { RENDERER_RESOURCE_URI } from "../../../../../src/v2/mcp/renderer-resource.js";
 import { strictObject } from "../../../../../src/v2/shared/render-schemas.js";
@@ -17,7 +17,7 @@ import { defineRenderTool } from "../../../../../src/v2/mcp/tools/renderers/defi
 interface CapturedTool {
   name: string;
   config: Record<string, unknown>;
-  callback: ToolCallback<Record<string, z.ZodTypeAny>>;
+  callback: ToolCallback<Record<string, z.ZodType>>;
   registered?: RegisteredTool;
 }
 
@@ -26,7 +26,7 @@ function createCapturingServer(captured: CapturedTool) {
     registerTool(
       name: string,
       config: Record<string, unknown>,
-      callback: ToolCallback<Record<string, z.ZodTypeAny>>,
+      callback: ToolCallback<Record<string, z.ZodType>>,
     ): RegisteredTool {
       captured.name = name;
       captured.config = config;
@@ -123,7 +123,7 @@ describe("defineRenderTool", () => {
 
     const inputSchema = captured.config.inputSchema as Record<
       string,
-      z.ZodTypeAny
+      z.ZodType
     >;
     for (const key of [
       "provider",
@@ -140,11 +140,11 @@ describe("defineRenderTool", () => {
     }
 
     assert.equal(
-      (captured.config.outputSchema as Record<string, z.ZodTypeAny>).chart_type,
+      (captured.config.outputSchema as Record<string, z.ZodType>).chart_type,
       ExampleOutputSchema.shape.chart_type,
     );
     assert.equal(
-      (captured.config.outputSchema as Record<string, z.ZodTypeAny>).options,
+      (captured.config.outputSchema as Record<string, z.ZodType>).options,
       ExampleOutputSchema.shape.options,
     );
   });

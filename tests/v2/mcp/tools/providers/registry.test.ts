@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import {
   createProviderRegistry,

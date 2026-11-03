@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import type { OpenApiTools } from "../../../../../src/tools/openapi-tools.js";
 import { createDirectProvider } from "../../../../../src/v2/mcp/tools/providers/direct.js";

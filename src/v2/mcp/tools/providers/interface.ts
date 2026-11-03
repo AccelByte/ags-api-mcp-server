@@ -1,7 +1,7 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { ZodTypeAny } from "zod/v3";
+import type { ZodType } from "zod";
 
 /** A single column descriptor returned by a provider. */
 export type ProviderColumn = { name: string; type: string };
@@ -33,7 +33,7 @@ export interface Provider {
   readonly name: string;
 
   /** Provider-specific input fields merged into every render tool's schema. */
-  readonly schemaFields?: Readonly<Record<string, ZodTypeAny>>;
+  readonly schemaFields?: Readonly<Record<string, ZodType>>;
 
   /** Resolve the data referenced by `input`, using `token` for upstream auth. */
   resolve(input: Record<string, unknown>, token: string): Promise<ProviderData>;

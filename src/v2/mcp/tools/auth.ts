@@ -19,7 +19,7 @@
  */
 
 import jwt from "jsonwebtoken";
-import { z } from "zod/v3";
+import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 

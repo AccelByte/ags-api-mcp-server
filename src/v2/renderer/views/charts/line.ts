@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { ChartConfiguration, ChartDataset } from "chart.js";
-import type { z } from "zod/v3";
+import type { z } from "zod";
 
 import { LineChartOutputSchema } from "../../../shared/render-schemas.js";
 import {

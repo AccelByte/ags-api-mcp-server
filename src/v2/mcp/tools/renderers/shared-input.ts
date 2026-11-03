@@ -1,7 +1,7 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { z, type ZodTypeAny } from "zod/v3";
+import { z, type ZodType } from "zod";
 
 import {
   FilterSchema,
@@ -19,7 +19,7 @@ export const MAX_ROWS_CEILING = 100_000;
  */
 export function sharedRenderFields(
   registry: ProviderRegistry,
-): Record<string, ZodTypeAny> {
+): Record<string, ZodType> {
   return {
     provider: z
       .string()

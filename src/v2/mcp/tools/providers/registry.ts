@@ -1,14 +1,14 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { ZodTypeAny } from "zod/v3";
+import type { ZodType } from "zod";
 import type { Provider } from "./interface.js";
 
 export interface ProviderRegistry {
   registerProvider(provider: Provider): void;
   getProvider(name: string): Provider | undefined;
   listProviderNames(): string[];
-  mergedSchemaFields(): Record<string, ZodTypeAny>;
+  mergedSchemaFields(): Record<string, ZodType>;
 }
 
 export function createProviderRegistry(
@@ -36,8 +36,8 @@ export function createProviderRegistry(
    * providers must declare schema-compatible Zod types — enforced at review time,
    * documented on Provider.schemaFields.
    */
-  function mergedSchemaFields(): Record<string, ZodTypeAny> {
-    return Array.from(providers.values()).reduce<Record<string, ZodTypeAny>>(
+  function mergedSchemaFields(): Record<string, ZodType> {
+    return Array.from(providers.values()).reduce<Record<string, ZodType>>(
       (merged, provider) => {
         const providerFields = Object.fromEntries(
           Object.entries(provider.schemaFields ?? {}).map(([key, value]) => [

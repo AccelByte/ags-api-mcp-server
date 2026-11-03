@@ -4,7 +4,7 @@ import type {
   RegisteredTool,
   ToolCallback,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ZodError, z } from "zod/v3";
+import { ZodError, z } from "zod";
 
 import { MeterOutputSchema } from "../../../../../src/v2/shared/render-schemas.js";
 import { createDirectProvider } from "../../../../../src/v2/mcp/tools/providers/direct.js";
@@ -14,7 +14,7 @@ import { setupRenderMeter } from "../../../../../src/v2/mcp/tools/renderers/mete
 interface CapturedMeterTool {
   name: string;
   config: Record<string, unknown>;
-  callback: ToolCallback<Record<string, z.ZodTypeAny>>;
+  callback: ToolCallback<Record<string, z.ZodType>>;
 }
 
 function createCapturingServer(captured: CapturedMeterTool) {
@@ -22,7 +22,7 @@ function createCapturingServer(captured: CapturedMeterTool) {
     registerTool(
       name: string,
       config: Record<string, unknown>,
-      callback: ToolCallback<Record<string, z.ZodTypeAny>>,
+      callback: ToolCallback<Record<string, z.ZodType>>,
     ): RegisteredTool {
       captured.name = name;
       captured.config = config;
@@ -43,7 +43,7 @@ describe("setupRenderMeter", () => {
 
     const inputSchema = captured.config.inputSchema as Record<
       string,
-      z.ZodTypeAny
+      z.ZodType
     >;
     for (const key of ["value", "max", "label", "color", "unit", "format"]) {
       assert.ok(inputSchema[key], `expected render_meter field ${key}`);

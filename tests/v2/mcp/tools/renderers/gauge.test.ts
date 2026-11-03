@@ -4,7 +4,7 @@ import type {
   RegisteredTool,
   ToolCallback,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ZodError, z } from "zod/v3";
+import { ZodError, z } from "zod";
 
 import { GaugeChartOutputSchema } from "../../../../../src/v2/shared/render-schemas.js";
 import { createDirectProvider } from "../../../../../src/v2/mcp/tools/providers/direct.js";
@@ -14,7 +14,7 @@ import { setupRenderGaugeChart } from "../../../../../src/v2/mcp/tools/renderers
 interface CapturedGaugeTool {
   name: string;
   config: Record<string, unknown>;
-  callback: ToolCallback<Record<string, z.ZodTypeAny>>;
+  callback: ToolCallback<Record<string, z.ZodType>>;
 }
 
 function createCapturingServer(captured: CapturedGaugeTool) {
@@ -22,7 +22,7 @@ function createCapturingServer(captured: CapturedGaugeTool) {
     registerTool(
       name: string,
       config: Record<string, unknown>,
-      callback: ToolCallback<Record<string, z.ZodTypeAny>>,
+      callback: ToolCallback<Record<string, z.ZodType>>,
     ): RegisteredTool {
       captured.name = name;
       captured.config = config;
@@ -43,7 +43,7 @@ describe("setupRenderGaugeChart", () => {
 
     const inputSchema = captured.config.inputSchema as Record<
       string,
-      z.ZodTypeAny
+      z.ZodType
     >;
     for (const key of ["value", "min", "max", "thresholds", "unit"]) {
       assert.ok(inputSchema[key], `expected render_gauge_chart field ${key}`);

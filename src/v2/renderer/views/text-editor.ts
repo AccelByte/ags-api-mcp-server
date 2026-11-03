@@ -21,7 +21,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 
-import type { z } from "zod/v3";
+import type { z } from "zod";
 import type { TextEditorOutputSchema } from "../../shared/render-schemas.js";
 
 type TextEditorPayload = z.infer<typeof TextEditorOutputSchema>;

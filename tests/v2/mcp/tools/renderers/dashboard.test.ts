@@ -4,7 +4,7 @@ import type {
   RegisteredTool,
   ToolCallback,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import type { OpenApiTools } from "../../../../../src/tools/openapi-tools.js";
 import setupRenderTools from "../../../../../src/v2/mcp/tools/renderers/index.js";
@@ -24,7 +24,7 @@ import {
 type RunApi = OpenApiTools["runApi"];
 interface ToolEntry {
   config: Record<string, unknown>;
-  cb: ToolCallback<Record<string, z.ZodTypeAny>>;
+  cb: ToolCallback<Record<string, z.ZodType>>;
 }
 
 function setupTools(
@@ -37,7 +37,7 @@ function setupTools(
     registerTool(
       name: string,
       config: Record<string, unknown>,
-      cb: ToolCallback<Record<string, z.ZodTypeAny>>,
+      cb: ToolCallback<Record<string, z.ZodType>>,
     ): RegisteredTool {
       tools.set(name, { config, cb });
       return {} as RegisteredTool;

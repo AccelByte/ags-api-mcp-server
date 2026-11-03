@@ -4,7 +4,7 @@ import type {
   RegisteredTool,
   ToolCallback,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod/v3";
+import { z } from "zod";
 
 import type { OpenApiTools } from "../../../../../src/tools/openapi-tools.js";
 import { setupRenderTools } from "../../../../../src/v2/mcp/tools/renderers/index.js";
@@ -12,7 +12,7 @@ import { setupRenderTools } from "../../../../../src/v2/mcp/tools/renderers/inde
 interface CapturedTool {
   name: string;
   config: Record<string, unknown>;
-  callback: ToolCallback<Record<string, z.ZodTypeAny>>;
+  callback: ToolCallback<Record<string, z.ZodType>>;
 }
 
 function createCapturingServer(capturedTools: CapturedTool[]) {
@@ -20,7 +20,7 @@ function createCapturingServer(capturedTools: CapturedTool[]) {
     registerTool(
       name: string,
       config: Record<string, unknown>,
-      callback: ToolCallback<Record<string, z.ZodTypeAny>>,
+      callback: ToolCallback<Record<string, z.ZodType>>,
     ): RegisteredTool {
       capturedTools.push({ name, config, callback });
       return {} as RegisteredTool;
