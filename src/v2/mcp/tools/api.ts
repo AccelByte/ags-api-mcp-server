@@ -22,7 +22,8 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod/v3";
+import { AxiosHeaders } from "axios";
+import { z } from "zod";
 
 import { Config } from "../../config.js";
 import { elicitAllow } from "../elicitations.js";
@@ -267,6 +268,24 @@ const RunApisOutputSchema = z.object({
 
 // #endregion Schemas
 
+// zod 4's z.record accepts only plain objects, and axios returns headers as an
+// AxiosHeaders instance.
+function withPlainHeaders(result: object): object {
+  const plain = (part: unknown) =>
+    part &&
+    typeof part === "object" &&
+    "headers" in part &&
+    part.headers instanceof AxiosHeaders
+      ? { ...part, headers: part.headers.toJSON() }
+      : part;
+  const { response, error } = result as { response?: unknown; error?: unknown };
+  return {
+    ...result,
+    ...(response !== undefined && { response: plain(response) }),
+    ...(error !== undefined && { error: plain(error) }),
+  };
+}
+
 /**
  * Registers API tools on the MCP server.
  * @param mcpServer MCP server instance
@@ -451,7 +470,9 @@ async function setupApiTools(
         undefined,
         token,
       );
-      const validatedResult = RunApisOutputSchema.safeParse(rawResult);
+      const validatedResult = RunApisOutputSchema.safeParse(
+        withPlainHeaders(rawResult),
+      );
 
       if (!validatedResult.success) {
         throw new McpError(
