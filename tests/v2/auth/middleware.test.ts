@@ -134,9 +134,24 @@ function createRes() {
 // Tests
 // ---------------------------------------------------------------------------
 
+// The mock serves JWKS over plain HTTP on 127.0.0.1, which discovery's SSRF and
+// HTTPS guards refuse. Seeding the JWKS URI cache skips discovery so these
+// suites reach signature verification; the guards have their own suite below.
+async function startMockServerWithSeededJwksUri(): Promise<void> {
+  if (!server?.listening) {
+    await startMockServer();
+  }
+  setJwksUriCacheForTests(agsBaseUrl, `${agsBaseUrl}/jwks`);
+}
+
+async function stopMockServerAndClearJwksUri(): Promise<void> {
+  clearJwksUriCacheForTests();
+  await stopMockServer();
+}
+
 describe("setAuthFromToken middleware", () => {
-  before(async () => startMockServer());
-  after(async () => stopMockServer());
+  before(startMockServerWithSeededJwksUri);
+  after(stopMockServerAndClearJwksUri);
 
   test("accepts a valid JWT with correct RS256 signature", async () => {
     const middleware = setAuthFromToken({ defaultAgsBaseUrl: agsBaseUrl });
@@ -337,14 +352,8 @@ describe("setAuthFromToken middleware", () => {
 });
 
 describe("setAuthFromToken with audience validation", () => {
-  before(async () => {
-    // Server may already be running from prior describe block — that's fine,
-    // the port is reused via the module-level `agsBaseUrl`.
-    if (!server?.listening) {
-      await startMockServer();
-    }
-  });
-  after(async () => stopMockServer());
+  before(startMockServerWithSeededJwksUri);
+  after(stopMockServerAndClearJwksUri);
 
   test("accepts token with matching audience", async () => {
     const middleware = setAuthFromToken({
