@@ -534,7 +534,7 @@ export class OpenApiTools {
         request: {
           method: operation.method,
           url: url.toString(),
-          headers,
+          headers: this.sanitizeHeaders(headers),
           body: args.body ?? null,
         },
         response: {
@@ -580,7 +580,7 @@ export class OpenApiTools {
           request: {
             method: operation.method,
             url: url.toString(),
-            headers,
+            headers: this.sanitizeHeaders(headers),
             body: args.body ?? null,
           },
           error: {
