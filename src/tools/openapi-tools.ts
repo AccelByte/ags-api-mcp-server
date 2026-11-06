@@ -540,7 +540,7 @@ export class OpenApiTools {
         response: {
           status: response.status,
           statusText: response.statusText,
-          headers: response.headers,
+          headers: this.sanitizeHeaders(response.headers),
           data: response.data,
           durationMs,
         },
@@ -587,7 +587,9 @@ export class OpenApiTools {
             message: axiosError.message,
             code: axiosError.code,
             status: axiosError.response?.status,
-            headers: axiosError.response?.headers,
+            headers: axiosError.response
+              ? this.sanitizeHeaders(axiosError.response.headers)
+              : undefined,
             data: axiosError.response?.data,
             durationMs,
           },
@@ -1567,11 +1569,18 @@ export class OpenApiTools {
     });
   }
 
+  private static readonly SENSITIVE_HEADERS = new Set([
+    "authorization",
+    "cookie",
+    "set-cookie",
+  ]);
+
   private sanitizeHeaders(headers: Record<string, any>): Record<string, any> {
     const sanitized: Record<string, any> = {};
     for (const [key, value] of Object.entries(headers)) {
-      sanitized[key] =
-        key.toLowerCase() === "authorization" ? "***REDACTED***" : value;
+      sanitized[key] = OpenApiTools.SENSITIVE_HEADERS.has(key.toLowerCase())
+        ? "***REDACTED***"
+        : value;
     }
     return sanitized;
   }
