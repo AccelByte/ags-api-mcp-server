@@ -808,4 +808,241 @@ describe("summarizeRender", () => {
       assert.ok(text.length > 0);
     }
   });
+  test("omits a table instead of truncating when the final text would exceed 2,000 chars", () => {
+    // ~3.3k-char table: under the old 4,000-char table limit but over the
+    // 2,000-char final-text limit, so the old code appended then cut a row.
+    const wideColumns: Array<[string, string]> = [
+      ["id", "varchar"],
+      ["v", "bigint"],
+      ["note", "varchar"],
+    ];
+    const rows = Array.from({ length: 20 }, (_, index) => [
+      `id-${index}-${"x".repeat(70)}`,
+      String(index),
+      "y".repeat(75),
+    ]);
+
+    const chart = summarizeRender(
+      makeView("bar", columns(...wideColumns), rows, { x: "id", y: "v" }),
+    );
+    assert.ok(chart.length <= 2_000);
+    assert.doesNotMatch(chart, /\| --- \|/);
+    assert.doesNotMatch(chart, /…/);
+
+    const table = summarizeRender(
+      makeView(
+        "table",
+        columns(["a", "varchar"], ["b", "varchar"]),
+        Array.from({ length: 20 }, () => ["a".repeat(80), "b".repeat(80)]),
+        {},
+      ),
+    );
+    assert.ok(table.length <= 2_000);
+    assert.doesNotMatch(table, /\| --- \|/);
+    assert.match(table, /^Table: 20 rows, 2 columns/);
+  });
+
+  test("keeps data order for nominal x instead of sorting alphabetically", () => {
+    const view = makeView(
+      "line",
+      columns(["month", "varchar"], ["v", "bigint"]),
+      [
+        ["March", "3"],
+        ["January", "1"],
+        ["February", "2"],
+      ],
+      { x: "month", y: "v" },
+    );
+
+    assert.match(
+      summarizeRender(view),
+      /^Line chart: 3 points of v over month, from March to February\. Starts at 3, ends at 2, peaks at 3 on March\./,
+    );
+  });
+
+  test("skips unparseable time values for first, last, peak, and ranges", () => {
+    const line = summarizeRender(
+      makeView(
+        "line",
+        columns(["ts", "timestamp"], ["v", "bigint"]),
+        [
+          ["2026-01-02T00:00:00Z", "5"],
+          ["not-a-date", "100"],
+          ["2026-01-01T00:00:00Z", "2"],
+        ],
+        { x: "ts", y: "v" },
+      ),
+    );
+    assert.match(
+      line,
+      /from 2026-01-01 to 2026-01-02\. Starts at 2, ends at 5, peaks at 5 on 2026-01-02\./,
+    );
+    assert.doesNotMatch(line, /peaks at 100/);
+
+    const rows = Array.from({ length: 21 }, (_, index) => [
+      String(index),
+      index === 3
+        ? "not-a-date"
+        : `2026-01-${String(index + 1).padStart(2, "0")}`,
+    ]);
+    const table = summarizeRender(
+      makeView(
+        "table",
+        columns(["v", "bigint"], ["ts", "timestamp"]),
+        rows,
+        {},
+      ),
+    );
+    assert.match(table, /ts spans 2026-01-01 to 2026-01-21\./);
+  });
+
+  test("parses zone-less timestamps as UTC regardless of the host timezone", () => {
+    const original = process.env.TZ;
+    process.env.TZ = "Asia/Jakarta";
+    try {
+      const view = makeView(
+        "line",
+        columns(["ts", "timestamp"], ["v", "bigint"]),
+        [
+          ["2026-08-01 00:00:00", "1"],
+          ["2026-08-02 00:00:00", "2"],
+        ],
+        { x: "ts", y: "v" },
+      );
+      const text = summarizeRender(view);
+      assert.match(text, /from 2026-08-01 to 2026-08-02\./);
+
+      const withTime = summarizeRender(
+        makeView(
+          "line",
+          columns(["ts", "timestamp"], ["v", "bigint"]),
+          [
+            ["2026-08-01 00:00:00", "1"],
+            ["2026-08-02 13:45:00", "2"],
+          ],
+          { x: "ts", y: "v" },
+        ),
+      );
+      assert.match(withTime, /to 2026-08-02 13:45:00\./);
+    } finally {
+      if (original === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = original;
+      }
+    }
+  });
+
+  test("waterfall excludes total rows from the range and reports the total", () => {
+    const view = makeView(
+      "waterfall",
+      columns(
+        ["step", "varchar"],
+        ["delta", "bigint"],
+        ["is_total", "boolean"],
+      ),
+      [
+        ["start", "10", "false"],
+        ["add", "5", "false"],
+        ["total", "100", "true"],
+      ],
+      { category: "step", value: "delta", is_total: "is_total" },
+    );
+
+    assert.equal(
+      summarizeRender(view).split("\n")[0],
+      "Waterfall chart: delta ranges from 5 (step = add) to 10 (step = start) across 3 rows. Total: 100.",
+    );
+  });
+
+  test("meter keeps the filters note and counts only listed numeric meters", () => {
+    const filters = [{ column: "n", op: "eq" as const, value: "m1" }];
+    const twelve = Array.from({ length: 12 }, (_, index) => [
+      `m${index + 1}`,
+      String(index + 1),
+    ]);
+    const truncated = summarizeRender(
+      makeView(
+        "meter",
+        columns(["n", "varchar"], ["v", "bigint"]),
+        twelve,
+        { value: "v", label: "n" },
+        { filters },
+      ),
+    );
+    assert.match(
+      truncated.split("\n")[0]!,
+      /^Meter: 10 of 12 meters \(before filters\):/,
+    );
+
+    const withSkipped = [...twelve.slice(0, 10), ["bad1", "n/a"], ["bad2", ""]];
+    const skipped = summarizeRender(
+      makeView(
+        "meter",
+        columns(["n", "varchar"], ["v", "bigint"]),
+        withSkipped,
+        { value: "v", label: "n" },
+      ),
+    );
+    assert.match(skipped.split("\n")[0]!, /^Meter: 10 meters:/);
+    assert.doesNotMatch(skipped.split("\n")[0]!, /of 12 meters/);
+  });
+
+  test("treats tooltip columns as charted", () => {
+    const bar = summarizeRender(
+      makeView(
+        "bar",
+        columns(["k", "varchar"], ["v", "bigint"], ["hint", "varchar"]),
+        [["a", "1", "h"]],
+        { x: "k", y: "v", tooltip: ["hint"] },
+      ),
+    );
+    assert.doesNotMatch(bar, /Not charted: hint/);
+
+    const scatter = summarizeRender(
+      makeView(
+        "scatter",
+        columns(["x", "double"], ["y", "double"], ["hint", "varchar"]),
+        [["1", "2", "h"]],
+        { x: "x", y: "y", tooltip: ["hint"] },
+      ),
+    );
+    assert.doesNotMatch(scatter, /Not charted: hint/);
+  });
+
+  test("large results never build a markdown table", () => {
+    const rows = Array.from({ length: 50_000 }, (_, index) => [
+      String(index),
+      `row-${index}`,
+    ]);
+    const text = summarizeRender(
+      makeView(
+        "table",
+        columns(["n", "bigint"], ["name", "varchar"]),
+        rows,
+        {},
+      ),
+    );
+    assert.match(text, /^Table: 50,000 rows, 2 columns \(n, name\)\./);
+    assert.doesNotMatch(text, /\|/);
+    assert.ok(text.length <= 2_000);
+  });
+
+  test("honours column_hints when resolving column types", () => {
+    const view = makeView(
+      "bar",
+      columns(["day", "varchar"], ["v", "bigint"]),
+      [
+        ["2026-01-02", "5"],
+        ["2026-01-01", "2"],
+      ],
+      { x: "day", y: "v" },
+      { column_hints: { day: { type: "temporal" } } },
+    );
+
+    assert.match(
+      summarizeRender(view),
+      /^Bar chart: 2 points of v over day, from 2026-01-01 to 2026-01-02\./,
+    );
+  });
 });

@@ -10,7 +10,7 @@ import { RENDERER_RESOURCE_URI } from "../../renderer-resource.js";
 import { FacadeError } from "../providers/facade.js";
 import type { ProviderRegistry } from "../providers/registry.js";
 import { resolveData, sharedRenderFields } from "./shared-input.js";
-import { summarizeRender, type SummaryView } from "./text-summary.js";
+import { summarizeRender } from "./text-summary.js";
 
 type ToolInput = { provider: string } & Record<string, unknown>;
 
@@ -153,7 +153,7 @@ export function defineRenderTool<TSchema extends ZodObject>({
           content: [
             {
               type: "text" as const,
-              text: summarizeRender(view as unknown as SummaryView),
+              text: summarizeRender(view),
             },
           ],
           structuredContent: view,

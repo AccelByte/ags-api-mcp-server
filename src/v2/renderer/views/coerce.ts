@@ -45,12 +45,12 @@ function normalizeTypeName(type: string): string {
   return type.trim().toLowerCase();
 }
 
-function isNullLike(value: string): boolean {
+export function isNullLike(value: string): boolean {
   const normalized = value.trim().toLowerCase();
   return normalized === "" || normalized === "null";
 }
 
-function resolveColumnType(
+export function resolveColumnType(
   column: ProviderColumn,
   hint?: RenderColumnHint,
 ): ColumnType {
@@ -97,7 +97,7 @@ function coerceTemporal(value: string, hint?: RenderColumnHint): Primitive {
   return date;
 }
 
-function coerceQuantitative(value: string): Primitive {
+export function coerceQuantitative(value: string): Primitive {
   const number = Number(value);
   if (Number.isFinite(number)) {
     return number;

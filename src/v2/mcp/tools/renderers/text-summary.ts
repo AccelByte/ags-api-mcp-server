@@ -1,9 +1,12 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { RenderColumnHint } from "../../../shared/render-schemas.js";
-import { toRows } from "../../../renderer/views/coerce.js";
-import { getRowSetMeta } from "../../../renderer/views/types.js";
+import {
+  coerceQuantitative,
+  isNullLike,
+  resolveColumnType,
+} from "../../../renderer/views/coerce.js";
+import type { RenderOutput } from "../../../shared/render-schemas.js";
 
 /**
  * Code-computed description of a render tool's data shape.
@@ -20,24 +23,22 @@ export interface SummaryColumn {
   type: string;
 }
 
-export interface SummaryView {
+type ProviderChartOutput = Extract<RenderOutput, { data: unknown }>;
+
+/** Any provider-backed render output; `chart_type` is widened so callers can
+ * pass a parsed render tool payload without narrowing it in `define.ts`. */
+export type SummaryView = Omit<
+  ProviderChartOutput,
+  "chart_type" | "options"
+> & {
   chart_type: string;
-  title?: string;
-  description?: string;
-  column_hints?: Record<string, RenderColumnHint>;
-  filters?: unknown[];
-  data?: {
-    columns?: SummaryColumn[];
-    rows?: string[][];
-  };
   options?: Record<string, unknown>;
-}
+};
 
 const MAX_TEXT = 2_000;
 const MAX_TABLE_ROWS = 20;
 const MAX_TABLE_COLUMNS = 8;
 const MAX_CELL_CHARS = 80;
-const MAX_TABLE_CHARS = 4_000;
 const MAX_TITLE_CHARS = 100;
 const MAX_SERIES = 5;
 const MAX_LIST = 8;
@@ -47,6 +48,12 @@ const MAX_NUMERIC_STATS = 4;
 const NUMBER_FORMAT = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
+
+/** Agent date-only timestamps are already UTC in JS; this matches the
+ * zone-less timestamp formats Athena returns. */
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const ZONE_LESS_TIMESTAMP_PATTERN =
+  /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 
 type ColumnKind =
   | "quantitative"
@@ -63,8 +70,17 @@ interface NumericPoint {
 
 interface SeriesPoint extends NumericPoint {
   xRaw: string;
-  xSort: number | string;
+  xValue: number | undefined;
   series: string;
+}
+
+interface SummaryContext {
+  view: SummaryView;
+  rows: string[][];
+  columns: string[];
+  indexes: Map<string, number>;
+  kinds: Record<string, ColumnKind>;
+  beforeFilters: boolean;
 }
 
 function cleanText(value: unknown, maxChars: number): string {
@@ -102,37 +118,50 @@ function toStringOption(
 }
 
 function toNumber(value: string | undefined): number | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined || value === null || isNullLike(value)) {
     return undefined;
   }
 
-  const trimmed = value.trim();
-  if (trimmed === "" || trimmed.toLowerCase() === "null") {
-    return undefined;
-  }
-
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : undefined;
+  const parsed = coerceQuantitative(value);
+  return typeof parsed === "number" ? parsed : undefined;
 }
 
-function parseDate(value: string): Date | undefined {
-  const trimmed = value.trim();
-  if (trimmed === "" || trimmed.toLowerCase() === "null") {
+/**
+ * Parse an Athena timestamp. Zone-less values (`2026-08-01 00:00:00.000`) are
+ * explicitly UTC — `new Date("YYYY-MM-DD HH:MM:SS")` would otherwise read them
+ * in the host's local time and make the output timezone-dependent.
+ */
+function parseTimestamp(value: string): number | undefined {
+  if (value === undefined || value === null || isNullLike(value)) {
     return undefined;
   }
 
-  const date = new Date(trimmed);
-  return Number.isNaN(date.valueOf()) ? undefined : date;
+  const text = value.trim();
+  if (text === "") {
+    return undefined;
+  }
+
+  if (ZONE_LESS_TIMESTAMP_PATTERN.test(text)) {
+    return Date.parse(`${text.replace(" ", "T")}Z`);
+  }
+
+  if (DATE_ONLY_PATTERN.test(text)) {
+    return Date.parse(text);
+  }
+
+  const parsed = Date.parse(text);
+  return Number.isNaN(parsed) ? undefined : parsed;
 }
 
-/** `YYYY-MM-DD` when the parsed time part is midnight, otherwise as-is. */
+/** `YYYY-MM-DD` when the parsed (UTC) time part is midnight, otherwise as-is. */
 function formatDateValue(value: string): string {
   const text = cellText(value);
-  const date = parseDate(text);
-  if (!date) {
+  const timestamp = parseTimestamp(text);
+  if (timestamp === undefined) {
     return text;
   }
 
+  const date = new Date(timestamp);
   const isMidnight =
     date.getUTCHours() === 0 &&
     date.getUTCMinutes() === 0 &&
@@ -155,14 +184,28 @@ function formatXValue(value: string, kind: ColumnKind | undefined): string {
   return cellText(value);
 }
 
-function xSortValue(
-  value: string,
-  kind: ColumnKind | undefined,
-): number | string {
+/** Total order over sort keys: numbers before strings, then within type. */
+function compareSortValues(a: number | string, b: number | string): number {
+  if (typeof a === "number" && typeof b === "number") {
+    return a - b;
+  }
+
+  if (typeof a === "number") {
+    return -1;
+  }
+
+  if (typeof b === "number") {
+    return 1;
+  }
+
+  return a.localeCompare(b);
+}
+
+function sortKey(value: string, kind: ColumnKind | undefined): number | string {
   if (kind === "temporal") {
-    const date = parseDate(value);
-    if (date) {
-      return date.valueOf();
+    const timestamp = parseTimestamp(value);
+    if (timestamp !== undefined) {
+      return timestamp;
     }
   }
 
@@ -176,17 +219,9 @@ function xSortValue(
   return cellText(value);
 }
 
-function compareSortValues(
-  a: number | string,
-  b: number | string,
-  aRaw: string,
-  bRaw: string,
-): number {
-  if (typeof a === "number" && typeof b === "number") {
-    return a - b;
-  }
-
-  return aRaw.localeCompare(bRaw);
+/** Whether values of this kind have a meaningful sort order. */
+function isSortableKind(kind: ColumnKind | undefined): boolean {
+  return kind === "temporal" || kind === "quantitative";
 }
 
 function chartLabel(chartType: string): string {
@@ -253,23 +288,43 @@ function rowCountPhrase(
   return `${formatNumber(count)} ${pluralize(count, singular, plural)}${suffix}`;
 }
 
-function columnNames(view: SummaryView): string[] {
-  return (view.data?.columns ?? []).map((column) => column.name);
+function columnKinds(
+  columns: SummaryColumn[],
+  hints: SummaryView["column_hints"],
+): Record<string, ColumnKind> {
+  const kinds: Record<string, ColumnKind> = {};
+  try {
+    columns.forEach((column) => {
+      kinds[column.name] = resolveColumnType(column, hints?.[column.name]);
+    });
+  } catch {
+    return kinds;
+  }
+
+  return kinds;
 }
 
-function rowsOf(view: SummaryView): string[][] {
-  return view.data?.rows ?? [];
+function createContext(view: SummaryView): SummaryContext {
+  const columns = view.data?.columns ?? [];
+  const indexes = new Map<string, number>();
+  columns.forEach((column, index) => {
+    if (!indexes.has(column.name)) {
+      indexes.set(column.name, index);
+    }
+  });
+
+  return {
+    view,
+    rows: view.data?.rows ?? [],
+    columns: columns.map((column) => column.name),
+    indexes,
+    kinds: columnKinds(columns, view.column_hints),
+    beforeFilters: Array.isArray(view.filters) && view.filters.length > 0,
+  };
 }
 
-function columnIndex(view: SummaryView, name: string): number | undefined {
-  const index = (view.data?.columns ?? []).findIndex(
-    (column) => column.name === name,
-  );
-  return index === -1 ? undefined : index;
-}
-
-function cellValue(
-  view: SummaryView,
+function cellOf(
+  ctx: SummaryContext,
   row: string[],
   column: string | undefined,
 ): string | undefined {
@@ -277,33 +332,14 @@ function cellValue(
     return undefined;
   }
 
-  const index = columnIndex(view, column);
+  const index = ctx.indexes.get(column);
   return index === undefined ? undefined : row[index];
 }
 
-function columnKinds(view: SummaryView): Record<string, ColumnKind> {
-  try {
-    const coerced = toRows(
-      (view.data?.columns ?? []).map((column) => ({
-        name: column.name,
-        type: column.type,
-      })),
-      rowsOf(view),
-      view.column_hints ?? {},
-    );
-    return (getRowSetMeta(coerced)?.columnTypes ?? {}) as Record<
-      string,
-      ColumnKind
-    >;
-  } catch {
-    return {};
-  }
-}
-
 function numericPoints(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   column: string | undefined,
+  rows: string[][] = ctx.rows,
 ): NumericPoint[] {
   if (!column) {
     return [];
@@ -311,7 +347,7 @@ function numericPoints(
 
   const points: NumericPoint[] = [];
   rows.forEach((row, index) => {
-    const value = toNumber(cellValue(view, row, column));
+    const value = toNumber(cellOf(ctx, row, column));
     if (value !== undefined) {
       points.push({ index, row, value });
     }
@@ -337,9 +373,9 @@ function numericRange(points: NumericPoint[]): {
 }
 
 function distinctValues(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   column: string | undefined,
+  rows: string[][] = ctx.rows,
 ): string[] {
   if (!column) {
     return [];
@@ -347,26 +383,24 @@ function distinctValues(
 
   const seen = new Set<string>();
   rows.forEach((row) => {
-    seen.add(cellText(cellValue(view, row, column)));
+    seen.add(cellText(cellOf(ctx, row, column)));
   });
   return Array.from(seen);
 }
 
 function seriesClause(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   colorColumn: string | undefined,
 ): string {
   if (!colorColumn) {
     return "";
   }
 
-  const count = distinctValues(view, rows, colorColumn).length;
+  const count = distinctValues(ctx, colorColumn).length;
   return ` in ${formatNumber(count)} ${pluralize(count, "series", "series")} (${colorColumn})`;
 }
 
 function noNumericSentence(
-  view: SummaryView,
   rows: string[][],
   column: string,
   beforeFilters: boolean,
@@ -374,24 +408,23 @@ function noNumericSentence(
   return `${rowCountPhrase(rows.length, beforeFilters)}, no numeric values in ${column}.`;
 }
 
-function categoryBody(
-  view: SummaryView,
-  rows: string[][],
-  options: {
-    valueColumn: string | undefined;
-    categoryColumn: string | undefined;
-    seriesColumn?: string | undefined;
-    beforeFilters: boolean;
-  },
-): string {
-  const { valueColumn, categoryColumn, seriesColumn, beforeFilters } = options;
+interface CategoryOptions {
+  valueColumn: string | undefined;
+  categoryColumn: string | undefined;
+  seriesColumn?: string | undefined;
+  /** Rows used for the min/max range (defaults to all rows). */
+  rangeRows?: string[][];
+}
+
+function categoryBody(ctx: SummaryContext, options: CategoryOptions): string {
+  const { valueColumn, categoryColumn, seriesColumn, rangeRows } = options;
   if (!valueColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
-  const points = numericPoints(view, rows, valueColumn);
+  const points = numericPoints(ctx, valueColumn, rangeRows ?? ctx.rows);
   if (points.length === 0) {
-    return noNumericSentence(view, rows, valueColumn, beforeFilters);
+    return noNumericSentence(ctx.rows, valueColumn, ctx.beforeFilters);
   }
 
   const { min, max } = numericRange(points);
@@ -401,49 +434,45 @@ function categoryBody(
     if (!categoryColumn) {
       return value;
     }
-    const category = cellText(cellValue(view, point.row, categoryColumn));
+    const category = cellText(cellOf(ctx, point.row, categoryColumn));
     return `${value} (${categoryColumn} = ${category})`;
   };
 
-  return `${valueColumn} ranges from ${describe(min)} to ${describe(max)} across ${rowCountPhrase(rows.length, beforeFilters)}${seriesClause(view, rows, seriesColumn)}.`;
+  return `${valueColumn} ranges from ${describe(min)} to ${describe(max)} across ${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}${seriesClause(ctx, seriesColumn)}.`;
 }
 
 function histogramBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   column: string | undefined,
   seriesColumn: string | undefined,
-  beforeFilters: boolean,
 ): string {
   if (!column) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
-  const points = numericPoints(view, rows, column);
+  const points = numericPoints(ctx, column);
   if (points.length === 0) {
-    return noNumericSentence(view, rows, column, beforeFilters);
+    return noNumericSentence(ctx.rows, column, ctx.beforeFilters);
   }
 
   const { min, max } = numericRange(points);
 
-  return `${column} ranges from ${formatNumber(min.value)} to ${formatNumber(max.value)} across ${rowCountPhrase(rows.length, beforeFilters)}${seriesClause(view, rows, seriesColumn)}.`;
+  return `${column} ranges from ${formatNumber(min.value)} to ${formatNumber(max.value)} across ${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}${seriesClause(ctx, seriesColumn)}.`;
 }
 
 function heatmapBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   valueColumn: string | undefined,
   xColumn: string | undefined,
   yColumn: string | undefined,
-  beforeFilters: boolean,
 ): string {
   if (!valueColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
-  const points = numericPoints(view, rows, valueColumn);
+  const points = numericPoints(ctx, valueColumn);
   if (points.length === 0) {
-    return noNumericSentence(view, rows, valueColumn, beforeFilters);
+    return noNumericSentence(ctx.rows, valueColumn, ctx.beforeFilters);
   }
 
   const { min, max } = numericRange(points);
@@ -451,10 +480,10 @@ function heatmapBody(
   const describe = (point: NumericPoint): string => {
     const coordinates: string[] = [];
     if (xColumn) {
-      coordinates.push(`x = ${cellText(cellValue(view, point.row, xColumn))}`);
+      coordinates.push(`x = ${cellText(cellOf(ctx, point.row, xColumn))}`);
     }
     if (yColumn) {
-      coordinates.push(`y = ${cellText(cellValue(view, point.row, yColumn))}`);
+      coordinates.push(`y = ${cellText(cellOf(ctx, point.row, yColumn))}`);
     }
     const value = formatNumber(point.value);
     return coordinates.length > 0
@@ -462,32 +491,30 @@ function heatmapBody(
       : value;
   };
 
-  return `${valueColumn} ranges from ${describe(min)} to ${describe(max)} across ${rowCountPhrase(rows.length, beforeFilters)}.`;
+  return `${valueColumn} ranges from ${describe(min)} to ${describe(max)} across ${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
 }
 
 function scatterBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   xColumn: string | undefined,
   yColumn: string | undefined,
   seriesColumn: string | undefined,
-  beforeFilters: boolean,
 ): string {
   if (!xColumn || !yColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
   const points: Array<{ x: number; y: number }> = [];
-  rows.forEach((row) => {
-    const x = toNumber(cellValue(view, row, xColumn));
-    const y = toNumber(cellValue(view, row, yColumn));
+  ctx.rows.forEach((row) => {
+    const x = toNumber(cellOf(ctx, row, xColumn));
+    const y = toNumber(cellOf(ctx, row, yColumn));
     if (x !== undefined && y !== undefined) {
       points.push({ x, y });
     }
   });
 
   if (points.length === 0) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}, no numeric values in ${xColumn} and ${yColumn}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}, no numeric values in ${xColumn} and ${yColumn}.`;
   }
 
   const bounds = points.reduce(
@@ -505,7 +532,8 @@ function scatterBody(
     },
   );
 
-  return `${formatNumber(points.length)} points${beforeFilters ? " (before filters)" : ""}. ${xColumn} ranges from ${formatNumber(bounds.minX)} to ${formatNumber(bounds.maxX)}; ${yColumn} ranges from ${formatNumber(bounds.minY)} to ${formatNumber(bounds.maxY)}${seriesClause(view, rows, seriesColumn)}.`;
+  const suffix = ctx.beforeFilters ? " (before filters)" : "";
+  return `${formatNumber(points.length)} points${suffix}. ${xColumn} ranges from ${formatNumber(bounds.minX)} to ${formatNumber(bounds.maxX)}; ${yColumn} ranges from ${formatNumber(bounds.minY)} to ${formatNumber(bounds.maxY)}${seriesClause(ctx, seriesColumn)}.`;
 }
 
 interface SeriesSummary {
@@ -515,56 +543,71 @@ interface SeriesSummary {
   points: SeriesPoint[];
 }
 
+function sortKeyValue(
+  value: string,
+  kind: ColumnKind | undefined,
+): number | undefined {
+  if (kind === "temporal") {
+    return parseTimestamp(value);
+  }
+  if (kind === "quantitative") {
+    return toNumber(value);
+  }
+  return undefined;
+}
+
 function timeSeriesBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   xColumn: string | undefined,
   yColumn: string | undefined,
   seriesColumn: string | undefined,
-  kinds: Record<string, ColumnKind>,
-  beforeFilters: boolean,
 ): string {
   if (!xColumn || !yColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
-  const xKind = kinds[xColumn];
+  const xKind = ctx.kinds[xColumn];
+  const sortable = isSortableKind(xKind);
   const points: SeriesPoint[] = [];
-  rows.forEach((row, index) => {
-    const y = toNumber(cellValue(view, row, yColumn));
+  ctx.rows.forEach((row, index) => {
+    const y = toNumber(cellOf(ctx, row, yColumn));
     if (y === undefined) {
       return;
     }
-    const xRaw = cellValue(view, row, xColumn) ?? "";
-    const series = seriesColumn
-      ? cellText(cellValue(view, row, seriesColumn))
-      : "";
-    points.push({
-      index,
-      row,
-      value: y,
-      xRaw,
-      xSort: xSortValue(xRaw, xKind),
-      series,
-    });
+    const xRaw = cellOf(ctx, row, xColumn) ?? "";
+    const xValue = sortKeyValue(xRaw, xKind);
+    const series = seriesColumn ? cellText(cellOf(ctx, row, seriesColumn)) : "";
+    points.push({ index, row, value: y, xRaw, xValue, series });
   });
 
   if (points.length === 0) {
-    return noNumericSentence(view, rows, yColumn, beforeFilters);
+    return noNumericSentence(ctx.rows, yColumn, ctx.beforeFilters);
   }
 
-  // Stable sort by x; equal x keeps data order, which is also the tie rule for
-  // first/last/peak.
-  const sorted = [...points].sort((a, b) =>
-    compareSortValues(a.xSort, b.xSort, a.xRaw, b.xRaw),
-  );
+  // Unparseable time values cannot establish a range, so they are skipped for
+  // first/last/peak (and for sorting). Nominal/ordinal x keeps data order:
+  // alphabetically sorting month names or varchar week numbers ("1", "10", "2")
+  // would report the wrong first/last.
+  const orderedBase = sortable
+    ? points.filter((point) => point.xValue !== undefined)
+    : [...points];
+  const ordered = sortable
+    ? orderedBase.sort((a, b) => a.xValue! - b.xValue!)
+    : orderedBase;
 
-  const first = sorted[0]!;
-  const last = sorted[sorted.length - 1]!;
+  const suffix = ctx.beforeFilters ? " (before filters)" : "";
+  const leadBase = `${formatNumber(points.length)} points${suffix} of ${yColumn} over ${xColumn}`;
+
+  if (ordered.length === 0) {
+    return `${leadBase}.`;
+  }
+
+  const first = ordered[0]!;
+  const last = ordered[ordered.length - 1]!;
   const formatX = (point: SeriesPoint): string =>
     formatXValue(point.xRaw, xKind);
 
-  const lead = `${formatNumber(points.length)} points${beforeFilters ? " (before filters)" : ""} of ${yColumn} over ${xColumn}, from ${formatX(first)} to ${formatX(last)}.`;
+  const lead = `${leadBase}, from ${formatX(first)} to ${formatX(last)}.`;
 
   const peakOf = (seriesPoints: SeriesPoint[]): SeriesPoint =>
     seriesPoints.reduce((peak, point) =>
@@ -572,12 +615,12 @@ function timeSeriesBody(
     );
 
   if (!seriesColumn) {
-    const peak = peakOf(sorted);
+    const peak = peakOf(ordered);
     return `${lead} Starts at ${formatNumber(first.value)}, ends at ${formatNumber(last.value)}, peaks at ${formatNumber(peak.value)} on ${formatX(peak)}.`;
   }
 
   const groups = new Map<string, SeriesSummary>();
-  sorted.forEach((point) => {
+  ordered.forEach((point) => {
     let group = groups.get(point.series);
     if (!group) {
       group = {
@@ -592,10 +635,10 @@ function timeSeriesBody(
     group.points.push(point);
   });
 
-  const ordered = Array.from(groups.values()).sort(
+  const orderedGroups = Array.from(groups.values()).sort(
     (a, b) => b.total - a.total || a.order - b.order,
   );
-  const shown = ordered.slice(0, MAX_SERIES);
+  const shown = orderedGroups.slice(0, MAX_SERIES);
   const sentences = shown.map((group) => {
     const groupFirst = group.points[0]!;
     const groupLast = group.points[group.points.length - 1]!;
@@ -603,7 +646,7 @@ function timeSeriesBody(
     return `${group.label}: starts at ${formatNumber(groupFirst.value)}, ends at ${formatNumber(groupLast.value)}, peaks at ${formatNumber(peak.value)} on ${formatX(peak)}.`;
   });
 
-  const remaining = ordered.length - shown.length;
+  const remaining = orderedGroups.length - shown.length;
   if (remaining > 0) {
     sentences.push(`and ${formatNumber(remaining)} more series.`);
   }
@@ -612,11 +655,8 @@ function timeSeriesBody(
 }
 
 function stateTimelineBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   options: Record<string, unknown>,
-  kinds: Record<string, ColumnKind>,
-  beforeFilters: boolean,
 ): string {
   const entityColumn = toStringOption(options, "entity");
   const startColumn = toStringOption(options, "start");
@@ -624,23 +664,30 @@ function stateTimelineBody(
   const stateColumn = toStringOption(options, "state");
 
   if (!startColumn || !endColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
-  const starts = rows
-    .map((row) => cellValue(view, row, startColumn) ?? "")
-    .filter((value) => value.trim() !== "");
-  const ends = rows
-    .map((row) => cellValue(view, row, endColumn) ?? "")
-    .filter((value) => value.trim() !== "");
+  const startKind = ctx.kinds[startColumn];
+  const endKind = ctx.kinds[endColumn];
+  const keepParseable = (
+    value: string,
+    kind: ColumnKind | undefined,
+  ): boolean => kind !== "temporal" || parseTimestamp(value) !== undefined;
 
-  const startKind = kinds[startColumn];
-  const endKind = kinds[endColumn];
+  const starts = ctx.rows
+    .map((row) => cellOf(ctx, row, startColumn) ?? "")
+    .filter((value) => value.trim() !== "")
+    .filter((value) => keepParseable(value, startKind));
+  const ends = ctx.rows
+    .map((row) => cellOf(ctx, row, endColumn) ?? "")
+    .filter((value) => value.trim() !== "")
+    .filter((value) => keepParseable(value, endKind));
+
   const sortedStarts = [...starts].sort((a, b) =>
-    compareSortValues(xSortValue(a, startKind), xSortValue(b, startKind), a, b),
+    compareSortValues(sortKey(a, startKind), sortKey(b, startKind)),
   );
   const sortedEnds = [...ends].sort((a, b) =>
-    compareSortValues(xSortValue(a, endKind), xSortValue(b, endKind), a, b),
+    compareSortValues(sortKey(a, endKind), sortKey(b, endKind)),
   );
 
   const first = sortedStarts[0];
@@ -651,10 +698,10 @@ function stateTimelineBody(
       : "";
 
   const entityCount = entityColumn
-    ? distinctValues(view, rows, entityColumn).length
+    ? distinctValues(ctx, entityColumn).length
     : undefined;
   const stateCount = stateColumn
-    ? distinctValues(view, rows, stateColumn).length
+    ? distinctValues(ctx, stateColumn).length
     : undefined;
   const entities =
     entityCount === undefined
@@ -665,7 +712,7 @@ function stateTimelineBody(
       ? ""
       : ` with ${formatNumber(stateCount)} ${pluralize(stateCount, "state", "states")} (${stateColumn})`;
 
-  return `${formatNumber(rows.length)} ${pluralize(rows.length, "interval", "intervals")}${beforeFilters ? " (before filters)" : ""}${range}${entities}${states}.`;
+  return `${formatNumber(ctx.rows.length)} ${pluralize(ctx.rows.length, "interval", "intervals")}${ctx.beforeFilters ? " (before filters)" : ""}${range}${entities}${states}.`;
 }
 
 function metricValue(value: string | undefined): string {
@@ -678,26 +725,24 @@ function metricValue(value: string | undefined): string {
 }
 
 function metricBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   options: Record<string, unknown>,
-  beforeFilters: boolean,
 ): string {
   const valueColumn = toStringOption(options, "value");
   if (!valueColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
-  const row = rows[0]!;
-  const rawValue = cellValue(view, row, valueColumn);
+  const row = ctx.rows[0]!;
+  const rawValue = cellOf(ctx, row, valueColumn);
   if (rawValue === undefined || rawValue.trim() === "") {
-    return `${rowCountPhrase(rows.length, beforeFilters)}, no value in ${valueColumn}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}, no value in ${valueColumn}.`;
   }
 
   const parts = [`${valueColumn} = ${metricValue(rawValue)}`];
   const compareColumn = toStringOption(options, "compare");
   if (compareColumn) {
-    const rawCompare = cellValue(view, row, compareColumn);
+    const rawCompare = cellOf(ctx, row, compareColumn);
     if (rawCompare !== undefined && rawCompare.trim() !== "") {
       parts.push(`${compareColumn} = ${metricValue(rawCompare)}`);
     }
@@ -713,19 +758,17 @@ function metricBody(
 }
 
 function gaugeBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   options: Record<string, unknown>,
-  beforeFilters: boolean,
 ): string {
   const valueColumn = toStringOption(options, "value");
   if (!valueColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
-  const points = numericPoints(view, rows, valueColumn);
+  const points = numericPoints(ctx, valueColumn);
   if (points.length === 0) {
-    return noNumericSentence(view, rows, valueColumn, beforeFilters);
+    return noNumericSentence(ctx.rows, valueColumn, ctx.beforeFilters);
   }
 
   const min = typeof options.min === "number" ? options.min : 0;
@@ -745,50 +788,52 @@ function gaugeBody(
 }
 
 function meterBody(
-  view: SummaryView,
-  rows: string[][],
+  ctx: SummaryContext,
   options: Record<string, unknown>,
-  beforeFilters: boolean,
 ): string {
   const valueColumn = toStringOption(options, "value");
   if (!valueColumn) {
-    return `${rowCountPhrase(rows.length, beforeFilters)}.`;
+    return `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`;
   }
 
   const maxColumn = toStringOption(options, "max");
   const labelColumn = toStringOption(options, "label");
   const unitColumn = toStringOption(options, "unit");
 
-  const parts: string[] = [];
-  rows.slice(0, MAX_METER_ROWS).forEach((row, index) => {
-    const value = toNumber(cellValue(view, row, valueColumn));
-    if (value === undefined) {
-      return;
-    }
+  const numericRows = ctx.rows
+    .map((row, index) => ({
+      row,
+      index,
+      value: toNumber(cellOf(ctx, row, valueColumn)),
+    }))
+    .filter(
+      (entry): entry is { row: string[]; index: number; value: number } =>
+        entry.value !== undefined,
+    );
 
+  if (numericRows.length === 0) {
+    return noNumericSentence(ctx.rows, valueColumn, ctx.beforeFilters);
+  }
+
+  const listed = numericRows.slice(0, MAX_METER_ROWS);
+  const parts = listed.map(({ row, index, value }) => {
     const label =
-      cellText(cellValue(view, row, labelColumn)) || `Meter ${index + 1}`;
-    const max = maxColumn
-      ? toNumber(cellValue(view, row, maxColumn))
-      : undefined;
-    const unit = unitColumn ? cellText(cellValue(view, row, unitColumn)) : "";
+      cellText(cellOf(ctx, row, labelColumn)) || `Meter ${index + 1}`;
+    const max = maxColumn ? toNumber(cellOf(ctx, row, maxColumn)) : undefined;
+    const unit = unitColumn ? cellText(cellOf(ctx, row, unitColumn)) : "";
 
     const amount =
       max === undefined
         ? `${formatNumber(value)}%`
         : `${formatNumber(value)} of ${formatNumber(max)}`;
-    parts.push(`${label}: ${amount}${unit ? ` ${unit}` : ""}`);
+    return `${label}: ${amount}${unit ? ` ${unit}` : ""}`;
   });
 
-  if (parts.length === 0) {
-    return noNumericSentence(view, rows, valueColumn, beforeFilters);
-  }
-
-  const shown = Math.min(rows.length, MAX_METER_ROWS);
+  const filtersSuffix = ctx.beforeFilters ? " (before filters)" : "";
   const countText =
-    rows.length > shown
-      ? `${formatNumber(shown)} of ${formatNumber(rows.length)} meters`
-      : rowCountPhrase(rows.length, beforeFilters, "meter", "meters");
+    numericRows.length > listed.length
+      ? `${formatNumber(listed.length)} of ${formatNumber(numericRows.length)} meters${filtersSuffix}`
+      : `${rowCountPhrase(listed.length, ctx.beforeFilters, "meter", "meters")}`;
 
   return `${countText}: ${parts.join("; ")}.`;
 }
@@ -810,57 +855,53 @@ function renderMarkdownTable(
   columns: string[],
   rows: string[][],
 ): RenderedTable {
+  // Check the cheap limits first: a 50k-row result must never build the string.
+  if (
+    columns.length === 0 ||
+    rows.length > MAX_TABLE_ROWS ||
+    columns.length > MAX_TABLE_COLUMNS
+  ) {
+    return { text: "", fits: false };
+  }
+
+  const cellsFit =
+    columns.every((column) => rawCellLength(column) <= MAX_CELL_CHARS) &&
+    rows.every((row) =>
+      columns.every(
+        (_, index) => rawCellLength(row[index] ?? "") <= MAX_CELL_CHARS,
+      ),
+    );
+  if (!cellsFit) {
+    return { text: "", fits: false };
+  }
+
   const headerCells = columns.map((column) => escapeTableCell(column));
   const bodyCells = rows.map((row) =>
     columns.map((_, index) => escapeTableCell(row[index] ?? "")),
-  );
-  const rawCells = [
-    ...columns,
-    ...rows.flatMap((row) => columns.map((_, index) => row[index] ?? "")),
-  ];
-  const cellsFit = rawCells.every(
-    (cell) => rawCellLength(cell) <= MAX_CELL_CHARS,
   );
   const lines = [
     `| ${headerCells.join(" | ")} |`,
     `| ${columns.map(() => "---").join(" | ")} |`,
     ...bodyCells.map((cells) => `| ${cells.join(" | ")} |`),
   ];
-  const text = lines.join("\n");
-  const fits =
-    columns.length > 0 &&
-    rows.length <= MAX_TABLE_ROWS &&
-    columns.length <= MAX_TABLE_COLUMNS &&
-    cellsFit &&
-    text.length <= MAX_TABLE_CHARS;
 
-  return { text, fits };
+  return { text: lines.join("\n"), fits: true };
 }
 
-function tableBody(
-  view: SummaryView,
-  rows: string[][],
-  kinds: Record<string, ColumnKind>,
-  beforeFilters: boolean,
-): { body: string; table?: string } {
-  const columns = columnNames(view);
-  const rendered = renderMarkdownTable(columns, rows);
-  if (rendered.fits) {
-    return { body: "", table: rendered.text };
-  }
-
+function tableSummaryBody(ctx: SummaryContext): string {
+  const { columns } = ctx;
   const shownColumns = columns.slice(0, MAX_LIST);
   const remainingColumns = columns.length - shownColumns.length;
   const columnList =
     remainingColumns > 0
       ? `${shownColumns.join(", ")}, +${formatNumber(remainingColumns)} more`
       : shownColumns.join(", ");
-  const header = `${rowCountPhrase(rows.length, beforeFilters)}, ${formatNumber(columns.length)} columns (${columnList}).`;
+  const header = `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}, ${formatNumber(columns.length)} columns (${columnList}).`;
 
   const numericSentences: string[] = [];
   columns
-    .filter((column) => kinds[column] === "quantitative")
-    .map((column) => ({ column, points: numericPoints(view, rows, column) }))
+    .filter((column) => ctx.kinds[column] === "quantitative")
+    .map((column) => ({ column, points: numericPoints(ctx, column) }))
     .filter(({ points }) => points.length > 0)
     .slice(0, MAX_NUMERIC_STATS)
     .forEach(({ column, points }) => {
@@ -872,22 +913,18 @@ function tableBody(
 
   const temporalSentences: string[] = [];
   columns
-    .filter((column) => kinds[column] === "temporal")
+    .filter((column) => ctx.kinds[column] === "temporal")
     .map((column) => ({
       column,
-      values: rows
-        .map((row) => cellValue(view, row, column) ?? "")
-        .filter((value) => value.trim() !== ""),
+      values: ctx.rows
+        .map((row) => cellOf(ctx, row, column) ?? "")
+        .filter((value) => value.trim() !== "")
+        .filter((value) => parseTimestamp(value) !== undefined),
     }))
     .filter(({ values }) => values.length > 0)
     .forEach(({ column, values }) => {
       const sorted = [...values].sort((a, b) =>
-        compareSortValues(
-          xSortValue(a, "temporal"),
-          xSortValue(b, "temporal"),
-          a,
-          b,
-        ),
+        compareSortValues(sortKey(a, "temporal"), sortKey(b, "temporal")),
       );
       temporalSentences.push(
         `${column} spans ${formatDateValue(sorted[0]!)} to ${formatDateValue(sorted[sorted.length - 1]!)}`,
@@ -895,19 +932,22 @@ function tableBody(
     });
 
   const stats = [...numericSentences, ...temporalSentences];
-  const body = stats.length > 0 ? `${header} ${stats.join("; ")}.` : header;
-
-  return { body };
+  return stats.length > 0 ? `${header} ${stats.join("; ")}.` : header;
 }
 
 function encodingColumns(view: SummaryView): Set<string> {
   const options = view.options ?? {};
-  const names = columnNames(view);
+  const names = (view.data?.columns ?? []).map((column) => column.name);
   const known = new Set(names);
   const used = new Set<string>();
   const add = (value: unknown): void => {
     if (typeof value === "string" && known.has(value)) {
       used.add(value);
+    }
+  };
+  const addAll = (values: unknown): void => {
+    if (Array.isArray(values)) {
+      values.forEach(add);
     }
   };
 
@@ -917,18 +957,21 @@ function encodingColumns(view: SummaryView): Set<string> {
       add(options.y);
       add(options.color);
       add(options.label);
+      addAll(options.tooltip);
       break;
     case "line":
     case "area":
       add(options.x);
       add(options.y);
       add(options.color);
+      addAll(options.tooltip);
       break;
     case "scatter":
       add(options.x);
       add(options.y);
       add(options.color);
       add(options.size);
+      addAll(options.tooltip);
       break;
     case "histogram":
       add(options.column);
@@ -990,7 +1033,9 @@ function encodingColumns(view: SummaryView): Set<string> {
 }
 
 function notChartedSentence(view: SummaryView, used: Set<string>): string {
-  const unused = columnNames(view).filter((name) => !used.has(name));
+  const unused = (view.data?.columns ?? [])
+    .map((column) => column.name)
+    .filter((name) => !used.has(name));
   if (unused.length === 0) {
     return "";
   }
@@ -1005,39 +1050,76 @@ function notChartedSentence(view: SummaryView, used: Set<string>): string {
   return `Not charted: ${list}.`;
 }
 
-function finish(
-  view: SummaryView,
-  header: string,
-  body: string,
-  rows: string[][],
-): string {
-  const used = encodingColumns(view);
+function finish(ctx: SummaryContext, header: string, body: string): string {
+  const used = encodingColumns(ctx.view);
   const sentences = [`${header} ${body}`];
-  const notCharted = notChartedSentence(view, used);
+  const notCharted = notChartedSentence(ctx.view, used);
   if (notCharted) {
     sentences.push(notCharted);
   }
 
   const charted = sentences.join(" ");
-  const rendered = renderMarkdownTable(columnNames(view), rows);
-  if (rendered.fits) {
+  const rendered = renderMarkdownTable(ctx.columns, ctx.rows);
+  const fits =
+    rendered.fits && charted.length + 2 + rendered.text.length <= MAX_TEXT;
+  if (fits) {
     return `${charted}\n\n${rendered.text}`;
   }
 
   return charted;
 }
 
-function buildSummary(view: SummaryView): string {
-  const rows = rowsOf(view);
-  const options = view.options ?? {};
-  const header = buildHeader(view);
-  const beforeFilters = Array.isArray(view.filters) && view.filters.length > 0;
+function isTruthyFlag(value: string | undefined): boolean {
+  const normalized = (value ?? "").trim().toLowerCase();
+  return (
+    normalized === "true" ||
+    normalized === "1" ||
+    normalized === "yes" ||
+    normalized === "y" ||
+    normalized === "t"
+  );
+}
 
-  if (rows.length === 0) {
-    return `${header} no rows.`;
+function waterfallBody(
+  ctx: SummaryContext,
+  options: Record<string, unknown>,
+): string {
+  const valueColumn = toStringOption(options, "value");
+  const categoryColumn = toStringOption(options, "category");
+  const isTotalColumn = toStringOption(options, "is_total");
+  const rangeRows = isTotalColumn
+    ? ctx.rows.filter((row) => !isTruthyFlag(cellOf(ctx, row, isTotalColumn)))
+    : ctx.rows;
+
+  let body = categoryBody(ctx, {
+    valueColumn,
+    categoryColumn,
+    rangeRows,
+  });
+
+  if (valueColumn && isTotalColumn) {
+    const totalRow = ctx.rows.find((row) =>
+      isTruthyFlag(cellOf(ctx, row, isTotalColumn)),
+    );
+    const totalValue = totalRow
+      ? toNumber(cellOf(ctx, totalRow, valueColumn))
+      : undefined;
+    if (totalValue !== undefined) {
+      body += ` Total: ${formatNumber(totalValue)}.`;
+    }
   }
 
-  const kinds = columnKinds(view);
+  return body;
+}
+
+function buildSummary(view: SummaryView): string {
+  const ctx = createContext(view);
+  const options = view.options ?? {};
+  const header = buildHeader(view);
+
+  if (ctx.rows.length === 0) {
+    return `${header} no rows.`;
+  }
 
   switch (view.chart_type) {
     case "bar": {
@@ -1045,125 +1127,108 @@ function buildSummary(view: SummaryView): string {
       const yColumn = toStringOption(options, "y");
       const colorColumn = toStringOption(options, "color");
       const body =
-        xColumn && kinds[xColumn] === "temporal"
-          ? timeSeriesBody(
-              view,
-              rows,
-              xColumn,
-              yColumn,
-              colorColumn,
-              kinds,
-              beforeFilters,
-            )
-          : categoryBody(view, rows, {
+        xColumn && ctx.kinds[xColumn] === "temporal"
+          ? timeSeriesBody(ctx, xColumn, yColumn, colorColumn)
+          : categoryBody(ctx, {
               valueColumn: yColumn,
               categoryColumn: xColumn,
               seriesColumn: colorColumn,
-              beforeFilters,
             });
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
     }
     case "line":
     case "area": {
       const body = timeSeriesBody(
-        view,
-        rows,
+        ctx,
         toStringOption(options, "x"),
         toStringOption(options, "y"),
         toStringOption(options, "color"),
-        kinds,
-        beforeFilters,
       );
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
     }
     case "scatter": {
       const body = scatterBody(
-        view,
-        rows,
+        ctx,
         toStringOption(options, "x"),
         toStringOption(options, "y"),
         toStringOption(options, "color"),
-        beforeFilters,
       );
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
     }
     case "histogram": {
       const body = histogramBody(
-        view,
-        rows,
+        ctx,
         toStringOption(options, "column"),
         toStringOption(options, "color"),
-        beforeFilters,
       );
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
     }
     case "box": {
-      const body = categoryBody(view, rows, {
+      const body = categoryBody(ctx, {
         valueColumn: toStringOption(options, "y"),
         categoryColumn: toStringOption(options, "x"),
         seriesColumn: toStringOption(options, "color"),
-        beforeFilters,
       });
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
     }
     case "heatmap": {
       const body = heatmapBody(
-        view,
-        rows,
+        ctx,
         toStringOption(options, "value"),
         toStringOption(options, "x"),
         toStringOption(options, "y"),
-        beforeFilters,
       );
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
     }
     case "pie":
-    case "donut":
-    case "waterfall": {
-      const body = categoryBody(view, rows, {
+    case "donut": {
+      const body = categoryBody(ctx, {
         valueColumn: toStringOption(options, "value"),
         categoryColumn: toStringOption(options, "category"),
-        beforeFilters,
       });
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
+    }
+    case "waterfall": {
+      return finish(ctx, header, waterfallBody(ctx, options));
     }
     case "funnel": {
-      const body = categoryBody(view, rows, {
+      const body = categoryBody(ctx, {
         valueColumn: toStringOption(options, "value"),
         categoryColumn: toStringOption(options, "stage"),
-        beforeFilters,
       });
-      return finish(view, header, body, rows);
+      return finish(ctx, header, body);
     }
     case "metric": {
-      const body = metricBody(view, rows, options, beforeFilters);
-      return finish(view, header, body, rows);
+      return finish(ctx, header, metricBody(ctx, options));
     }
     case "gauge": {
-      const body = gaugeBody(view, rows, options, beforeFilters);
-      return finish(view, header, body, rows);
+      return finish(ctx, header, gaugeBody(ctx, options));
     }
     case "meter": {
-      const body = meterBody(view, rows, options, beforeFilters);
-      return finish(view, header, body, rows);
+      return finish(ctx, header, meterBody(ctx, options));
     }
     case "state_timeline": {
-      const body = stateTimelineBody(view, rows, options, kinds, beforeFilters);
-      return finish(view, header, body, rows);
+      return finish(ctx, header, stateTimelineBody(ctx, options));
     }
     case "table": {
-      const { body, table } = tableBody(view, rows, kinds, beforeFilters);
-      if (table !== undefined) {
-        const count = beforeFilters
-          ? `${rowCountPhrase(rows.length, true)}:`
-          : "";
-        return count ? `${header} ${count}\n${table}` : `${header}\n${table}`;
+      const rendered = renderMarkdownTable(ctx.columns, ctx.rows);
+      const prefix = ctx.beforeFilters
+        ? `${header} ${rowCountPhrase(ctx.rows.length, true)}:`
+        : header;
+      if (
+        rendered.fits &&
+        prefix.length + 1 + rendered.text.length <= MAX_TEXT
+      ) {
+        return `${prefix}\n${rendered.text}`;
       }
-      return `${header} ${body}`;
+      return `${header} ${tableSummaryBody(ctx)}`;
     }
     default: {
-      const body = `${rowCountPhrase(rows.length, beforeFilters)}.`;
-      return finish(view, header, body, rows);
+      return finish(
+        ctx,
+        header,
+        `${rowCountPhrase(ctx.rows.length, ctx.beforeFilters)}.`,
+      );
     }
   }
 }
@@ -1182,31 +1247,39 @@ function truncateText(text: string): string {
   return `${text.slice(0, limit)}…`;
 }
 
-function legacyText(view: SummaryView, rows: string[][]): string {
-  const chartType =
-    typeof view?.chart_type === "string" ? view.chart_type : "chart";
-  return `Rendering ${chartType} with ${rows.length} rows.`;
+function chartTypeOf(value: unknown): string {
+  if (typeof value !== "object" || value === null) {
+    return "chart";
+  }
+  const chartType = (value as Record<string, unknown>).chart_type;
+  return typeof chartType === "string" ? chartType : "chart";
+}
+
+function legacyText(view: unknown, rowCount: number): string {
+  return `Rendering ${chartTypeOf(view)} with ${rowCount} rows.`;
+}
+
+function isSummaryView(value: unknown): value is SummaryView {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { chart_type?: unknown }).chart_type === "string"
+  );
 }
 
 /**
  * Summarize a parsed render output as a data-shape sentence (plus a markdown
  * table when the whole result is small). Never throws.
  */
-export function summarizeRender(view: SummaryView): string {
-  let rows: string[][] = [];
-  try {
-    if (Array.isArray(view?.data?.rows)) {
-      rows = view.data!.rows;
-    }
-  } catch {
-    rows = [];
+export function summarizeRender(view: unknown): string {
+  if (!isSummaryView(view)) {
+    return legacyText(view, 0);
   }
 
   try {
     return truncateText(buildSummary(view));
   } catch {
-    return legacyText(view, rows);
+    const rows = view.data?.rows;
+    return legacyText(view, Array.isArray(rows) ? rows.length : 0);
   }
 }
-
-export default summarizeRender;
