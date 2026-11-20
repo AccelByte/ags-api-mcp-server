@@ -98,6 +98,8 @@ The renderer source lives under `src/v2/renderer/**`, while `tsconfig.renderer.j
 
 The 16 provider-backed render tools share the same input model: a data source (`provider="facade"` with `query_id` + `namespace`, or `provider="direct"` with inline `data_columns` + `data_rows`), optional `title` / `description` / `column_hints` / `filters`, and tool-specific `options`. Every render tool returns strict structured content keyed by `chart_type`.
 
+Each render tool also returns a short, code-computed data-shape summary as `content[0].text` (`renderers/text-summary.ts`): the chart type and title, the charted columns' range (or a time series' first/last/peak), any uncharted columns, and a markdown table when the whole result is small. The summary is derived only from the rows and the tool's encoding — never SQL, never a guess — and falls back to the old `Rendering …` line if summarization fails. `structuredContent` is unchanged.
+
 | Tool | `chart_type` | Required options | Optional options |
 |------|--------------|------------------|------------------|
 | `render_bar_chart` | `bar` | `x`, `y` | `color`, `bar_mode`, `orientation`, `label`, `facet_col`, `facet_row`, `x_label`, `y_label`, `tooltip` |

@@ -185,7 +185,10 @@ describe("defineRenderTool", () => {
     );
 
     assert.deepEqual(result.content, [
-      { type: "text", text: "Rendering example with 1 rows." },
+      {
+        type: "text",
+        text: 'Example chart "Example": 1 row.\n\n| team |\n| --- |\n| blue |',
+      },
     ]);
     assert.equal("structuredContent" in result, true);
     ExampleOutputSchema.parse(result.structuredContent);

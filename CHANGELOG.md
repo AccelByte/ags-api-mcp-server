@@ -8,6 +8,7 @@
 
 ### Changed
 
+- **Render tools describe their data shape in text (AFT-754).** Every `render_*` result's `content[0].text` was `Rendering <chart_type> with N rows.`, which says nothing about the data on hosts without the MCP App UI (for example AGS Assistant in Slack) and gave the model no data to work with. The text now names the chart and title, then reports a code-computed shape: the value column's range with the category that holds the min and max, the first/last/peak of a time series (one sentence per series, capped at five), the both-axis range for a scatter, the value(s) copied from a row for metric/gauge/meter, or the row/column summary for a large table. Small results also get a markdown table of every row. Uncharted columns are listed, numbers are en-US-formatted, and `filters` add a "before filters" note. The text is capped at 2,000 characters, never includes SQL or `query_id`, and falls back to the old line if summarization fails. `structuredContent` is unchanged.
 - **`MCP_SERVER_URL` with a query string, fragment, or credentials now fails startup.** These were accepted before and then produced broken advertised URLs. Bare origins and origins with a path are unaffected.
 
 ### Security
