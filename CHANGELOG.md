@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **The AFS playbook describes the real `namespacez` rule (AFT-769).** It said the literal must be `<studio>` or `<studio>-<game>`. Athena Facade now also accepts a private-cloud game namespace that belongs to the publisher, whatever its name (athena-facade-api PR #63). The playbook says so, and tells the model what to do with `PARTITION_PREDICATE_NOT_OWNED` (stop, don't guess another namespace) and the new `503 NAMESPACE_OWNERSHIP_UNAVAILABLE` (tell the user to try again in a few minutes; don't edit or re-run the query).
 - **Advertised resource URLs keep the configured path behind a trusted proxy.** When a trusted proxy supplied the host, the protected-resource `resource` and the `WWW-Authenticate` `resource_metadata` URL kept only its scheme and host. A deployment under a sub-path lost the sub-path, and a root mount lost its trailing slash, so clients enforcing RFC 9728 §3.3 discarded the metadata. Both URLs now combine the forwarded host with the path from `MCP_SERVER_URL`. `resource_metadata` also no longer gains a double slash when `MCP_SERVER_URL` ends in `/`. `authorization_servers` is unchanged.
 
 ### Changed
