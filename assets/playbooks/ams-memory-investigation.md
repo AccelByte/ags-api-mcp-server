@@ -85,8 +85,8 @@ Each response envelope has `next_steps`. Use a step when it fits the question. A
 
 ## Output
 
-1. Write the review to `reports/<capture_id>-review.html` in the repo. Include: the capture (fleet, build, trigger, budget, peak), the warnings, the findings with their evidence and labels, and the proposed change.
-2. Propose the source or config change, for example a cook exclusion for client-only assets on a server.
+1. Write the report to `reports/<capture_id>-review.md` (Markdown) or `.html` in the repo, as the user asks. Include: the capture (fleet, build, trigger, budget, peak), the warnings, the findings with their evidence and labels, the cause with `file:line`, and the change.
+2. If the user asks for a fix, make the change in the repo. Keep it small, show the diff, and do not commit unless the user asks. Otherwise, propose the change. Examples: a missing dedicated-server check, or a cook exclusion for client-only assets on a server.
 3. Give the verification steps: build, run the same scenario, take a new capture, and compare peak memory and frame time.
 
 ## Self-check
@@ -95,4 +95,5 @@ Each response envelope has `next_steps`. Use a step when it fits the question. A
 - Does every number have a unit and a **measured** or **inferred** label?
 - Did you open each file that you name, and quote `file:line`?
 - Did you avoid `reports/{reportName}`?
+- If you made a change, did you show the diff and leave it uncommitted (unless asked)?
 - Did you give the steps to verify the fix?
