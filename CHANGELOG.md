@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **AMS Insights through the generic tools.** The `ams-insights` OpenAPI spec is bundled, so `search-apis`, `describe-apis` and `run-apis` reach the AMS Insights API (captures, memory, CPU, images). A new playbook, "Run AMS Memory Investigation Playbook", tells the model which routes to call, in which order, and the evidence rules for a memory or hitch investigation. No new tools.
+
 ### Fixed
 
 - **The AFS playbook describes the real `namespacez` rule (AFT-769).** It said the literal must be `<studio>` or `<studio>-<game>`. Athena Facade now also accepts a private-cloud game namespace that belongs to the publisher, whatever its name (athena-facade-api PR #63). The playbook says so, and tells the model what to do with `PARTITION_PREDICATE_NOT_OWNED` (stop, don't guess another namespace) and the new `503 NAMESPACE_OWNERSHIP_UNAVAILABLE` (tell the user to try again in a few minutes; don't edit or re-run the query).

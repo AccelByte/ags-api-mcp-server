@@ -1,0 +1,2157 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "ams-insights",
+    "version": "v1"
+  },
+  "paths": {
+    "/ams-insights/healthz": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Liveness: the process serves HTTP. No dependency is checked.",
+        "operationId": "healthz",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/api.healthzBody"
+            }
+          }
+        }
+      }
+    },
+    "/ams-insights/readyz": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Readiness: Postgres and the bucket are reachable.",
+        "operationId": "readyz",
+        "responses": {
+          "200": {
+            "description": "Ready",
+            "schema": {
+              "$ref": "#/definitions/api.readyzBody"
+            }
+          },
+          "503": {
+            "description": "Not ready",
+            "schema": {
+              "$ref": "#/definitions/api.readyzBody"
+            }
+          }
+        }
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/captures": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Captures of the namespace, newest first, each with its headline.",
+        "operationId": "listCaptures",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "default": 20,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "default": 0,
+            "description": "Number of captures to skip, 0 or more.",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339; captures with captured_at at or after it.",
+            "name": "since",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339; captures with captured_at before it.",
+            "name": "until",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "One of ready, processing, partial, failed, not_found.",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "type": "number",
+            "description": "Minimum headline peak_mb, 0 or more.",
+            "name": "minPeakMb",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Fleet id, exact match.",
+            "name": "fleetId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Image id, exact match.",
+            "name": "imageId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Trigger kind, exact match, for example budget_exceeded.",
+            "name": "trigger",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of captures",
+            "schema": {
+              "$ref": "#/definitions/api.CaptureListBody"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Capture metadata, its chosen analysis, headline, and presigned report links.",
+        "operationId": "getCapture",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Capture id (cap_<uuid>).",
+            "name": "captureId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capture",
+            "schema": {
+              "$ref": "#/definitions/api.CaptureBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/cpu": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "A CPU analysis of the capture's trace.db, chosen by mode, in the response envelope.",
+        "operationId": "getCaptureCpu",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Capture id (cap_<uuid>).",
+            "name": "captureId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "One of frame_stats, spikes, frame_breakdown, top_timers, thread_load, timer_details.",
+            "name": "mode",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "number",
+            "description": "For mode frame_stats. Value must be a number greater than 0.",
+            "name": "budgetMs",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode spikes, frame_breakdown. Value must be one of game, rendering.",
+            "name": "frameType",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "For mode spikes, frame_breakdown, top_timers, thread_load, timer_details. Value must be an integer 1-200.",
+            "name": "topN",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "For mode frame_breakdown. Value must be an integer of 0 or more. Required by that mode.",
+            "name": "frameIndex",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode top_timers. Value must not be empty.",
+            "name": "thread",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode top_timers. Value must not be empty.",
+            "name": "nameFilter",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode top_timers. Value must be one of count, exclusive, inclusive.",
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode timer_details. Value must not be empty. Required by that mode.",
+            "name": "timer",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelope with the analysis result as data",
+            "schema": {
+              "$ref": "#/definitions/api.Envelope"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "507": {
+            "description": "Insufficient Storage",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/memory": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "A memory analysis of the capture's trace.db, chosen by mode, in the response envelope.",
+        "operationId": "getCaptureMemory",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Capture id (cap_<uuid>).",
+            "name": "captureId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "One of summary, growth, timeline.",
+            "name": "mode",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "For mode summary, growth, timeline. Value must not be empty.",
+            "name": "tracker",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode summary. Value must not be empty.",
+            "name": "nameFilter",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "For mode summary, growth. Value must be an integer 1-200.",
+            "name": "topN",
+            "in": "query"
+          },
+          {
+            "type": "number",
+            "description": "For mode growth. Value must be a number of 0 or more.",
+            "name": "fromS",
+            "in": "query"
+          },
+          {
+            "type": "number",
+            "description": "For mode growth. Value must be a number of 0 or more.",
+            "name": "toS",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode timeline. Value must not be empty. Required by that mode.",
+            "name": "tag",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "For mode timeline. Value must be an integer 10-500.",
+            "name": "maxPoints",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelope with the analysis result as data",
+            "schema": {
+              "$ref": "#/definitions/api.Envelope"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "507": {
+            "description": "Insufficient Storage",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/overview": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "The capture's digest.json in the response envelope.",
+        "operationId": "getCaptureOverview",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Capture id (cap_<uuid>).",
+            "name": "captureId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelope with the digest as data",
+            "schema": {
+              "$ref": "#/definitions/api.Envelope"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/reports/{reportName}": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Redirect to a presigned URL of an HTML report of the capture's analysis, valid for 15 minutes, for example report.html, memorygraph.html, or assetgraph.html.",
+        "operationId": "getCaptureReport",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Capture id (cap_<uuid>).",
+            "name": "captureId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Report file name ending in .html, for example memorygraph.html.",
+            "name": "reportName",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the presigned report URL"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/images": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Analysed images of the namespace's account, most recently analysed first.",
+        "operationId": "listImages",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace; its AMS account owns the images.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "default": 20,
+            "description": "Page size, 1-100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "default": 0,
+            "description": "Number of images to skip, 0 or more.",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "One of ready, processing, partial, failed, not_found.",
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of images",
+            "schema": {
+              "$ref": "#/definitions/api.ImageListBody"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "The image's chosen analysis and its containers.",
+        "operationId": "getImage",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace; its AMS account owns the images.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "AMS image id.",
+            "name": "imageId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image",
+            "schema": {
+              "$ref": "#/definitions/api.ImageBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}/assets": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "An asset query over the image's container DBs, chosen by mode, in the response envelope.",
+        "operationId": "getImageAssets",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace; its AMS account owns the images.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "AMS image id.",
+            "name": "imageId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "One of summary, list, class_breakdown, details, duplicates.",
+            "name": "mode",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "For mode list, class_breakdown. Value must be one of Audio, Geometry, Other, Texture, Unresolved.",
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode list. Value must not be empty.",
+            "name": "class",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode list. Value must not be empty.",
+            "name": "nameFilter",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode list. Value must be one of name, size.",
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "For mode list, class_breakdown, duplicates. Value must be an integer 1-200.",
+            "name": "topN",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode details. Value must not be empty. Required by that mode.",
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "type": "number",
+            "description": "For mode duplicates. Value must be a number of 0 or more.",
+            "name": "minSizeKb",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelope with the asset query result as data",
+            "schema": {
+              "$ref": "#/definitions/api.Envelope"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "507": {
+            "description": "Insufficient Storage",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}/overview": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "The image's digest.json in the response envelope.",
+        "operationId": "getImageOverview",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace; its AMS account owns the images.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "AMS image id.",
+            "name": "imageId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelope with the digest as data",
+            "schema": {
+              "$ref": "#/definitions/api.Envelope"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/settings": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Turn AMS Insights on or off for the namespace. The body is exactly {\"enabled\": true} or {\"enabled\": false}.",
+        "operationId": "updateInsightsSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace whose AMS Insights switch is set.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.SettingsBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored setting",
+            "schema": {
+              "$ref": "#/definitions/api.SettingsBody"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/settings/capture-guidance": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Ready-to-paste CaptureSDK command-line flags for an engine and memory budget.",
+        "operationId": "getCaptureGuidance",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace of the fleet.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Game server engine: unreal or unity.",
+            "name": "engine",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Memory budget in MB that triggers a capture, 1-1048576.",
+            "name": "budgetMb",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Optional growth trigger in MB per growth window, 0-1048576; 0 leaves it out.",
+            "name": "growthMb",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Optional fleet id, echoed back.",
+            "name": "fleetId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The command-line fragment and its flags",
+            "schema": {
+              "$ref": "#/definitions/api.CaptureGuidanceBody"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/ams-insights/v1/admin/namespaces/{namespace}/status": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Whether AMS Insights is enabled for the namespace, and its capture counts per response status.",
+        "operationId": "getInsightsStatus",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Capture counts",
+            "schema": {
+              "$ref": "#/definitions/api.StatusBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "api.AnalysisInfo": {
+      "required": [
+        "finished_at",
+        "parser_version"
+      ],
+      "properties": {
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
+        },
+        "parser_version": {
+          "type": "string"
+        },
+        "retry_after_ms": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "api.CaptureBody": {
+      "required": [
+        "analysis",
+        "build_version",
+        "capture_id",
+        "captured_at",
+        "ds_id",
+        "duration_s",
+        "engine",
+        "engine_version",
+        "file_name",
+        "fleet_id",
+        "headline",
+        "image_id",
+        "peak_mb",
+        "received_at",
+        "reports",
+        "size_mb",
+        "status",
+        "trigger",
+        "untrusted"
+      ],
+      "properties": {
+        "analysis": {
+          "$ref": "#/definitions/api.AnalysisInfo"
+        },
+        "build_version": {
+          "type": "string"
+        },
+        "capture_id": {
+          "type": "string"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ds_id": {
+          "type": "string"
+        },
+        "duration_s": {
+          "type": "number",
+          "format": "double"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "file_name": {
+          "type": "string"
+        },
+        "fleet_id": {
+          "type": "string"
+        },
+        "headline": {
+          "type": "string"
+        },
+        "image_id": {
+          "type": "string"
+        },
+        "peak_mb": {
+          "type": "number",
+          "format": "double"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reports": {
+          "$ref": "#/definitions/api.Reports"
+        },
+        "size_mb": {
+          "type": "number",
+          "format": "double"
+        },
+        "status": {
+          "type": "string"
+        },
+        "trigger": {
+          "$ref": "#/definitions/api.Trigger"
+        },
+        "untrusted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "api.CaptureFlag": {
+      "required": [
+        "name",
+        "purpose",
+        "value"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "api.CaptureGuidanceBody": {
+      "required": [
+        "budget_mb",
+        "capture_sdk_version",
+        "command_line_fragment",
+        "engine",
+        "flags",
+        "fleet_id",
+        "growth_mb",
+        "notes"
+      ],
+      "properties": {
+        "budget_mb": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "capture_sdk_version": {
+          "type": "string"
+        },
+        "command_line_fragment": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.CaptureFlag"
+          }
+        },
+        "fleet_id": {
+          "type": "string"
+        },
+        "growth_mb": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "api.CaptureItem": {
+      "required": [
+        "capture_id",
+        "captured_at",
+        "ds_id",
+        "duration_s",
+        "fleet_id",
+        "headline",
+        "image_id",
+        "peak_mb",
+        "size_mb",
+        "status",
+        "trigger"
+      ],
+      "properties": {
+        "capture_id": {
+          "type": "string"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ds_id": {
+          "type": "string"
+        },
+        "duration_s": {
+          "type": "number",
+          "format": "double"
+        },
+        "fleet_id": {
+          "type": "string"
+        },
+        "headline": {
+          "type": "string"
+        },
+        "image_id": {
+          "type": "string"
+        },
+        "peak_mb": {
+          "type": "number",
+          "format": "double"
+        },
+        "size_mb": {
+          "type": "number",
+          "format": "double"
+        },
+        "status": {
+          "type": "string"
+        },
+        "trigger": {
+          "$ref": "#/definitions/api.Trigger"
+        }
+      }
+    },
+    "api.CaptureListBody": {
+      "required": [
+        "captures",
+        "limit",
+        "offset",
+        "untrusted"
+      ],
+      "properties": {
+        "captures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.CaptureItem"
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "next_offset": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "offset": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "untrusted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "api.ContainerItem": {
+      "required": [
+        "error",
+        "format",
+        "name",
+        "package_count",
+        "status",
+        "total_mb"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "package_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "status": {
+          "type": "string"
+        },
+        "total_mb": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "api.Envelope": {
+      "required": [
+        "next_steps",
+        "status",
+        "truncated",
+        "untrusted",
+        "warnings"
+      ],
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/api.Envelope.data"
+        },
+        "evidence": {
+          "$ref": "#/definitions/api.Evidence"
+        },
+        "next_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.NextStep"
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "retry_after_ms": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "status": {
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/definitions/api.Subject"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "untrusted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.Warning"
+          }
+        }
+      }
+    },
+    "api.Envelope.data": {},
+    "api.ErrorBody": {
+      "required": [
+        "errorCode",
+        "errorMessage",
+        "requestId"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "errorMessage": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "api.Evidence": {
+      "required": [
+        "source"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "api.ImageBody": {
+      "required": [
+        "container_count",
+        "containers",
+        "engine",
+        "error_code",
+        "finished_at",
+        "image_id",
+        "package_count",
+        "parser_version",
+        "started_at",
+        "status",
+        "target_arch",
+        "total_mb",
+        "untrusted"
+      ],
+      "properties": {
+        "container_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.ContainerItem"
+          }
+        },
+        "engine": {
+          "type": "string"
+        },
+        "error_code": {
+          "type": "string"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "image_id": {
+          "type": "string"
+        },
+        "package_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "parser_version": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string"
+        },
+        "target_arch": {
+          "type": "string"
+        },
+        "total_mb": {
+          "type": "number",
+          "format": "double"
+        },
+        "untrusted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "api.ImageItem": {
+      "required": [
+        "container_count",
+        "engine",
+        "finished_at",
+        "image_id",
+        "package_count",
+        "parser_version",
+        "started_at",
+        "status",
+        "target_arch",
+        "total_mb"
+      ],
+      "properties": {
+        "container_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "image_id": {
+          "type": "string"
+        },
+        "package_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "parser_version": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string"
+        },
+        "target_arch": {
+          "type": "string"
+        },
+        "total_mb": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "api.ImageListBody": {
+      "required": [
+        "images",
+        "limit",
+        "offset",
+        "untrusted"
+      ],
+      "properties": {
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.ImageItem"
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "next_offset": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "offset": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "untrusted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "api.NextStep": {
+      "required": [
+        "args",
+        "tool",
+        "why"
+      ],
+      "properties": {
+        "args": {
+          "type": "object"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    },
+    "api.ReportLink": {
+      "required": [
+        "expires_at",
+        "name",
+        "url"
+      ],
+      "properties": {
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "api.Reports": {
+      "required": [
+        "html"
+      ],
+      "properties": {
+        "html": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.ReportLink"
+          }
+        }
+      }
+    },
+    "api.SettingsBody": {
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "api.StatusBody": {
+      "required": [
+        "captures",
+        "enabled"
+      ],
+      "properties": {
+        "captures": {
+          "$ref": "#/definitions/api.StatusCounts"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "api.StatusCounts": {
+      "required": [
+        "failed",
+        "not_found",
+        "partial",
+        "processing",
+        "ready",
+        "total"
+      ],
+      "properties": {
+        "failed": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "not_found": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "partial": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "processing": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "ready": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "api.Subject": {
+      "required": [
+        "id",
+        "parser_version",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "parser_version": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "api.Trigger": {
+      "required": [
+        "budget_mb",
+        "metric_mb",
+        "reason"
+      ],
+      "properties": {
+        "budget_mb": {
+          "type": "number",
+          "format": "double"
+        },
+        "metric_mb": {
+          "type": "number",
+          "format": "double"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "api.Warning": {
+      "required": [
+        "id",
+        "message"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "recapture": {
+          "type": "string"
+        }
+      }
+    },
+    "api.healthzBody": {
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "api.readyzBody": {
+      "required": [
+        "checks",
+        "status"
+      ],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/health.CheckResult"
+          }
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "health.CheckResult": {
+      "required": [
+        "name",
+        "ok"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    },
+    "iam.ErrorResponse": {
+      "required": [
+        "errorCode",
+        "errorMessage"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "errorMessage": {
+          "type": "string"
+        },
+        "requiredPermission": {
+          "$ref": "#/definitions/iam.Permission"
+        }
+      }
+    },
+    "iam.Permission": {
+      "required": [
+        "action",
+        "resource"
+      ],
+      "properties": {
+        "action": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "resource": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "authorization": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  }
+}
