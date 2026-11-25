@@ -4,7 +4,7 @@
 
 ### Added
 
-- **AMS Insights through the generic tools.** The `ams-insights` OpenAPI spec is bundled, so `search-apis`, `describe-apis` and `run-apis` reach the AMS Insights API (captures, memory, CPU, images). A new playbook, "Run AMS Memory Investigation Playbook", tells the model which routes to call, in which order, and the evidence rules for a memory or hitch investigation. No new tools.
+- **AMS Insights through the generic tools.** The `ams-insights` OpenAPI spec is bundled, so `search-apis`, `describe-apis` and `run-apis` reach the AMS Insights API (captures, memory, CPU, images). A new playbook, "Run AMS Memory Investigation Playbook", tells the model which routes to call, in which order, and the evidence rules for a memory or hitch investigation. It also reads which assets loaded during the capture (`assets?mode=asset_loading`), and skips that step while the route is not deployed. No new tools.
 
 ### Fixed
 
