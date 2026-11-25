@@ -35,7 +35,7 @@ If you need a route that is not in this table, call `search-apis` with `spec: "a
 
 Call step 1 with `query: { "limit": 5 }`: only the newest few are needed, and the route's default page is larger. Pick the newest image, or the one that the user names. Each item has `status`, `engine`, `total_mb`, `container_count` and `package_count`.
 
-If the image's `status` is `processing`, wait `retry_after_ms`, then call again. Do not guess results.
+If the image's `status` is `processing`, a list item gives no wait time. Call step 3: while the analysis runs, its envelope has `status: "processing"` and `retry_after_ms`. Wait that long, then call again. Do not guess results.
 
 ### 2. Read the image and its containers
 

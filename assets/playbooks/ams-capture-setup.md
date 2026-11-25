@@ -21,6 +21,8 @@ The routes are in two specs. Call each one with `run-apis`, the full `apiId`, an
 | Step | apiId |
 |---|---|
 | 1 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/status` |
+| 1 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures` (an existing capture, if any) |
+| 1 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/overview` (its `capture_trigger`) |
 | 2 | `ams:GET:/ams/v1/admin/namespaces/{namespace}/fleets` |
 | 3 | `ams:GET:/ams/v1/admin/namespaces/{namespace}/fleets/{fleetID}` |
 | 4 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}` |
@@ -34,7 +36,7 @@ If you need a route that is not in this table, call `search-apis` with `spec: "a
 
 Call step 1. If `enabled` is `false`, tell the user that the namespace must turn AMS Insights on first. Turning it on is a write (`PUT …/settings`): do it only when the user asks for it.
 
-`captures` gives the count of captures per status. If captures already exist, the setup works, and the question is probably about the budget. Use an existing capture only for its trigger values (`capture_trigger`: `metric`, `sample_mb`, `budget_mb`). Do not investigate it here.
+`captures` gives the count of captures per status. If captures already exist, the setup works, and the question is probably about the budget. Use an existing capture only for its trigger values. Call `captures` with `query: { "limit": 1 }`: its `trigger` has `reason`, `metric_mb` and `budget_mb`. Its overview's `capture_trigger` can also have `metric`, the memory that the budget applies to. Do not investigate it here.
 
 ### 2. Find the fleet
 
@@ -46,15 +48,17 @@ Call step 2. Pick the fleet that the user names. Then call step 3 for it. Read:
 
 ### 3. Check that the image can save captures
 
-Call step 4 with the fleet's image id. If the image was analysed, read `engine`, `can_capture` and the `readiness` checks:
+Call step 4 with the fleet's image id, and read `engine`.
 
-- `can_capture: false`: give each failed check's `finding` and `how_to_fix`.
-- `can_capture: null`: some checks could not run. Give their `finding`.
-- A 404 or no readiness fields: the image was not analysed, or the route is not deployed yet. Say that readiness is unknown, and go on.
+The readiness fields `can_capture` and `readiness` come with a later version of the Insights API, so the image body may not have them yet. Check before you use them:
+
+- **The body has no `can_capture` field, or the route returns 404:** readiness is unknown (the fields are not deployed yet, or the image was not analysed). Say so, do not guess, and go on.
+- **`can_capture: false`:** give each failed check's `finding` and `how_to_fix` from `readiness`.
+- **`can_capture: null`:** some checks could not run. Give their `finding`.
 
 ### 4. Choose the budget
 
-The budget is a number of MB for the memory that the budget flag's purpose in `flags` describes. If an earlier capture exists, its `capture_trigger.metric` names that memory, and `sample_mb` shows how much was in use when it fired. Choose the budget with the user:
+The budget is a number of MB for the memory that the budget flag's purpose in `flags` describes. If an earlier capture exists, its `capture_trigger.metric` names that memory, and `metric_mb` shows how much was in use when it fired. Choose the budget with the user:
 
 - **Above** the server's normal memory, including the trace buffer that the CaptureSDK holds in memory. Its size is the `-tracetailmb` value in `flags`, and `notes` say how it counts.
 - **Below** the memory that one server can use on its instance, with room left. A server that runs out of memory is killed before the CaptureSDK can write a capture.
@@ -71,7 +75,7 @@ The response has `command_line_fragment` (the exact text to append), `flags` (ea
 ### 6. Explain how to apply it
 
 - Append the fragment to the fleet's launch command, and follow every item in `notes`.
-- The image must pass the readiness checks in step 3.
+- The image must pass the readiness checks in step 3. If readiness was unknown, say what the build needs only as `notes` and `flags` state it.
 - New servers pick up the new command. Servers that already run keep the old one.
 - A capture arrives after the server stops: AMS collects the server's files, then AMS Insights analyses them.
 
