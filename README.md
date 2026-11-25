@@ -232,6 +232,16 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#render-tools) for the render-too
 
 The server also provides workflow resources and prompts. Ask your assistant about available workflows or invoke the `run-workflow` prompt.
 
+### AMS Insights playbooks
+
+The `ams-insights` spec is bundled, so the generic tools reach the AMS Insights API. Three playbooks give the method for it. Each one is a prompt (a slash command in clients that show prompts) and a resource (`resource://playbooks/<id>`):
+
+| Playbook | Use it for |
+|---|---|
+| `ams-memory-investigation` | A server went over its memory budget, spiked or hitched: find the cause in the game code from a capture |
+| `ams-build-size-review` | A server image is large: find what takes the space and what a dedicated server does not need |
+| `ams-capture-setup` | Choose a memory budget and add the CaptureSDK flags to a fleet's launch command |
+
 ## Troubleshooting
 
 ### `mcp-remote` opens a browser every time

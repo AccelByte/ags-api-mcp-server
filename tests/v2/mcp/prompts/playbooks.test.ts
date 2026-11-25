@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
 import {
@@ -143,5 +144,17 @@ describe("loadPlaybooks", () => {
     } finally {
       await rm(empty, { recursive: true, force: true });
     }
+  });
+});
+
+describe("bundled AMS Insights playbooks", () => {
+  const dir = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../assets/playbooks");
+
+  it("loads the three AMS playbooks with their titles", async () => {
+    const map = await loadPlaybooks(dir);
+    assert.ok(map);
+    assert.equal(map.get("ams-memory-investigation")?.displayTitle, "Run AMS Memory Investigation Playbook");
+    assert.equal(map.get("ams-build-size-review")?.displayTitle, "Run AMS Build Size Review Playbook");
+    assert.equal(map.get("ams-capture-setup")?.displayTitle, "Run AMS Capture Setup Playbook");
   });
 });

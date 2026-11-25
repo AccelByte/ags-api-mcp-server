@@ -92,7 +92,14 @@ Each response envelope has `next_steps`. Use a step when it fits the question. A
 
 ## Output
 
-1. Write the report to `reports/<capture_id>-review.md` (Markdown) or `.html` in the repo, as the user asks. Include: the capture (fleet, build, trigger, budget, peak), the warnings, the findings with their evidence and labels, the cause with `file:line`, and the change.
+1. Write the report to `reports/<capture_id>-review.md` (Markdown) or `.html` in the repo, as the user asks. Use this structure:
+   - **Summary:** what happened and the cause, in one or two sentences.
+   - **Capture facts:** capture id, fleet, build, trigger (`reason`, `metric`, `sample_mb`, `budget_mb`), warnings.
+   - **Evidence:** a table with the value, the unit, the label (measured or inferred) and the route it came from.
+   - **Cause:** the code path, with `file:line`.
+   - **Change:** made or proposed.
+   - **Verify:** the steps below, with the values you expect.
+   - **Not investigated:** what you saw but did not check.
 2. If the user asks for a fix, make the change in the repo. Keep it small, show the diff, and do not commit unless the user asks. Otherwise, propose the change. Examples: a missing dedicated-server check, or a cook exclusion for client-only assets on a server.
 3. Give the verification steps: build, run the same scenario, take a new capture, and compare peak memory and frame time.
 

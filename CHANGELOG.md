@@ -5,6 +5,7 @@
 ### Added
 
 - **AMS Insights through the generic tools.** The `ams-insights` OpenAPI spec is bundled, so `search-apis`, `describe-apis` and `run-apis` reach the AMS Insights API (captures, memory, CPU, images). A new playbook, "Run AMS Memory Investigation Playbook", tells the model which routes to call, in which order, and the evidence rules for a memory or hitch investigation. It also reads which assets loaded during the capture (`assets?mode=asset_loading`), and skips that step while the route is not deployed. No new tools.
+- **Two more AMS Insights playbooks.** "Run AMS Build Size Review Playbook" walks the image routes (summary, class breakdown, largest assets, duplicates) to find what a server image ships that the server does not use. "Run AMS Capture Setup Playbook" checks that AMS Insights is on, reads the fleet and its image's capture readiness, and returns the CaptureSDK launch line from `settings/capture-guidance` for a chosen budget. Each AMS playbook gives the report structure to write.
 
 ### Fixed
 
