@@ -43,6 +43,8 @@ If the capture's `status` is `processing`, wait `retry_after_ms`, then call agai
 
 Call step 2. Read `warnings` before any number. If a warning has `recapture`, tell the user the exact flags. A capture without LLM memory tags (`-llm`) has only total memory, so say so.
 
+Quote `capture_trigger`: `reason`, `metric`, `sample_mb` and `budget_mb`. The budget applies to that metric, for example `UsedPhysical`. Compare the budget only with `sample_mb`, never with an LLM tag total such as `Platform/Total`, which counts virtual memory. A `growth_exceeded` trigger can fire below the budget.
+
 ### 3. Find the memory that grew
 
 Call step 3:
@@ -78,6 +80,7 @@ Each response envelope has `next_steps`. Use a step when it fits the question. A
 
 - Read `warnings` first. If a trace channel is missing, give the `recapture` flags. Do not guess.
 - Before you name a cause, open the code path in the repo. Quote the `file:line`.
+- A timer's `file` is the path on the machine that built the server. Map it to this repo by the part after `Source/` before you open it.
 - Label each number as **measured** (from a route) or **inferred** (your reasoning).
 - Respect the capture window. A memory tag value covers the whole server run, not only the window.
 - Subtract the cost of the capture itself: LLM tags, the trace buffer and the snapshot hitch.
