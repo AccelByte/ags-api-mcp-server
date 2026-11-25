@@ -35,15 +35,15 @@ If you need a route that is not in this table, call `search-apis` with `spec: "a
 
 ### 1. Find the capture
 
-Call step 1 with `query: { "limit": 5 }`. Pick the newest capture, or the one that the user names. Each item has `status`, `trigger` (reason, budget) and `peak_mb`.
+Call step 1 with `query: { "limit": 5 }`: only the newest few are needed, and the route's default page is larger. Pick the newest capture, or the one that the user names. Each item has `status`, `trigger` (reason, budget) and `peak_mb`.
 
 If the capture's `status` is `processing`, wait `retry_after_ms`, then call again. Do not guess results.
 
 ### 2. Read the overview first
 
-Call step 2. Read `warnings` before any number. If a warning has `recapture`, tell the user the exact flags. A capture without LLM memory tags (`-llm`) has only total memory, so say so.
+Call step 2. Read `warnings` before any number. If a warning has `recapture`, tell the user the exact flags. If a warning says that memory tags are missing, the capture has only total memory, so say so.
 
-Quote `capture_trigger`: `reason`, `metric`, `sample_mb` and `budget_mb`. The budget applies to that metric, for example `UsedPhysical`. Compare the budget only with `sample_mb`, never with an LLM tag total such as `Platform/Total`, which counts virtual memory. A `growth_exceeded` trigger can fire below the budget.
+Quote `capture_trigger`: `reason`, `metric`, `sample_mb` and `budget_mb`. The budget applies to that `metric`. Compare the budget only with `sample_mb`, never with a memory tag total (a tracker's `Total` tag), which counts virtual memory. A `growth_exceeded` trigger can fire below the budget.
 
 ### 3. Find the memory that grew
 
@@ -53,7 +53,7 @@ Call step 3:
 {
   "apiId": "ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/memory",
   "pathParams": { "namespace": "<namespace>", "captureId": "<capture_id>" },
-  "query": { "mode": "growth", "topN": 20 },
+  "query": { "mode": "growth" },
   "useAccessToken": true
 }
 ```
@@ -62,7 +62,7 @@ Then use `mode: "timeline"` with `tag` for the tag that grew the most.
 
 ### 4. Find the assets that loaded
 
-Call step 4 with `query: { "mode": "asset_loading", "windowFrom": <seconds>, "windowTo": <seconds> }` for the seconds before the capture. Add `class` to narrow it, for example `Texture2D` when the `Textures` tag grew, and `sortBy: "wall_ms"` to find slow loads (the default is `serialized`, largest first).
+Call step 4 with `query: { "mode": "asset_loading", "windowFrom": <seconds>, "windowTo": <seconds> }` for the seconds before the capture. Add `class` to narrow it (for example, on Unreal, `Texture2D` when the `Textures` tag grew), and `sortBy: "wall_ms"` to find slow loads (the default is `serialized`, largest first).
 
 Each row has `package_name`, `top_class`, `serialized_mb`, `wall_ms` and `start_s` (load start, in seconds). `unresolved_count` is the number of packages that have no name.
 
@@ -80,7 +80,7 @@ Each response envelope has `next_steps`. Use a step when it fits the question. A
 
 - Read `warnings` first. If a trace channel is missing, give the `recapture` flags. Do not guess.
 - Before you name a cause, open the code path in the repo. Quote the `file:line`.
-- A timer's `file` is the path on the machine that built the server. Map it to this repo by the part after `Source/` before you open it.
+- A timer's `file` is the path on the machine that built the server. Map it to this repo by the longest end of the path that exists in the repo (on Unreal, usually the part after `Source/`) before you open it.
 - Label each number as **measured** (from a route) or **inferred** (your reasoning).
 - Respect the capture window. A memory tag value covers the whole server run, not only the window.
 - Subtract the cost of the capture itself: LLM tags, the trace buffer and the snapshot hitch.
