@@ -188,7 +188,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_<uuid>).",
+            "description": "Capture id (cap_\u003cuuid\u003e).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -246,6 +246,148 @@
         ]
       }
     },
+    "/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/assets": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "summary": "Assets (packages) that the server loaded during the capture: largest or slowest, by class, or in a time window, in the response envelope.",
+        "operationId": "getCaptureAssets",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS namespace that owns the captures.",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Capture id (cap_\u003cuuid\u003e).",
+            "name": "captureId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "One of asset_loading.",
+            "name": "mode",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "For mode asset_loading. Value must be one of serialized, wall_ms.",
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "type": "number",
+            "description": "For mode asset_loading. Value must be a number of 0 or more.",
+            "name": "windowFrom",
+            "in": "query"
+          },
+          {
+            "type": "number",
+            "description": "For mode asset_loading. Value must be a number of 0 or more.",
+            "name": "windowTo",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "For mode asset_loading. Value must not be empty.",
+            "name": "class",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "For mode asset_loading. Value must be an integer 1-200.",
+            "name": "topN",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelope with the analysis result as data",
+            "schema": {
+              "$ref": "#/definitions/api.Envelope"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/iam.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          },
+          "507": {
+            "description": "Insufficient Storage",
+            "schema": {
+              "$ref": "#/definitions/api.ErrorBody"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:INSIGHTS [READ]"
+            ]
+          }
+        ]
+      }
+    },
     "/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/cpu": {
       "get": {
         "produces": [
@@ -263,7 +405,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_<uuid>).",
+            "description": "Capture id (cap_\u003cuuid\u003e).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -423,7 +565,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_<uuid>).",
+            "description": "Capture id (cap_\u003cuuid\u003e).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -577,7 +719,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_<uuid>).",
+            "description": "Capture id (cap_\u003cuuid\u003e).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -652,7 +794,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_<uuid>).",
+            "description": "Capture id (cap_\u003cuuid\u003e).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -1752,6 +1894,9 @@
     },
     "api.ImageBody": {
       "required": [
+        "build_config",
+        "can_capture",
+        "capture_sdk_version",
         "container_count",
         "containers",
         "engine",
@@ -1760,6 +1905,7 @@
         "image_id",
         "package_count",
         "parser_version",
+        "readiness",
         "started_at",
         "status",
         "target_arch",
@@ -1767,6 +1913,15 @@
         "untrusted"
       ],
       "properties": {
+        "build_config": {
+          "type": "string"
+        },
+        "can_capture": {
+          "type": "boolean"
+        },
+        "capture_sdk_version": {
+          "type": "string"
+        },
         "container_count": {
           "type": "integer",
           "format": "int32"
@@ -1797,6 +1952,12 @@
         "parser_version": {
           "type": "string"
         },
+        "readiness": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.ReadinessCheck"
+          }
+        },
         "started_at": {
           "type": "string",
           "format": "date-time"
@@ -1821,18 +1982,31 @@
     },
     "api.ImageItem": {
       "required": [
+        "build_config",
+        "can_capture",
+        "capture_sdk_version",
         "container_count",
         "engine",
         "finished_at",
         "image_id",
         "package_count",
         "parser_version",
+        "readiness",
         "started_at",
         "status",
         "target_arch",
         "total_mb"
       ],
       "properties": {
+        "build_config": {
+          "type": "string"
+        },
+        "can_capture": {
+          "type": "boolean"
+        },
+        "capture_sdk_version": {
+          "type": "string"
+        },
         "container_count": {
           "type": "integer",
           "format": "int32"
@@ -1853,6 +2027,12 @@
         },
         "parser_version": {
           "type": "string"
+        },
+        "readiness": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/api.ReadinessCheck"
+          }
         },
         "started_at": {
           "type": "string",
@@ -1906,18 +2086,61 @@
     },
     "api.NextStep": {
       "required": [
-        "args",
-        "tool",
+        "api_id",
+        "path_params",
+        "query",
         "why"
       ],
       "properties": {
-        "args": {
-          "type": "object"
-        },
-        "tool": {
+        "api_id": {
           "type": "string"
         },
+        "path_params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "query": {
+          "type": "object"
+        },
         "why": {
+          "type": "string"
+        }
+      }
+    },
+    "api.ReadinessCheck": {
+      "required": [
+        "blocks_capture",
+        "check",
+        "finding",
+        "how_to_fix",
+        "observed",
+        "result"
+      ],
+      "properties": {
+        "blocks_capture": {
+          "description": "true when a failure of this check stops captures",
+          "type": "boolean"
+        },
+        "check": {
+          "description": "capture_sdk, build_config or arch",
+          "type": "string"
+        },
+        "finding": {
+          "description": "What the check found",
+          "type": "string"
+        },
+        "how_to_fix": {
+          "description": "What the user must do; null when there is nothing to fix",
+          "type": "string"
+        },
+        "observed": {
+          "description": "What the check looked at in the build. Customer text, listed in untrusted",
+          "type": "string"
+        },
+        "result": {
+          "description": "passed, failed or not_checked (the check could not run)",
           "type": "string"
         }
       }
