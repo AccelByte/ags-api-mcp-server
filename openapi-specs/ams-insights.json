@@ -188,7 +188,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_\u003cuuid\u003e).",
+            "description": "Capture id (cap_<uuid>).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -263,7 +263,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_\u003cuuid\u003e).",
+            "description": "Capture id (cap_<uuid>).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -405,7 +405,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_\u003cuuid\u003e).",
+            "description": "Capture id (cap_<uuid>).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -565,7 +565,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_\u003cuuid\u003e).",
+            "description": "Capture id (cap_<uuid>).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -719,7 +719,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_\u003cuuid\u003e).",
+            "description": "Capture id (cap_<uuid>).",
             "name": "captureId",
             "in": "path",
             "required": true
@@ -794,7 +794,7 @@
           },
           {
             "type": "string",
-            "description": "Capture id (cap_\u003cuuid\u003e).",
+            "description": "Capture id (cap_<uuid>).",
             "name": "captureId",
             "in": "path",
             "required": true
