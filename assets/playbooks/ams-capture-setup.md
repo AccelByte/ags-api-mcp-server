@@ -21,12 +21,12 @@ The routes are in two specs. Call each one with `run-apis`, the full `apiId`, an
 | Step | apiId |
 |---|---|
 | 1 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/status` |
-| 1 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures` (an existing capture, if any) |
-| 1 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/overview` (its `capture_trigger`) |
 | 2 | `ams:GET:/ams/v1/admin/namespaces/{namespace}/fleets` |
 | 3 | `ams:GET:/ams/v1/admin/namespaces/{namespace}/fleets/{fleetID}` |
 | 4 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}` |
 | 5 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/settings/capture-guidance` |
+| — | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures` (an existing capture's trigger, step 1) |
+| — | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/overview` (its `capture_trigger`, step 1) |
 
 If you need a route that is not in this table, call `search-apis` with `spec: "ams"` or `spec: "ams-insights"`. Call `describe-apis` before you use a route for the first time.
 
