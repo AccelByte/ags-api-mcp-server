@@ -50,11 +50,10 @@ Call step 2. Pick the fleet that the user names. Then call step 3 for it. Read:
 
 Call step 4 with the fleet's image id, and read `engine`. Use the matching section of [Engine notes](#engine-notes). Capture setup works even for engines whose captures AMS Insights does not analyse yet.
 
-The readiness fields `can_capture` and `readiness` come with a later version of the Insights API, so the image body may not have them yet. Check before you use them:
+Read `can_capture`, `readiness` and `readiness_note`:
 
-- **The body has no `can_capture` field, or the route returns 404:** readiness is unknown (the fields are not deployed yet, or the image was not analysed). Say so, do not guess, and go on.
 - **`can_capture: false`:** give each failed check's `finding` and `how_to_fix` from `readiness`.
-- **`can_capture: null`:** some checks could not run. Give their `finding`.
+- **`can_capture: null`:** readiness is unknown. Quote `readiness_note` when it is set (it says why the fields are empty or partly `null`), and give the `finding` of each check that could not run. Do not guess, and go on.
 
 ### 4. Choose the budget
 

@@ -37,7 +37,7 @@ If you need a route that is not in this table, call `search-apis` with `spec: "a
 
 Call step 1 with `query: { "limit": 5 }`: only the newest few are needed, and the route's default page is larger. Pick the newest capture, or the one that the user names. Each item has `status`, `trigger` (`reason`, `metric_mb`, `budget_mb`) and `peak_mb`.
 
-Call the capture metadata route (the `—` row) and read `engine`. Use the matching section of [Engine notes](#engine-notes) for every tag, class and file path below. If the analysis `status` is `unsupported`, follow that engine's notes and stop: there is no evidence to read.
+Call the capture metadata route (the `—` row) and read `engine`. Use the matching section of [Engine notes](#engine-notes) for every tag, class and file path below. If the analysis `status` is `unsupported`, follow that engine's notes and stop: there is no evidence to read. If it is `failed`, quote its `error_code` and stop: the analysis has no results to read.
 
 If the capture's `status` is `processing`, a list item gives no wait time. Call step 2: while the analysis runs, its envelope has `status: "processing"` and `retry_after_ms`. Wait that long, then call again. Do not guess results.
 
@@ -76,7 +76,7 @@ Call step 5 with `mode: "spikes"`, then `mode: "top_timers"` (`sortBy: "exclusiv
 
 ### 6. Follow next_steps
 
-Each response envelope has `next_steps`. Use a step when it fits the question. A step may still name an old tool (`tool`, `args`); then call the matching route above instead.
+Each response envelope has `next_steps`: routes to call next (`api_id`, `path_params`, `query`, `why`). Use a step when it fits the question.
 
 ## Evidence rules
 

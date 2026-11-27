@@ -35,7 +35,7 @@ If you need a route that is not in this table, call `search-apis` with `spec: "a
 
 Call step 1 with `query: { "limit": 5 }`: only the newest few are needed, and the route's default page is larger. Pick the newest image, or the one that the user names. Each item has `status`, `engine`, `total_mb`, `container_count` and `package_count`.
 
-Use the section of [Engine notes](#engine-notes) that matches the image's `engine` for every container, mount point, class and project setting below. If the analysis `status` is `unsupported`, follow that engine's notes and stop.
+Use the section of [Engine notes](#engine-notes) that matches the image's `engine` for every container, mount point, class and project setting below. If the analysis `status` is `unsupported`, follow that engine's notes and stop. If it is `failed`, quote its `error_code` and stop: the analysis has no results to read.
 
 If the image's `status` is `processing`, a list item gives no wait time. Call step 3: while the analysis runs, its envelope has `status: "processing"` and `retry_after_ms`. Wait that long, then call again. Do not guess results.
 
