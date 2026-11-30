@@ -56,9 +56,12 @@ Call step 3:
   "apiId": "ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/memory",
   "pathParams": { "namespace": "<namespace>", "captureId": "<capture_id>" },
   "query": { "mode": "growth" },
-  "useAccessToken": true
+  "useAccessToken": true,
+  "timeoutMs": 60000
 }
 ```
+
+It is the first call that reads the capture's database, which the service downloads first, so it can take longer than the default 15 s timeout on a large capture. Later calls on the same capture are fast.
 
 Then use `mode: "timeline"` with `tag` for the tag that grew the most.
 
@@ -66,9 +69,7 @@ Then use `mode: "timeline"` with `tag` for the tag that grew the most.
 
 Call step 4 with `query: { "mode": "asset_loading", "windowFrom": <seconds>, "windowTo": <seconds> }` for the seconds before the capture. Add `class` to narrow it (the engine notes give the class for a tag that grew), and `sortBy: "wall_ms"` to find slow loads (the default is `serialized`, largest first).
 
-Each row has `package_name`, `top_class`, `serialized_mb`, `wall_ms` and `start_s` (load start, in seconds). `unresolved_count` is the number of packages that have no name.
-
-If step 4 is not in the spec, or it returns 404, the route is not deployed yet. Skip this step, tell the user that asset-level evidence is not available, and go on. A 404 here does not mean that the capture is missing.
+Each row has `package_name`, `top_class`, `serialized_mb`, `wall_ms` and `start_s` (load start, in seconds). Packages without a name are not listed; `unresolved_count` says how many there were.
 
 ### 5. Check the CPU
 
