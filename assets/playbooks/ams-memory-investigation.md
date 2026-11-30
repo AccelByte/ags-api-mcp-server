@@ -124,6 +124,15 @@ Follow the steps without engine notes, and say that the engine-specific mapping 
    - **Change:** made or proposed.
    - **Verify:** the steps below, with the values you expect.
    - **Not investigated:** what you saw but did not check.
+
+   For `.html`, write one self-contained file: inline SVG and CSS, with no external scripts, fonts, images or links. Add these charts, each drawn from data you already fetched, with units on the axes and its route under it:
+   - **Memory per capture:** each capture's `metric_mb` (capture list), with the `budget_mb` line.
+   - **Memory over time:** the tag that grew the most (memory `timeline`), with the capture times marked. Do not draw the budget on it: the budget is compared only with `metric_mb`.
+   - **Memory growth:** the top tags by growth (memory `growth`).
+   - **Spike frames:** frame time in ms (cpu `spikes`), with the stall threshold line, each frame labelled with its top timer.
+   - **Top timers:** by exclusive ms (cpu `top_timers`).
+
+   Leave out a chart whose route returned no data, and say why in its place. Mark a chart of inferred values (for example the expected result of the fix) as **inferred**. The Markdown version keeps the same tables, without charts.
 2. If the user asks for a fix, make the change in the repo. Keep it small, show the diff, and do not commit unless the user asks. Otherwise, propose the change. Examples: a missing dedicated-server check, or client-only content kept out of the server build.
 3. Give the verification steps: build, run the same scenario, take a new capture, and compare peak memory and frame time.
 
@@ -134,5 +143,6 @@ Follow the steps without engine notes, and say that the engine-specific mapping 
 - Does every number have a unit and a **measured** or **inferred** label?
 - Did you open each file that you name, and quote `file:line`?
 - Did you avoid `reports/{reportName}`, and keep the report links out of files?
+- If you wrote `.html`, is it one file with no external resources, and does each chart have units and its route?
 - If you made a change, did you show the diff and leave it uncommitted (unless asked)?
 - Did you give the steps to verify the fix?

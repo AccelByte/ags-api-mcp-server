@@ -119,6 +119,14 @@ Follow the steps without engine notes, and say that the engine-specific mapping 
    - **Changes:** made or proposed, with the risk.
    - **Verify:** build the server, upload the image, and compare the new image's `summary` and `class_breakdown`.
    - **Not investigated:** what you saw but did not check.
+
+   For `.html`, write one self-contained file: inline SVG and CSS, with no external scripts, fonts, images or links. Add these charts, each drawn from data you already fetched, with units on the axes and its route under it:
+   - **Size by mount point:** stored MB and the share of the total (assets `summary`, `by_mount_point`).
+   - **Size by class:** stored MB per class (assets `class_breakdown`), with `Unresolved` shown as its own bar.
+   - **Largest assets:** the top 10 by stored MB (assets `list`).
+   - **Before and after:** today's total and the expected total after the changes, marked **inferred**.
+
+   Leave out a chart whose route returned no data, and say why in its place. The Markdown version keeps the same tables, without charts.
 2. If the user asks for a fix, make the change in the repo. Keep it small, show the diff, and do not commit unless the user asks. Otherwise, propose the change. The engine notes give examples.
 
 ## Self-check
@@ -128,5 +136,6 @@ Follow the steps without engine notes, and say that the engine-specific mapping 
 - Does every number have a unit and a **measured** or **inferred** label?
 - Did you separate image size from memory use?
 - Did you open each project file that you name, and quote `file:line`?
+- If you wrote `.html`, is it one file with no external resources, and does each chart have units and its route?
 - If you made a change, did you show the diff and leave it uncommitted (unless asked)?
 - Did you give the steps to verify the change?
