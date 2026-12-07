@@ -234,7 +234,7 @@ The server also provides workflow resources and prompts. Ask your assistant abou
 
 ### Crash Reporter playbook
 
-The `adt-core-service` spec (AGS Crash Reporter) is bundled, so the generic tools reach its sessions, crash groups and crashes. One playbook gives the method, as a prompt and as a resource (`resource://playbooks/crash-investigation`):
+The `adt-core-service` spec (AGS Crash Reporter) is bundled, so the generic tools reach its full route set: sessions, crash groups, crashes, releases, data deletions and settings. One playbook gives the method, as a prompt and as a resource (`resource://playbooks/crash-investigation`):
 
 | Playbook | Use it for |
 |---|---|
