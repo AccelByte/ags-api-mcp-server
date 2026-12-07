@@ -1,0 +1,5952 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "API for ADT Core Service",
+    "title": "adt-core-service",
+    "contact": {
+      "name": "Engineering Team at AccelByte",
+      "url": "https://accelbyte.io",
+      "email": "engineering@accelbyte.io"
+    },
+    "version": "0.7.0"
+  },
+  "paths": {
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-groups": {
+      "get": {
+        "description": "Most recently seen first. Event IDs: 1200401200, 1200401400, 1200401500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Crash Group"
+        ],
+        "summary": "Lists crash groups",
+        "operationId": "AdminListCrashGroups",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 20",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "0 or more. Default 0",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash groups",
+            "schema": {
+              "$ref": "#/definitions/models.CrashGroupListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}": {
+      "get": {
+        "description": "With the latest crash and the representative session. Event IDs: 1200402200, 1200402400, 1200402401, 1200402500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Crash Group"
+        ],
+        "summary": "Gets a crash group",
+        "operationId": "AdminGetCrashGroup",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Crash group ID (UUID)",
+            "name": "groupId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash group",
+            "schema": {
+              "$ref": "#/definitions/models.CrashGroupDetail"
+            }
+          },
+          "400": {
+            "description": "Invalid crash group ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash group not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}/crashes": {
+      "get": {
+        "description": "Newest first. Event IDs: 1200403200, 1200403400, 1200403401, 1200403500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Crash Group"
+        ],
+        "summary": "Lists the crashes of a crash group",
+        "operationId": "AdminListCrashGroupCrashes",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 20",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "0 or more. Default 0",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Crash group ID (UUID)",
+            "name": "groupId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crashes",
+            "schema": {
+              "$ref": "#/definitions/models.CrashListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash group not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-limit": {
+      "get": {
+        "description": "AccelByte only. The monthly crash limit of the studio the namespace belongs to (ADR-0012), or the default with `is_default`. Never creates a tenant. Event IDs: 1201401200, 1201401400, 1201401500, 1201401502.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Gets the crash limit of the studio",
+        "operationId": "AdminGetCrashLimit",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash limit",
+            "schema": {
+              "$ref": "#/definitions/models.CrashLimitResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "The studio namespace could not be resolved",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [READ]"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "description": "AccelByte only. Sets the monthly crash limit of the studio the namespace belongs to (ADR-0012). Every game namespace of the studio shares it. Crash uploads use it within CRASH_LIMIT_CACHE_TTL. Stored crashes are kept when it goes below the count. Never creates a tenant. Event IDs: 1201402200, 1201402400, 1201402401, 1201402402, 1201402403, 1201402500, 1201402502.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [UPDATE]`",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Sets the crash limit of the studio",
+        "operationId": "AdminUpdateCrashLimit",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "New monthly crash limit and the reason",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.CrashLimitRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash limit",
+            "schema": {
+              "$ref": "#/definitions/models.CrashLimitResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request or namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "The studio namespace could not be resolved",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-usage": {
+      "get": {
+        "description": "The crash count and monthly crash limit of the studio the namespace belongs to, for the current UTC month (ADR-0012). Every game namespace of a studio shares them. The namespace may be a game or a studio namespace. Never creates a tenant. `Cache-Control: no-store`. Event IDs: 1201301200, 1201301400, 1201301500, 1201301502.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Gets the crash usage of the studio",
+        "operationId": "AdminGetCrashUsage",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash usage",
+            "schema": {
+              "$ref": "#/definitions/models.CrashUsageResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "The studio namespace could not be resolved",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crashes/{crashId}": {
+      "get": {
+        "description": "`log_file_url` is a presigned GET URL. Event IDs: 1200502200, 1200502400, 1200502401, 1200502500, 1200502501.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Crash"
+        ],
+        "summary": "Gets a crash",
+        "operationId": "AdminGetCrash",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Crash ID (UUID)",
+            "name": "crashId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash",
+            "schema": {
+              "$ref": "#/definitions/models.CrashDetail"
+            }
+          },
+          "400": {
+            "description": "Invalid crash ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crashes/{crashId}/log": {
+      "get": {
+        "description": "Streams the crash log as text/plain. Fallback for `log_file_url`. Event IDs: 1200503200, 1200503400, 1200503401, 1200503402, 1200503500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "text/plain"
+        ],
+        "tags": [
+          "Crash"
+        ],
+        "summary": "Downloads a crash log",
+        "operationId": "AdminGetCrashLog",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Crash ID (UUID)",
+            "name": "crashId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash log",
+            "schema": {
+              "type": "file"
+            }
+          },
+          "400": {
+            "description": "Invalid crash ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash or log not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/data-deletions": {
+      "post": {
+        "description": "Queues a job that deletes sessions with from <= started_at < to, with their crashes, profiler data, and files. Event IDs: 1200701200, 1200701400, 1200701401, 1200701402, 1200701500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [DELETE]`",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Data Deletion"
+        ],
+        "summary": "Queues a bulk delete",
+        "operationId": "AdminCreateDataDeletion",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Time range of the sessions to delete, by session start time",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionCreateResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [DELETE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/data-deletions/latest": {
+      "get": {
+        "description": "The namespace's newest bulk delete job, for the Data Retention card after a reload. Event IDs: 1200703200, 1200703401, 1200703500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Data Deletion"
+        ],
+        "summary": "Gets the newest bulk delete job",
+        "operationId": "AdminGetLatestDataDeletion",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job",
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionJob"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "No job in this namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/data-deletions/{jobId}": {
+      "get": {
+        "description": "Event IDs: 1200702200, 1200702400, 1200702401, 1200702500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Data Deletion"
+        ],
+        "summary": "Gets a bulk delete job",
+        "operationId": "AdminGetDataDeletion",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Job ID (UUID)",
+            "name": "jobId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job",
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionJob"
+            }
+          },
+          "400": {
+            "description": "Invalid job ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Job not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/releases": {
+      "get": {
+        "description": "The CLI and SDK release manifests, read from the CDN. cli and sdk hold cli_merge_release.json and sdk_merge_release.json as published, with their camelCase fields. Event IDs: 1200801200, 1200801500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Release"
+        ],
+        "summary": "Gets the CLI and SDK releases",
+        "operationId": "AdminGetReleases",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Releases",
+            "schema": {
+              "$ref": "#/definitions/models.ReleasesResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "CDN unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-alert-channels": {
+      "get": {
+        "description": "Every channel of the namespace with its recipients, oldest first (at most 10). A namespace with no tenant has none. Event IDs: 1201701200 success, 1201701500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Channel"
+        ],
+        "summary": "Lists server crash alert channels",
+        "operationId": "AdminListServerCrashAlertChannels",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Channels",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertChannelListResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "description": "Creates the tenant of the namespace when it has none. At most 10 channels per namespace. `recipients` holds 1 to 10 plain email addresses (no display name), lowercased and deduplicated. Event IDs: 1201703200 created, 1201703400 invalid body or field, 1201703409 channel limit reached, 1201703500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Channel"
+        ],
+        "summary": "Creates a server crash alert channel",
+        "operationId": "AdminCreateServerCrashAlertChannel",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertChannelRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The channel",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertChannel"
+            }
+          },
+          "400": {
+            "description": "Invalid body or field",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Channel limit reached",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-alert-channels/{channelId}": {
+      "get": {
+        "description": "Event IDs: 1201702200 success, 1201702400 invalid channel ID, 1201702401 not found, 1201702500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Channel"
+        ],
+        "summary": "Gets a server crash alert channel",
+        "operationId": "AdminGetServerCrashAlertChannel",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Alert channel ID (UUID)",
+            "name": "channelId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Channel",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertChannel"
+            }
+          },
+          "400": {
+            "description": "Invalid channel ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Channel not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "description": "Replaces the whole channel. Turning a channel on that the service switched off clears its failure count. Event IDs: 1201704200 success, 1201704400 invalid channel ID, body or field, 1201704401 not found, 1201704500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Channel"
+        ],
+        "summary": "Updates a server crash alert channel",
+        "operationId": "AdminUpdateServerCrashAlertChannel",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Alert channel ID (UUID)",
+            "name": "channelId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertChannelRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The channel",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertChannel"
+            }
+          },
+          "400": {
+            "description": "Invalid channel ID, body or field",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Channel not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "description": "Removes the channel, its links to rules and its queued alerts. Event IDs: 1201705200 success, 1201705400 invalid channel ID, 1201705401 not found, 1201705500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Channel"
+        ],
+        "summary": "Deletes a server crash alert channel",
+        "operationId": "AdminDeleteServerCrashAlertChannel",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Alert channel ID (UUID)",
+            "name": "channelId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid channel ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Channel not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-alert-channels/{channelId}/test": {
+      "post": {
+        "description": "Queues one test mail for the channel. 5 per minute per namespace, and at most SERVER_CRASH_ALERT_TEST_HOURLY_DELIVERIES (default 100) test deliveries (recipients) per namespace in a rolling hour. 409 while SERVER_CRASH_ALERTS_ENABLED is false. Event IDs: 1201706200 queued, 1201706400 invalid channel ID, 1201706401 not found, 1201706409 alerts not enabled, 1201706429 rate limited or hourly test budget used up, 1201706500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Channel"
+        ],
+        "summary": "Sends a test alert to a channel",
+        "operationId": "AdminTestServerCrashAlertChannel",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Alert channel ID (UUID)",
+            "name": "channelId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "schema": {
+              "$ref": "#/definitions/models.EmptyResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid channel ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Channel not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Alerts are not enabled in this environment",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-alert-history": {
+      "get": {
+        "description": "Alerts sent, tests, failed sends and configuration changes of the last 30 days, newest first. No recipient address is returned. `after` is the cursor of the previous page. Event IDs: 1201801200 success, 1201801400 invalid query, 1201801500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert History"
+        ],
+        "summary": "Lists the server crash alert history",
+        "operationId": "AdminListServerCrashAlertHistory",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 50",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "`after` of the previous page",
+            "name": "after",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "History",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertHistoryListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-alert-rules": {
+      "get": {
+        "description": "Every rule of the namespace, oldest first (at most 20). A namespace with no tenant has none. Event IDs: 1201601200 success, 1201601500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Rule"
+        ],
+        "summary": "Lists server crash alert rules",
+        "operationId": "AdminListServerCrashAlertRules",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rules",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertRuleListResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "description": "Creates the tenant of the namespace when it has none, so alerts can be set up before the first crash. At most 20 rules per namespace. `threshold` (1 to 100000) and `windowMinutes` (5 to 1440) are required for spike rules and refused for the others. `channelIds` holds 1 to 10 channels of this namespace. Defaults: enabled true, includeLocal false, includeMissingSymbols true. Event IDs: 1201603200 created, 1201603400 invalid body or field, 1201603401 unknown channel, 1201603409 rule limit reached, 1201603500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Rule"
+        ],
+        "summary": "Creates a server crash alert rule",
+        "operationId": "AdminCreateServerCrashAlertRule",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertRuleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The rule",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertRule"
+            }
+          },
+          "400": {
+            "description": "Invalid body, field or channel",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Rule limit reached",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-alert-rules/{ruleId}": {
+      "get": {
+        "description": "Event IDs: 1201602200 success, 1201602400 invalid rule ID, 1201602401 not found, 1201602500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Rule"
+        ],
+        "summary": "Gets a server crash alert rule",
+        "operationId": "AdminGetServerCrashAlertRule",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Alert rule ID (UUID)",
+            "name": "ruleId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rule",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertRule"
+            }
+          },
+          "400": {
+            "description": "Invalid rule ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Rule not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "description": "Replaces the whole rule and its channel links. The same checks as create. Event IDs: 1201604200 success, 1201604400 invalid rule ID, body or field, 1201604401 not found, 1201604402 unknown channel, 1201604500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Rule"
+        ],
+        "summary": "Updates a server crash alert rule",
+        "operationId": "AdminUpdateServerCrashAlertRule",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Alert rule ID (UUID)",
+            "name": "ruleId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertRuleRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rule",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashAlertRule"
+            }
+          },
+          "400": {
+            "description": "Invalid rule ID, body, field or channel",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Rule not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "description": "Removes the rule, its channel links and its queued alerts. Event IDs: 1201605200 success, 1201605400 invalid rule ID, 1201605401 not found, 1201605500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Alert Rule"
+        ],
+        "summary": "Deletes a server crash alert rule",
+        "operationId": "AdminDeleteServerCrashAlertRule",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Alert rule ID (UUID)",
+            "name": "ruleId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid rule ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Rule not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-events": {
+      "get": {
+        "description": "Newest first. Lists never include threads or modules.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Event"
+        ],
+        "summary": "Lists server crash events",
+        "operationId": "AdminListServerCrashEvents",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Server crash ID",
+            "name": "groupId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Event state",
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Fleet ID",
+            "name": "fleetId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Image ID",
+            "name": "imageId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Comma-separated DS IDs, at most 100",
+            "name": "dsIds",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "exited_at >= from (RFC 3339)",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "exited_at < to (RFC 3339)",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "`after` of the previous page",
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 20",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Events",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashEventListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-events/{dsId}": {
+      "get": {
+        "description": "The crashed thread, modules, registers, and signed URLs for all threads and the log excerpt.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Event"
+        ],
+        "summary": "Gets a server crash event",
+        "operationId": "AdminGetServerCrashEvent",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Dedicated server ID",
+            "name": "dsId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashEventDetail"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Event not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-events/{dsId}/reprocess": {
+      "post": {
+        "description": "Queues the event again. 10 per minute per namespace. Not for collection_failed.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Event"
+        ],
+        "summary": "Reprocesses a server crash event",
+        "operationId": "AdminReprocessServerCrashEvent",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Dedicated server ID",
+            "name": "dsId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashEvent"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Event not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Event cannot be reprocessed, or its job is running",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-groups": {
+      "get": {
+        "description": "Most recently seen first, or by first seen or event count. Lists active crashes unless `status` says otherwise. Each crash carries its triage status, `statusChangedAt`, `statusChangedBy` (IAM user ID, null for a system change), `snoozeUntil`, `snoozeMode` (time or next_event), `resolvedImageId`, `regressedAt` and `regressedImageId`.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash"
+        ],
+        "summary": "Lists server crashes",
+        "operationId": "AdminListServerCrashGroups",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Crashes with events in this fleet. At most 64 characters",
+            "name": "fleetId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Crashes with events in this image, symbolized or not. At most 64 characters",
+            "name": "imageId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "fleet or local. Matches events of that kind",
+            "name": "environment",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "RFC 3339. Crashes last seen at or after this time. Must be before `to`",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "RFC 3339. Crashes first seen before this time",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "lastSeen (default), firstSeen or eventCount. Newest or largest first; `after` belongs to the sort that returned it",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "type": "boolean",
+            "description": "true or false",
+            "name": "missingSymbols",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Triage status: active (default), snoozed, resolved or all",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "type": "boolean",
+            "description": "true: only crashes that regressed since they were last resolved. false: only crashes that did not. A resolve clears the mark",
+            "name": "regressed",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Matches title, top frame, or the full key. 1 to 128 characters",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "`after` of the previous page",
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 20",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server crashes",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashGroupListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-groups/status": {
+      "post": {
+        "description": "Applies one action to 1 to 100 crashes. Repeated IDs count once. Each result is ok, unchanged or not_found; an ID of another namespace is not_found. Event IDs: 1201502200 success, 1201502400 no ID, more than 100 IDs, bad ID, action or snooze, 1201502401 unknown tenant, 1201502500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash"
+        ],
+        "summary": "Changes the triage status of several server crashes",
+        "operationId": "AdminBulkSetServerCrashStatus",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashBulkStatusRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One result per distinct ID, in request order",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashBulkStatusResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid body, ID, action or snooze",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Tenant not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-groups/{groupId}": {
+      "get": {
+        "description": "One server crash with its images, fleets, session count and triage status. `imageId` limits the counts, the lists and the first and last seen to that image. Event IDs: 1201102200 success, 1201102400 invalid crash ID, 1201102401 not found, 1201102402 invalid query, 1201102500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash"
+        ],
+        "summary": "Gets a server crash",
+        "operationId": "AdminGetServerCrashGroup",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Server crash ID (UUID)",
+            "name": "groupId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Counts of this image only. At most 64 characters",
+            "name": "imageId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server crash",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashGroupDetail"
+            }
+          },
+          "400": {
+            "description": "Invalid crash ID or query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Server crash not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-groups/{groupId}/activity": {
+      "get": {
+        "description": "History of one crash, newest first: status changes, wake-ups, regressions. `after` is the cursor of the previous page. Event IDs: 1201503200 success, 1201503400 invalid crash ID or query, 1201503401 not found, 1201503500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash"
+        ],
+        "summary": "Lists the history of a server crash",
+        "operationId": "AdminListServerCrashGroupActivity",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Server crash ID (UUID)",
+            "name": "groupId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 50",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "`after` of the previous page",
+            "name": "after",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "History",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashActivityListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid crash ID or query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Server crash not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-groups/{groupId}/events": {
+      "get": {
+        "description": "Events of one server crash, newest first. Page by `after` or by `offset` (0 = newest), not both. `total` counts all events of the crash, or of `imageId` when it is set. `offset` is at most 100000. Event IDs: 1201103200 success, 1201103400 invalid query, 1201103401 not found, 1201103500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash"
+        ],
+        "summary": "Lists the events of a server crash",
+        "operationId": "AdminListServerCrashGroupEvents",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Server crash ID (UUID)",
+            "name": "groupId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Position of the first event, 0 to 100000. Default 0. Not with `after`",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Event state",
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Fleet ID",
+            "name": "fleetId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Image ID",
+            "name": "imageId",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Comma-separated DS IDs, at most 100",
+            "name": "dsIds",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "exited_at >= from (RFC 3339)",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "exited_at < to (RFC 3339)",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "`after` of the previous page",
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 20",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Events",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashGroupEventListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Server crash not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-groups/{groupId}/status": {
+      "patch": {
+        "description": "Applies resolve, reopen, snooze (`snooze`: 1d, 1w or next_event) or unsnooze to one crash and returns it. A change that leaves the status as it is also answers 200; a snooze of a resolved crash is such a change (reopen it first). Event IDs: 1201501200 success, 1201501400 invalid crash ID, body, action or snooze, 1201501401 not found or unknown tenant, 1201501500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash"
+        ],
+        "summary": "Changes the triage status of a server crash",
+        "operationId": "AdminSetServerCrashStatus",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Server crash ID (UUID)",
+            "name": "groupId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashStatusRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The crash after the change",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashGroup"
+            }
+          },
+          "400": {
+            "description": "Invalid crash ID, body, action or snooze",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Server crash or tenant not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/server-crash-images/{imageId}/symbols": {
+      "get": {
+        "description": "One entry per region the image is indexed in, ordered by region. Lists the first 100 invalid files of each region by path; invalidCount is the full count. Event IDs: 1201201200 success, 1201201400 invalid query, 1201201500 storage error.<br/>Requires the Multiplayer plan.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Server Crash Image"
+        ],
+        "summary": "Gets the symbol status of a server image",
+        "operationId": "AdminGetServerCrashImageSymbols",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Image ID",
+            "name": "imageId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Region, 1 to 32 characters. Default: all regions",
+            "name": "region",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Symbol status; regions is empty for an image with no index",
+            "schema": {
+              "$ref": "#/definitions/models.ServerCrashImageSymbolsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the permission is missing, or the token has no Multiplayer plan (errorCode 20050)",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:AMS:ARTIFACT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions": {
+      "get": {
+        "description": "Search sessions, newest first. Empty sessions are included. Event IDs: 1200202200, 1200202400, 1200202500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Session"
+        ],
+        "summary": "Searches sessions",
+        "operationId": "AdminSearchSessions",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "1 to 100. Default 20",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "0 or more. Default 0",
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Session ID, or a player name or ID prefix. 1 to 128 characters",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Exact version",
+            "name": "version",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Exact build",
+            "name": "build",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Exact platform",
+            "name": "platform",
+            "in": "query"
+          },
+          {
+            "type": "boolean",
+            "description": "true returns only sessions with a crash",
+            "name": "has_crash",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "started_at >= from (RFC 3339)",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "started_at < to (RFC 3339)",
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sessions",
+            "schema": {
+              "$ref": "#/definitions/models.SessionListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/facets": {
+      "get": {
+        "description": "Distinct versions, builds, and platforms, most recent first. `version` narrows builds. Event IDs: 1200203200, 1200203500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Session"
+        ],
+        "summary": "Gets the session filter values",
+        "operationId": "AdminGetSessionFacets",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Narrows builds to this version",
+            "name": "version",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Facets",
+            "schema": {
+              "$ref": "#/definitions/models.SessionFacetsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/{sessionId}": {
+      "get": {
+        "description": "Event IDs: 1200204200, 1200204400, 1200204401, 1200204500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Session"
+        ],
+        "summary": "Gets a session",
+        "operationId": "AdminGetSession",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Session ID (UUID)",
+            "name": "sessionId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session",
+            "schema": {
+              "$ref": "#/definitions/models.SessionDetail"
+            }
+          },
+          "400": {
+            "description": "Invalid session ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/{sessionId}/crashes": {
+      "get": {
+        "description": "Newest first, at most 100. Event IDs: 1200501200, 1200501400, 1200501401, 1200501500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Session"
+        ],
+        "summary": "Lists the crashes of a session",
+        "operationId": "AdminListSessionCrashes",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Session ID (UUID)",
+            "name": "sessionId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crashes",
+            "schema": {
+              "$ref": "#/definitions/models.CrashListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid session ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/{sessionId}/profilers": {
+      "get": {
+        "description": "Downsampled profiler series for a window of at most 1 hour. Without from and to, the first hour of data. Event IDs: 1200602200, 1200602400, 1200602401, 1200602402, 1200602500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Profiler"
+        ],
+        "summary": "Gets the profiler chart of a session",
+        "operationId": "AdminGetProfilerChart",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Session ID (UUID)",
+            "name": "sessionId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Window start (RFC 3339). Requires to",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Window end (RFC 3339). Requires from",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Comma list of frametime, cpu, gpu, memory",
+            "name": "types",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "1 to 5000. Default 500",
+            "name": "max_points",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chart",
+            "schema": {
+              "$ref": "#/definitions/models.ProfilerChartResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter or window",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/settings": {
+      "get": {
+        "description": "The retention period and the crash reporting switch. A namespace with no tenant returns the defaults (3 months, switch on). Event IDs: 1200101200, 1200101500.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Gets the settings",
+        "operationId": "AdminGetSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "schema": {
+              "$ref": "#/definitions/models.SettingsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "description": "Sets the retention period (1 to 24 months), which applies from the next daily retention run, and the crash reporting switch, which applies within CRASH_LIMIT_CACHE_TTL and at the next game start. Both fields are optional; at least one is required. Event IDs: 1200102200, 1200102400, 1200102401, 1200102500, 1200102501.<br/>Permission: `ADMIN:NAMESPACE:{namespace}:ADT [UPDATE]`",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Updates the settings",
+        "operationId": "AdminUpdateSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "New retention period in months and/or crash reporting switch",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.SettingsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "schema": {
+              "$ref": "#/definitions/models.SettingsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [UPDATE]"
+            ]
+          }
+        ]
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/crashreport": {
+      "post": {
+        "description": "Uploads a zlib-compressed UE crash payload (Unreal and Unity). The crash is decoded and stored inside the request. Body limit 100 MB. A crash for an unknown session is dropped with 404. A repeated upload of the same crash returns 204. A 503 carries `Retry-After`. A studio at its monthly crash limit gets 429 with `Retry-After` (seconds until 00:00 UTC on the 1st of next month); nothing is stored.<br/>Auth: `Authorization: Basic base64(\"<clientId>:\")`. The client must belong to the namespace.<br/>Event IDs: 1200302200 stored, 1200302201 duplicate, 1200302400 empty body, 1200302401 body too large, 1200302402 invalid payload, 1200302403 payload too large, 1200302404 session not found, 1200302503 busy, 1200302504 deadline, 1200302500 raw write failed, 1200302501 database error, 1200302502 log upload failed, 1200302405 monthly crash limit reached, 1200302406 crash reporting switched off in Settings, 12000014xx and 1200001500 client auth.",
+        "consumes": [
+          "application/octet-stream"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Crash (Public)"
+        ],
+        "summary": "Uploads a crash with Basic authentication",
+        "operationId": "PublicUploadCrash",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Crash time (RFC 3339). Optional",
+            "name": "Timestamp",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Crash stored"
+          },
+          "400": {
+            "description": "Invalid request or payload",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or crash reporting is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Monthly crash limit reached",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "Busy, timed out, or IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        }
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/crashreport/{clientId}": {
+      "post": {
+        "description": "Uploads a zlib-compressed UE crash payload (Unreal and Unity). The crash is decoded and stored inside the request. Body limit 100 MB. A crash for an unknown session is dropped with 404. A repeated upload of the same crash returns 204. A 503 carries `Retry-After`. A studio at its monthly crash limit gets 429 with `Retry-After` (seconds until 00:00 UTC on the 1st of next month); nothing is stored.<br/>Auth: the AGS IAM client ID in the path. It must belong to the namespace.<br/>Event IDs: 1200301200 stored, 1200301201 duplicate, 1200301400 empty body, 1200301401 body too large, 1200301402 invalid payload, 1200301403 payload too large, 1200301404 session not found, 1200301503 busy, 1200301504 deadline, 1200301500 raw write failed, 1200301501 database error, 1200301502 log upload failed, 1200301405 monthly crash limit reached, 1200301406 crash reporting switched off in Settings, 12000014xx and 1200001500 client auth.",
+        "consumes": [
+          "application/octet-stream"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Crash (Public)"
+        ],
+        "summary": "Uploads a crash from the Unreal Crash Report Client",
+        "operationId": "PublicUploadCrashUCR",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS IAM client ID",
+            "name": "clientId",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Crash time (RFC 3339). Optional",
+            "name": "Timestamp",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Crash stored"
+          },
+          "400": {
+            "description": "Invalid request or payload",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or crash reporting is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Monthly crash limit reached",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "Busy, timed out, or IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        }
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/profilers": {
+      "post": {
+        "description": "The existing Microprofile JSON. Body limit 1 MB, at most 20,000 frames. A repeated batch is ignored. A 503 carries `Retry-After`. Auth: `Authorization: Basic base64(\"<clientId>:\")`, the client must belong to the namespace.<br/>Event IDs: 1200601200 stored, 1200601400 malformed body, 1200601401 invalid session_id or timestamp_start, 1200601402 invalid frames, 1200601403 session not found, 1200601404 body too large, 1200601500 busy, 1200601501 database error, 12000014xx and 1200001500 client auth.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Profiler (Public)"
+        ],
+        "summary": "Uploads a basic profiling batch",
+        "operationId": "PublicUploadProfiler",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Profiling frames for an existing session",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ProfilerUploadRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "Busy or IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        }
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/sessions": {
+      "post": {
+        "description": "Creates the session with the SDK-generated ID. Idempotent: a repeated ID returns the stored session with 200. The first write wins. Version and build are optional. Auth: `Authorization: Basic base64(\"<clientId>:\")`, the IAM client must belong to the namespace.<br/>Event IDs: 1200201200 created, 1200201201 already exists, 1200201400 malformed body, 1200201401 missing required fields, 1200201403 id is not a UUID, 1200201405 field too long, 1200201406 crash reporting switched off in Settings, 1200201500 tenant provisioning failed, 1200201501 database error, 12000014xx and 1200001500 client auth.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Session (Public)"
+        ],
+        "summary": "Creates a session",
+        "operationId": "PublicCreateSession",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Session to create, with its SDK-generated ID and device details",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.SessionCreateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session already existed",
+            "schema": {
+              "$ref": "#/definitions/models.SessionCreateResponse"
+            }
+          },
+          "201": {
+            "description": "Session created",
+            "schema": {
+              "$ref": "#/definitions/models.SessionCreateResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or crash reporting is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        }
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/settings": {
+      "get": {
+        "description": "The crash reporting switch of the namespace. The SDK reads it at every game start and, when it is off, creates no session and sends no profiler data or crash. Default on: a namespace with no tenant answers true and is not created. `Cache-Control: no-store`. Auth: `Authorization: Basic base64(\"<clientId>:\")`, the IAM client must belong to the namespace.<br/>Event IDs: 1200103200, 1200103500, 12000014xx and 1200001500 client auth.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Settings (Public)"
+        ],
+        "summary": "Gets the settings the SDK reads at game start",
+        "operationId": "PublicGetSettings",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "AGS game namespace",
+            "name": "namespace",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "schema": {
+              "$ref": "#/definitions/models.PublicSettingsResponse"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "models.CrashDetail": {
+      "required": [
+        "id",
+        "crash_guid",
+        "crash_time",
+        "crash_type",
+        "exception_message",
+        "callstack",
+        "modules",
+        "hardware",
+        "additional_info",
+        "log_file_url",
+        "group",
+        "session"
+      ],
+      "properties": {
+        "additional_info": {
+          "type": "object"
+        },
+        "callstack": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "crash_guid": {
+          "type": "string"
+        },
+        "crash_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "crash_type": {
+          "type": "string"
+        },
+        "exception_message": {
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/definitions/models.CrashDetailGroup"
+        },
+        "hardware": {
+          "$ref": "#/definitions/models.Hardware"
+        },
+        "id": {
+          "type": "string"
+        },
+        "log_file_url": {
+          "type": "string"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "session": {
+          "$ref": "#/definitions/models.CrashDetailSession"
+        }
+      }
+    },
+    "models.CrashDetailGroup": {
+      "required": [
+        "id",
+        "short_key",
+        "first_seen_at",
+        "last_seen_at",
+        "event_count",
+        "user_count"
+      ],
+      "properties": {
+        "event_count": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "first_seen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "short_key": {
+          "type": "string"
+        },
+        "user_count": {
+          "description": "Distinct players over the group's crashes, as in the crash group list",
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "models.CrashDetailSession": {
+      "required": [
+        "id",
+        "version",
+        "build",
+        "platform",
+        "started_at"
+      ],
+      "properties": {
+        "build": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "player": {
+          "description": "The session's player, as in the session list. Null when the session has none",
+          "$ref": "#/definitions/models.SessionListPlayer"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "models.CrashGroupDetail": {
+      "required": [
+        "short_key",
+        "user_count",
+        "first_seen_at",
+        "last_seen_at",
+        "latest_session_id",
+        "title",
+        "top_frame",
+        "crash_type",
+        "event_count",
+        "id",
+        "latest_crash",
+        "representative_session"
+      ],
+      "properties": {
+        "crash_type": {
+          "type": "string"
+        },
+        "event_count": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "first_seen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "latest_crash": {
+          "$ref": "#/definitions/models.CrashDetail"
+        },
+        "latest_session_id": {
+          "type": "string"
+        },
+        "representative_session": {
+          "$ref": "#/definitions/models.SessionListItem"
+        },
+        "short_key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "top_frame": {
+          "type": "string"
+        },
+        "user_count": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "models.CrashGroupListResponse": {
+      "required": [
+        "data",
+        "paging"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.CrashGroupSummary"
+          }
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Paging"
+        }
+      }
+    },
+    "models.CrashGroupSummary": {
+      "required": [
+        "id",
+        "short_key",
+        "title",
+        "top_frame",
+        "crash_type",
+        "event_count",
+        "user_count",
+        "first_seen_at",
+        "last_seen_at",
+        "latest_session_id"
+      ],
+      "properties": {
+        "crash_type": {
+          "type": "string"
+        },
+        "event_count": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "first_seen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "latest_session_id": {
+          "type": "string"
+        },
+        "short_key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "top_frame": {
+          "type": "string"
+        },
+        "user_count": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "models.CrashLimitRequest": {
+      "required": [
+        "monthly_limit",
+        "reason"
+      ],
+      "properties": {
+        "monthly_limit": {
+          "description": "Required. Integer from 0 to 100000000. 0 refuses every crash",
+          "type": "number",
+          "format": "double"
+        },
+        "reason": {
+          "description": "Required. Why the limit changes, 1 to 500 characters",
+          "type": "string"
+        }
+      }
+    },
+    "models.CrashLimitResponse": {
+      "required": [
+        "studio_namespace",
+        "monthly_limit",
+        "is_default"
+      ],
+      "properties": {
+        "is_default": {
+          "description": "True when AccelByte has not set a limit: the service default applies",
+          "type": "boolean"
+        },
+        "monthly_limit": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "studio_namespace": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_by": {
+          "description": "IAM user ID of the AccelByte user who set it",
+          "type": "string"
+        }
+      }
+    },
+    "models.CrashListResponse": {
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.CrashSummary"
+          }
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Paging"
+        }
+      }
+    },
+    "models.CrashSummary": {
+      "required": [
+        "id",
+        "group_id",
+        "group_short_key",
+        "session_id",
+        "crash_time",
+        "crash_type",
+        "exception_message",
+        "top_frame"
+      ],
+      "properties": {
+        "crash_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "crash_type": {
+          "type": "string"
+        },
+        "exception_message": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "group_short_key": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "top_frame": {
+          "type": "string"
+        }
+      }
+    },
+    "models.CrashUsageResponse": {
+      "required": [
+        "studio_namespace",
+        "month",
+        "crash_count",
+        "monthly_limit",
+        "limit_reached",
+        "resets_at"
+      ],
+      "properties": {
+        "crash_count": {
+          "description": "Crashes counted this month. Deleting crashes does not lower it",
+          "type": "integer",
+          "format": "int32"
+        },
+        "limit_reached": {
+          "description": "True when crash_count >= monthly_limit: new crashes are refused",
+          "type": "boolean"
+        },
+        "month": {
+          "description": "Current UTC month, YYYY-MM",
+          "type": "string"
+        },
+        "monthly_limit": {
+          "description": "The studio's monthly crash limit",
+          "type": "integer",
+          "format": "int32"
+        },
+        "resets_at": {
+          "description": "00:00 UTC on the 1st of next month, when the count starts again",
+          "type": "string",
+          "format": "date-time"
+        },
+        "studio_namespace": {
+          "description": "Studio namespace the count and limit belong to, shared by every game namespace of the studio",
+          "type": "string"
+        }
+      }
+    },
+    "models.DataDeletionCreateResponse": {
+      "required": [
+        "job_id",
+        "status"
+      ],
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "models.DataDeletionJob": {
+      "required": [
+        "job_id",
+        "from",
+        "to",
+        "status",
+        "deleted_sessions",
+        "created_at",
+        "started_at",
+        "finished_at"
+      ],
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "deleted_sessions": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "models.DataDeletionRequest": {
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "description": "RFC 3339. Sessions with from <= started_at < to are deleted",
+          "type": "string"
+        },
+        "to": {
+          "description": "RFC 3339",
+          "type": "string"
+        }
+      }
+    },
+    "models.Device": {
+      "required": [
+        "name",
+        "cpu",
+        "gpu",
+        "gpu_driver",
+        "memory",
+        "operating_system",
+        "operating_version",
+        "system_architecture",
+        "renderer"
+      ],
+      "properties": {
+        "cpu": {
+          "type": "string"
+        },
+        "gpu": {
+          "type": "string"
+        },
+        "gpu_driver": {
+          "type": "string"
+        },
+        "memory": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "operating_version": {
+          "type": "string"
+        },
+        "renderer": {
+          "type": "string"
+        },
+        "system_architecture": {
+          "type": "string"
+        }
+      }
+    },
+    "models.EmptyResponse": {},
+    "models.Hardware": {
+      "required": [
+        "device",
+        "runtime"
+      ],
+      "properties": {
+        "device": {
+          "$ref": "#/definitions/models.Device"
+        },
+        "runtime": {
+          "type": "object"
+        }
+      }
+    },
+    "models.Paging": {
+      "required": [
+        "first",
+        "previous",
+        "next",
+        "last"
+      ],
+      "properties": {
+        "first": {
+          "type": "string"
+        },
+        "last": {
+          "type": "string"
+        },
+        "next": {
+          "type": "string"
+        },
+        "previous": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ProfilerChartResponse": {
+      "required": [
+        "session_id",
+        "from",
+        "to",
+        "data_start",
+        "data_end",
+        "series"
+      ],
+      "properties": {
+        "data_end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "data_start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "series": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/models.ProfilerSeries"
+          }
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "models.ProfilerFrame": {
+      "required": [
+        "frametime",
+        "cpu",
+        "gpu",
+        "memory"
+      ],
+      "properties": {
+        "cpu": {
+          "type": "number",
+          "format": "float"
+        },
+        "frametime": {
+          "description": "Frame time in milliseconds",
+          "type": "number",
+          "format": "float"
+        },
+        "gpu": {
+          "type": "number",
+          "format": "float"
+        },
+        "memory": {
+          "type": "number",
+          "format": "float"
+        }
+      }
+    },
+    "models.ProfilerSeries": {
+      "required": [
+        "t",
+        "avg",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "avg": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "t": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "models.ProfilerUploadRequest": {
+      "required": [
+        "session_id",
+        "timestamp_start",
+        "frames"
+      ],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ProfilerFrame"
+          }
+        },
+        "profilers": {
+          "description": "Appended before frames",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ProfilerFrame"
+          }
+        },
+        "session_id": {
+          "description": "Existing session ID (UUID)",
+          "type": "string"
+        },
+        "timestamp_start": {
+          "description": "Start of the first frame (RFC 3339)",
+          "type": "string"
+        }
+      }
+    },
+    "models.PublicSettingsResponse": {
+      "required": [
+        "crash_reporting_enabled"
+      ],
+      "properties": {
+        "crash_reporting_enabled": {
+          "description": "Off: create no session, send no profiler data or crash",
+          "type": "boolean"
+        }
+      }
+    },
+    "models.ReleasesResponse": {
+      "required": [
+        "cli",
+        "sdk"
+      ],
+      "properties": {
+        "cli": {
+          "description": "cli_merge_release.json as published",
+          "type": "object"
+        },
+        "sdk": {
+          "description": "sdk_merge_release.json as published",
+          "type": "object"
+        }
+      }
+    },
+    "models.ServerCrashActivity": {
+      "required": [
+        "id",
+        "kind",
+        "actor",
+        "data",
+        "createdAt"
+      ],
+      "properties": {
+        "actor": {
+          "type": "string"
+        },
+        "clientId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "data": {
+          "type": "object"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashActivityListResponse": {
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashActivity"
+          }
+        }
+      }
+    },
+    "models.ServerCrashAlertChannel": {
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "recipients",
+        "enabled",
+        "consecutiveFailures",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "consecutiveFailures": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "disabledReason": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "models.ServerCrashAlertChannelListResponse": {
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashAlertChannel"
+          }
+        }
+      }
+    },
+    "models.ServerCrashAlertChannelRequest": {
+      "required": [
+        "name",
+        "recipients"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "models.ServerCrashAlertHistory": {
+      "required": [
+        "id",
+        "kind",
+        "itemCount",
+        "heldBack",
+        "data",
+        "createdAt"
+      ],
+      "properties": {
+        "actor": {
+          "type": "string"
+        },
+        "channelId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "data": {
+          "type": "object"
+        },
+        "error": {
+          "type": "string"
+        },
+        "heldBack": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "id": {
+          "type": "string"
+        },
+        "itemCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "ruleId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "models.ServerCrashAlertHistoryListResponse": {
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashAlertHistory"
+          }
+        }
+      }
+    },
+    "models.ServerCrashAlertRule": {
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "fleetIds",
+        "includeLocal",
+        "includeMissingSymbols",
+        "enabled",
+        "channelIds",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "channelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "fleetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "includeLocal": {
+          "type": "boolean"
+        },
+        "includeMissingSymbols": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "threshold": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "windowMinutes": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "models.ServerCrashAlertRuleListResponse": {
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashAlertRule"
+          }
+        }
+      }
+    },
+    "models.ServerCrashAlertRuleRequest": {
+      "required": [
+        "name",
+        "kind",
+        "fleetIds",
+        "channelIds"
+      ],
+      "properties": {
+        "channelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "fleetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "includeLocal": {
+          "type": "boolean"
+        },
+        "includeMissingSymbols": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "threshold": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "windowMinutes": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "models.ServerCrashBulkStatusRequest": {
+      "required": [
+        "ids",
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "snooze": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashBulkStatusResponse": {
+      "required": [
+        "results"
+      ],
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashStatusResult"
+          }
+        }
+      }
+    },
+    "models.ServerCrashEvent": {
+      "required": [
+        "id",
+        "dsId",
+        "fleetId",
+        "isLocal",
+        "imageId",
+        "region",
+        "exitCode",
+        "reason",
+        "exitedAt",
+        "state"
+      ],
+      "properties": {
+        "architecture": {
+          "type": "string"
+        },
+        "claimed": {
+          "type": "boolean"
+        },
+        "coreArtifactId": {
+          "type": "string"
+        },
+        "coreCompressedBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "coreExpiresOn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "coreSizeBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "crashKind": {
+          "type": "string"
+        },
+        "crashMessage": {
+          "type": "string"
+        },
+        "dsId": {
+          "type": "string"
+        },
+        "exitCode": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "exitedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "faultAddress": {
+          "type": "string"
+        },
+        "faultSource": {
+          "type": "string"
+        },
+        "fleetId": {
+          "type": "string"
+        },
+        "fleetName": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "imageName": {
+          "type": "string"
+        },
+        "ipAddress": {
+          "type": "string"
+        },
+        "isLocal": {
+          "type": "boolean"
+        },
+        "logArtifactId": {
+          "type": "string"
+        },
+        "processedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "processorVersion": {
+          "type": "string"
+        },
+        "queuedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "signalNumber": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "state": {
+          "type": "string"
+        },
+        "stateAtExit": {
+          "type": "string"
+        },
+        "stateReason": {
+          "type": "string"
+        },
+        "threadCount": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "topFrame": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashEventDetail": {
+      "required": [
+        "isLocal",
+        "exitCode",
+        "state",
+        "id",
+        "fleetId",
+        "dsId",
+        "imageId",
+        "exitedAt",
+        "region",
+        "reason"
+      ],
+      "properties": {
+        "architecture": {
+          "type": "string"
+        },
+        "claimed": {
+          "type": "boolean"
+        },
+        "coreArtifactId": {
+          "type": "string"
+        },
+        "coreCompressedBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "coreExpiresOn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "coreSizeBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "crashKind": {
+          "type": "string"
+        },
+        "crashMessage": {
+          "type": "string"
+        },
+        "crashedThread": {
+          "$ref": "#/definitions/models.ServerCrashThread"
+        },
+        "dsId": {
+          "type": "string"
+        },
+        "exitCode": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "exitedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "faultAddress": {
+          "type": "string"
+        },
+        "faultSource": {
+          "type": "string"
+        },
+        "fleetId": {
+          "type": "string"
+        },
+        "fleetName": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "imageName": {
+          "type": "string"
+        },
+        "ipAddress": {
+          "type": "string"
+        },
+        "isLocal": {
+          "type": "boolean"
+        },
+        "logArtifactId": {
+          "type": "string"
+        },
+        "logExcerptUrl": {
+          "type": "string"
+        },
+        "missingBinaries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missingDebuginfo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashModule"
+          }
+        },
+        "processedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "processorVersion": {
+          "type": "string"
+        },
+        "queuedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "registers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "signalNumber": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "state": {
+          "type": "string"
+        },
+        "stateAtExit": {
+          "type": "string"
+        },
+        "stateReason": {
+          "type": "string"
+        },
+        "threadCount": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "threadsUrl": {
+          "type": "string"
+        },
+        "topFrame": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashEventListResponse": {
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashEvent"
+          }
+        }
+      }
+    },
+    "models.ServerCrashFrame": {
+      "required": [
+        "index",
+        "pc",
+        "inlined",
+        "symbolized",
+        "inApp"
+      ],
+      "properties": {
+        "buildId": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "function": {
+          "type": "string"
+        },
+        "inApp": {
+          "type": "boolean"
+        },
+        "index": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "inlined": {
+          "type": "boolean"
+        },
+        "line": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "module": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "string"
+        },
+        "pc": {
+          "type": "string"
+        },
+        "symbolSource": {
+          "type": "string"
+        },
+        "symbolized": {
+          "type": "boolean"
+        }
+      }
+    },
+    "models.ServerCrashGroup": {
+      "required": [
+        "id",
+        "shortId",
+        "title",
+        "topFrame",
+        "crashKind",
+        "missingSymbols",
+        "eventCount",
+        "firstSeenAt",
+        "lastSeenAt",
+        "groupKey",
+        "status",
+        "imageCount"
+      ],
+      "properties": {
+        "crashKind": {
+          "type": "string"
+        },
+        "eventCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "firstSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "groupKey": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "imageCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashGroupImageRef"
+          }
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "missingSymbols": {
+          "type": "boolean"
+        },
+        "regressedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "regressedImageId": {
+          "type": "string"
+        },
+        "resolvedImageId": {
+          "type": "string"
+        },
+        "shortId": {
+          "type": "string"
+        },
+        "signalNumber": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "snoozeMode": {
+          "type": "string"
+        },
+        "snoozeUntil": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string"
+        },
+        "statusChangedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "statusChangedBy": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "topFrame": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashGroupDetail": {
+      "required": [
+        "title",
+        "eventCount",
+        "lastSeenAt",
+        "imageCount",
+        "id",
+        "crashKind",
+        "groupKey",
+        "shortId",
+        "firstSeenAt",
+        "topFrame",
+        "missingSymbols",
+        "status",
+        "byImage",
+        "byFleet",
+        "fleetCount",
+        "sessionCount",
+        "scope"
+      ],
+      "properties": {
+        "byFleet": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashGroupFleetCount"
+          }
+        },
+        "byImage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashGroupImageCount"
+          }
+        },
+        "crashKind": {
+          "type": "string"
+        },
+        "eventCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "firstSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "fleetCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "groupKey": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "imageCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashGroupImageRef"
+          }
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "missingSymbols": {
+          "type": "boolean"
+        },
+        "regressedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "regressedImageId": {
+          "type": "string"
+        },
+        "resolvedImageId": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/definitions/models.ServerCrashGroupScope"
+        },
+        "sessionCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "shortId": {
+          "type": "string"
+        },
+        "signalNumber": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "snoozeMode": {
+          "type": "string"
+        },
+        "snoozeUntil": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string"
+        },
+        "statusChangedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "statusChangedBy": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "topFrame": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashGroupEventListResponse": {
+      "required": [
+        "data",
+        "total",
+        "offset"
+      ],
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashEvent"
+          }
+        },
+        "offset": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "models.ServerCrashGroupFleetCount": {
+      "required": [
+        "fleetId",
+        "isLocal",
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "fleetId": {
+          "type": "string"
+        },
+        "fleetName": {
+          "type": "string"
+        },
+        "isLocal": {
+          "type": "boolean"
+        }
+      }
+    },
+    "models.ServerCrashGroupImageCount": {
+      "required": [
+        "imageId",
+        "count",
+        "firstDay",
+        "lastDay"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "firstDay": {
+          "type": "string"
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "imageName": {
+          "type": "string"
+        },
+        "lastDay": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashGroupImageRef": {
+      "required": [
+        "imageId"
+      ],
+      "properties": {
+        "imageId": {
+          "type": "string"
+        },
+        "imageName": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashGroupListResponse": {
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "after": {
+          "type": "string"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashGroup"
+          }
+        }
+      }
+    },
+    "models.ServerCrashGroupScope": {
+      "required": [
+        "eventCount"
+      ],
+      "properties": {
+        "eventCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "firstSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "imageId": {
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "models.ServerCrashImageRegion": {
+      "required": [
+        "region",
+        "state",
+        "validCount",
+        "invalidCount",
+        "kinds",
+        "invalidFiles",
+        "invalidFilesTruncated"
+      ],
+      "properties": {
+        "fileCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "indexedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "invalidCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "invalidFiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashSymbolFile"
+          }
+        },
+        "invalidFilesTruncated": {
+          "type": "boolean"
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "region": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "stateReason": {
+          "type": "string"
+        },
+        "validCount": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "models.ServerCrashImageSymbolsResponse": {
+      "required": [
+        "imageId",
+        "regions"
+      ],
+      "properties": {
+        "imageId": {
+          "type": "string"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashImageRegion"
+          }
+        }
+      }
+    },
+    "models.ServerCrashModule": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "binary": {
+          "type": "string"
+        },
+        "buildId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "symbols": {
+          "type": "string"
+        },
+        "symbolsReason": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashStatusRequest": {
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "snooze": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashStatusResult": {
+      "required": [
+        "id",
+        "outcome"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashSymbolFile": {
+      "required": [
+        "path",
+        "kind",
+        "buildId",
+        "hasDwarf",
+        "sizeBytes"
+      ],
+      "properties": {
+        "buildId": {
+          "type": "string"
+        },
+        "hasDwarf": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "stateReason": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ServerCrashThread": {
+      "required": [
+        "index",
+        "tid",
+        "crashed",
+        "omittedFrames",
+        "frames"
+      ],
+      "properties": {
+        "crashed": {
+          "type": "boolean"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ServerCrashFrame"
+          }
+        },
+        "index": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "omittedFrames": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "tid": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "models.SessionCreateRequest": {
+      "required": [
+        "id",
+        "platform",
+        "user_device"
+      ],
+      "properties": {
+        "build": {
+          "description": "Optional. Up to 128 characters",
+          "type": "string"
+        },
+        "computer_username": {
+          "description": "Up to 255 characters",
+          "type": "string"
+        },
+        "id": {
+          "description": "SDK-generated session ID (UUID)",
+          "type": "string"
+        },
+        "locale": {
+          "description": "Up to 10 characters",
+          "type": "string"
+        },
+        "operating_system": {
+          "description": "Up to 256 characters",
+          "type": "string"
+        },
+        "platform": {
+          "description": "1 to 64 characters, for example Windows",
+          "type": "string"
+        },
+        "system_architecture": {
+          "description": "Up to 32 characters",
+          "type": "string"
+        },
+        "user_device": {
+          "$ref": "#/definitions/models.UserDeviceRequest"
+        },
+        "user_third_party": {
+          "$ref": "#/definitions/models.UserThirdPartyRequest"
+        },
+        "version": {
+          "description": "Optional. Up to 128 characters",
+          "type": "string"
+        }
+      }
+    },
+    "models.SessionCreateResponse": {
+      "required": [
+        "session_id",
+        "started_at",
+        "user_id"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "user_id": {
+          "type": "string"
+        }
+      }
+    },
+    "models.SessionDetail": {
+      "required": [
+        "id",
+        "started_at",
+        "version",
+        "build",
+        "platform",
+        "operating_system",
+        "system_architecture",
+        "has_crash",
+        "has_profiler",
+        "last_profiler_time",
+        "device",
+        "player",
+        "country",
+        "country_name",
+        "locale",
+        "crash_count"
+      ],
+      "properties": {
+        "build": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "country_name": {
+          "type": "string"
+        },
+        "crash_count": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "device": {
+          "$ref": "#/definitions/models.Device"
+        },
+        "has_crash": {
+          "type": "boolean"
+        },
+        "has_profiler": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_profiler_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "player": {
+          "$ref": "#/definitions/models.SessionDetailPlayer"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "system_architecture": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "models.SessionDetailPlayer": {
+      "required": [
+        "id",
+        "username",
+        "third_party"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "third_party": {
+          "$ref": "#/definitions/models.ThirdPartyAccount"
+        },
+        "username": {
+          "type": "string"
+        }
+      }
+    },
+    "models.SessionFacetsResponse": {
+      "required": [
+        "versions",
+        "builds",
+        "platforms"
+      ],
+      "properties": {
+        "builds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "models.SessionListItem": {
+      "required": [
+        "id",
+        "started_at",
+        "version",
+        "build",
+        "platform",
+        "operating_system",
+        "system_architecture",
+        "has_crash",
+        "has_profiler",
+        "last_profiler_time",
+        "player"
+      ],
+      "properties": {
+        "build": {
+          "type": "string"
+        },
+        "has_crash": {
+          "type": "boolean"
+        },
+        "has_profiler": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_profiler_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "player": {
+          "$ref": "#/definitions/models.SessionListPlayer"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "system_architecture": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "models.SessionListPlayer": {
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "models.SessionListResponse": {
+      "required": [
+        "data",
+        "paging"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.SessionListItem"
+          }
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Paging"
+        }
+      }
+    },
+    "models.SettingsRequest": {
+      "properties": {
+        "crash_reporting_enabled": {
+          "description": "Optional. The crash reporting switch. Off refuses new sessions and crashes; the SDK reads it at every game start",
+          "type": "boolean"
+        },
+        "retention_months": {
+          "description": "Integer from 1 to 24. Optional; at least one field is required",
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "models.SettingsResponse": {
+      "required": [
+        "retention_months",
+        "crash_reporting_enabled"
+      ],
+      "properties": {
+        "crash_reporting_enabled": {
+          "description": "On unless turned off in Settings",
+          "type": "boolean"
+        },
+        "retention_months": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "models.ThirdPartyAccount": {
+      "required": [
+        "platform",
+        "user_id",
+        "display_name"
+      ],
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        }
+      }
+    },
+    "models.UserDeviceRequest": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "cpu": {
+          "type": "string"
+        },
+        "gpu": {
+          "type": "string"
+        },
+        "gpu_driver": {
+          "type": "string"
+        },
+        "id": {
+          "description": "SDK device ID. Required",
+          "type": "string"
+        },
+        "memory": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "operating_version": {
+          "type": "string"
+        },
+        "renderer": {
+          "type": "string"
+        },
+        "system_architecture": {
+          "type": "string"
+        }
+      }
+    },
+    "models.UserThirdPartyRequest": {
+      "properties": {
+        "platform": {
+          "description": "Up to 64 characters",
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "user_display_name": {
+          "type": "string"
+        },
+        "user_email": {
+          "description": "Up to 64 characters",
+          "type": "string"
+        },
+        "user_id": {
+          "description": "Up to 64 characters",
+          "type": "string"
+        }
+      }
+    },
+    "response.Error": {
+      "required": [
+        "errorCode",
+        "errorMessage"
+      ],
+      "properties": {
+        "errorCode": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "errorMessage": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "authorization": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "authorization": []
+    }
+  ]
+}
