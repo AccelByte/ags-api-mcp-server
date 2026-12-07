@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- **AGS Crash Reporter through the generic tools.** The `adt-core-service` OpenAPI spec (version 0.7.0, the version on production) is bundled as `crash-reporting`, so `search-apis`, `describe-apis` and `run-apis` reach the Crash Reporter sessions, crash groups, crashes, crash log, crash limit and usage routes, and the namespace settings route, with the studio admin token.
+- **"Run Crash Investigation Playbook".** Finds the newest crash group, reads its latest crash and callstack, opens the matching code in the user's project and proposes the smallest fix. It never prints the signed log link or player details.
+
 ### Fixed
 
 - **The AFS playbook describes the real `namespacez` rule (AFT-769).** It said the literal must be `<studio>` or `<studio>-<game>`. Athena Facade now also accepts a private-cloud game namespace that belongs to the publisher, whatever its name (athena-facade-api PR #63). The playbook says so, and tells the model what to do with `PARTITION_PREDICATE_NOT_OWNED` (stop, don't guess another namespace) and the new `503 NAMESPACE_OWNERSHIP_UNAVAILABLE` (tell the user to try again in a few minutes; don't edit or re-run the query).
