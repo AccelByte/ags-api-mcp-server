@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
 import {
@@ -142,6 +143,28 @@ describe("loadPlaybooks", () => {
       assert.equal((await loadPlaybooks(empty))?.size, 0);
     } finally {
       await rm(empty, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("bundled Crash Reporter playbook", () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+
+  it("loads the crash investigation playbook with its title", async () => {
+    const map = await loadPlaybooks(join(root, "assets/playbooks"));
+    assert.ok(map);
+    assert.equal(map.get("crash-investigation")?.displayTitle, "Run Crash Investigation Playbook");
+  });
+
+  it("only cites routes that the bundled adt-core-service spec has", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const spec = JSON.parse(await readFile(join(root, "openapi-specs/crash-reporting.json"), "utf8"));
+    assert.equal(spec.info.title, "adt-core-service");
+    const text = await readFile(join(root, "assets/playbooks/crash-investigation.md"), "utf8");
+    const ids = [...text.matchAll(/`adt-core-service:(GET|POST|PUT|PATCH|DELETE):([^`]+)`/g)];
+    assert.ok(ids.length >= 3);
+    for (const [, method, path] of ids) {
+      assert.ok(spec.paths[path]?.[method.toLowerCase()], `${method} ${path} is in the spec`);
     }
   });
 });
