@@ -163,6 +163,9 @@ describe("bundled Crash Reporter playbook", () => {
     const text = await readFile(join(root, "assets/playbooks/crash-investigation.md"), "utf8");
     const ids = [...text.matchAll(/`adt-core-service:(GET|POST|PUT|PATCH|DELETE):([^`]+)`/g)];
     assert.ok(ids.length >= 3);
+    const list = spec.paths["/adt-core/v1/admin/namespaces/{namespace}/crash-groups"].get;
+    assert.match(list.description, /Most recently seen first/);
+    assert.match(text, /most recently seen first/);
     for (const [, method, path] of ids) {
       assert.ok(spec.paths[path]?.[method.toLowerCase()], `${method} ${path} is in the spec`);
     }
