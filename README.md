@@ -238,7 +238,7 @@ The `ams-insights` spec is bundled, so the generic tools reach the AMS Insights 
 
 | Playbook | Use it for |
 |---|---|
-| `ams-memory-investigation` | A server went over its memory budget, spiked or hitched: find the cause in the game code from a capture |
+| `ams-memory-investigation` | A server went over its memory budget, spiked or hitched: find the cause in the game code from a capture, then verify the fix (verification command, control server, what a missing capture means, before and after comparison) |
 | `ams-build-size-review` | A server image is large: find what takes the space and what a dedicated server does not need |
 | `ams-capture-setup` | Choose a memory budget and add the CaptureSDK flags to a fleet's launch command |
 

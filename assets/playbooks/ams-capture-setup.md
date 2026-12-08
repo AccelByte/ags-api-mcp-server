@@ -14,6 +14,8 @@ Use it when the user asks:
 - which budget to set, or which flags to add,
 - why a fleet sends no captures.
 
+If the fleet sends no captures after a fix, use the "After a fix: verify it" section of the AMS Memory Investigation playbook instead: a fixed server and a server that cannot capture look the same, and its checks and control server tell them apart.
+
 ## Spec identifiers
 
 The routes are in two specs. Call each one with `run-apis`, the full `apiId`, and `useAccessToken: true`. If the user names no namespace, use the namespace of the MCP URL, or `hints.namespace` from `get_token_info`.

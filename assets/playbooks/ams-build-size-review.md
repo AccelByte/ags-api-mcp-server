@@ -117,7 +117,7 @@ Follow the steps without engine notes, and say that the engine-specific mapping 
    - **Evidence:** a table with the value, the unit, the label (measured or inferred) and the route it came from.
    - **Findings:** each one with the mount point, class or assets, its size, and the project file that includes it (`file:line`).
    - **Changes:** made or proposed, with the risk.
-   - **Verify:** build the server, upload the image, and compare the new image's `summary` and `class_breakdown`.
+   - **Verify:** build the server, upload the image, and compare the new image's `summary` and `class_breakdown` with this one (the "After a fix: verify it" section of the AMS Memory Investigation playbook writes that comparison).
    - **Not investigated:** what you saw but did not check.
 
    For `.html`, write one self-contained file: inline SVG and CSS, with no external scripts, fonts, images or links. Add these charts, each drawn from data you already fetched, with units on the axes and its route under it:
