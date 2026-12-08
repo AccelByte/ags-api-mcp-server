@@ -46,7 +46,8 @@ If the capture's `status` is `processing`, a list item gives no wait time. Call 
 
 Call step 2. Read `warnings` before any number. If a warning has `recapture`, tell the user the exact flags. If a warning says that memory tags are missing, the capture has only total memory, so say so.
 
-Quote the overview's `capture_trigger`: `reason`, `metric`, `metric_mb` and `budget_mb`. `metric`, when present, names the memory that the budget applies to, and `metric_mb` is how much of it was in use when the capture fired. Compare the budget only with `metric_mb`, never with a memory tag total: tags can count memory differently (the engine notes say how). A `growth_exceeded` trigger can fire below the budget.
+Quote the overview's `capture_trigger`: `reason`, `metric`, `metric_mb` and `budget_mb`. `metric`, when present, names the memory that the budget applies to, and `metric_mb` is how much of it was in use when the capture fired. Compare the budget only with `metric_mb`, never with a memory tag total: tags can count memory differently (the engine notes say how). A `growth_exceeded` trigger can fire below the budget. If `metric_mb` is far above `budget_mb` and the capture fired in the server's first minute (`uptime_s` when the trigger has it,
+otherwise the server's `createdAt` against the capture time), the budget is below the server's startup memory: the budget caused the capture, not the game. Read the server's `imageCmd` (`fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/servers/{serverID}`, with the capture's `ds_id`), say so, and route to `insights-capture-setup.md` for a budget.
 
 ### 3. Find the memory that grew
 
@@ -185,7 +186,7 @@ Write down the **time to first trigger**, the **growth rate** (MB per spawn or p
 Start from the old server's `imageCmd`, not from scratch:
 
 - **Keep every game switch that exercised the problem**, for example an `-ExecCmds` that turns on the fixed code path. Removing it hides the problem instead of proving it fixed. Say which switches you kept and why.
-- **Budget:** above the expected healthy memory plus the CaptureSDK's own buffer (the trace tail, `-tracetailmb` on Unreal), and well below the old trigger's `metric_mb`. A stricter budget than before makes a silent run stronger evidence. Never below the startup memory: that budget fires once at start and then watches nothing for the rest of the run.
+- **Budget:** above the expected healthy memory plus the CaptureSDK's own buffer (the trace tail, `-tracetailmb` on Unreal), and well below the old trigger's `metric_mb`. A stricter budget than before makes a silent run stronger evidence. Never below the startup memory: that budget fires once at start and the budget trigger never fires again, so only growth and stall watch the rest of the run.
 - **Growth: always set it.** Below the old growth rate and above the normal rise at match start, within the growth window from `flags`. A smaller or slower leak that is left then still fires before it reaches the budget.
 - **Stall:** when the problem included long frames, a threshold above a healthy worst frame and below the old worst frame.
 - **Cooldown:** short (for example 60 s), so a problem that comes back is captured more than once.
@@ -207,7 +208,7 @@ Ask the user to send both server IDs once the servers have stopped: captures arr
 
 #### V4. Find what the new servers left
 
-Read each server with the server and history routes, its files with the artifacts route and `serverId`, and its captures with the capture list (`fleetId`, matched on `ds_id`). Call `/status` for captures still processing.
+Read each server with the server and history routes, its files with the artifacts route and `serverId`, and its captures with the capture list (`fleetId`, matched on `ds_id`). Call `/status` for captures still processing. Also list every server the fleet started since the fix (`fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/fleets/{fleetID}/servers/history`, or `/artifacts` with `fleetID`) and check each for a capture. Servers that should have captured and stayed silent show that capturing is unreliable.
 
 If the verification server sent captures, the fix is not complete: read them with steps 2 to 5 above, and compare.
 

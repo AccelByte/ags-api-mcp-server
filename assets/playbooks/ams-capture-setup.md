@@ -46,7 +46,7 @@ Call step 2. Pick the fleet that the user names. Then call step 3 for it. Read:
 
 - `imageDeploymentProfile.commandLine`: the launch command today. Note its capture flags. In step 5, compare them with the names in `flags`.
 - `imageDeploymentProfile.imageId`: the server image that the fleet runs.
-- `dsHostConfiguration.instanceType` and `serversPerVm`: how much memory each server can use.
+- `dsHostConfiguration.instanceType` and `serversPerVm`: how much memory each server can use. The instance type's memory is `memoryGiB` in `fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/supported-instances`; divide by `serversPerVm`.
 
 ### 3. Check that the image can save captures
 
@@ -61,7 +61,7 @@ Read `can_capture`, `readiness` and `readiness_note`:
 
 The budget is a number of MB for the memory that the budget flag's purpose in `flags` describes. If an earlier capture exists, its `capture_trigger.metric` names that memory, and `metric_mb` shows how much was in use when it fired. Choose the budget with the user:
 
-- **Above** the server's normal memory, including the buffer that the CaptureSDK holds in memory. Its flag is in `flags` (the engine notes name it), and `notes` say how it counts. A budget below the server's startup memory fires once, right after start, and then never again for that server: the rest of the match goes unwatched.
+- **Above** the server's normal memory, including the buffer that the CaptureSDK holds in memory. Its flag is in `flags` (the engine notes name it), and `notes` say how it counts. A budget below the server's startup memory fires once, right after start, and the budget trigger never fires again for that server: on Unreal it re-arms only after memory drops below the budget times `-CaptureRearm` (default 0.90). Only the growth and stall triggers still watch.
 - **Below** the memory that one server can use on its instance, with room left. A server that runs out of memory is killed before the CaptureSDK can write a capture.
 - Add a growth trigger (`growthMb`) only for fast jumps: it fires when memory grows by that many MB within the growth window that the growth flag's purpose in `flags` gives, even below the budget.
 
