@@ -232,6 +232,14 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#render-tools) for the render-too
 
 The server also provides workflow resources and prompts. Ask your assistant about available workflows or invoke the `run-workflow` prompt.
 
+### Crash Reporter playbook
+
+The `adt-core-service` spec (AGS Crash Reporter, `openapi-specs/crashreporting.json`, from the spec pipeline) is bundled, so the generic tools reach its routes: sessions, crash groups, crashes, FPS drops, releases, data deletions and settings. One playbook gives the method, as a prompt and as a resource (`resource://playbooks/crash-investigation`):
+
+| Playbook | Use it for |
+|---|---|
+| `crash-investigation` | A game client crashed: find the crash group, read the callstack, open the code and propose the fix |
+
 ## Troubleshooting
 
 ### `mcp-remote` opens a browser every time

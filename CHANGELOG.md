@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- **AGS Crash Reporter through the generic tools.** The `adt-core-service` OpenAPI spec is bundled as `crashreporting`, taken from the spec pipeline (justice-codegen-sdk-spec `spec/development_main/crashreporting.json`, version 0.8.0) through `process-openapi-specs.cjs`, like the other bundled specs. `search-apis`, `describe-apis` and `run-apis` reach the Crash Reporter routes (sessions, crash groups, crashes and the crash log, FPS drops, crash limit and usage, releases, data deletions, namespace settings and the public upload routes) with the studio admin token. The AMS server crash routes are left out, as the spec pipeline leaves them out.
+- **"Run Crash Investigation Playbook".** Finds the newest crash group, reads its latest crash and callstack, opens the matching code in the user's project and proposes the smallest fix. It reads the latest crash from the crash group in one call, never prints the signed log link or player details, and replaces user names and machine names in quoted callstack lines.
+
 ### Fixed
 
 - **The AFS playbook describes the real `namespacez` rule (AFT-769).** It said the literal must be `<studio>` or `<studio>-<game>`. Athena Facade now also accepts a private-cloud game namespace that belongs to the publisher, whatever its name (athena-facade-api PR #63). The playbook says so, and tells the model what to do with `PARTITION_PREDICATE_NOT_OWNED` (stop, don't guess another namespace) and the new `503 NAMESPACE_OWNERSHIP_UNAVAILABLE` (tell the user to try again in a few minutes; don't edit or re-run the query).
