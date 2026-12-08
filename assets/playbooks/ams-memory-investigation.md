@@ -165,10 +165,10 @@ AMS Insights routes are in the **`ams-insights`** spec, AMS routes in the **`ams
 | Capture flags for the command | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/settings/capture-guidance` |
 | Image: capture readiness, containers | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}` |
 | Image sizes | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}/assets` |
-| A server: fleet, image, the command it started with | `ams:GET:/ams/v1/admin/namespaces/{namespace}/servers/{serverID}` |
-| A server's status changes and how it ended | `ams:GET:/ams/v1/admin/namespaces/{namespace}/servers/{serverID}/history` |
-| A fleet's command and image | `ams:GET:/ams/v1/admin/namespaces/{namespace}/fleets/{fleetID}` |
-| Whether AMS collected a server's files | `ams:GET:/ams/v1/admin/namespaces/{namespace}/artifacts` (`serverId`) |
+| A server: fleet, image, the command it started with | `fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/servers/{serverID}` |
+| A server's status changes and how it ended | `fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/servers/{serverID}/history` |
+| A fleet's command and image | `fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/fleets/{fleetID}` |
+| Whether AMS collected a server's files | `fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/artifacts` (`serverId`) |
 
 Call `describe-apis` before you use a route for the first time. This part only reads: the user changes the fleet (the AMS Capture Setup playbook explains how).
 
@@ -182,10 +182,10 @@ Write down the **time to first trigger**, the **growth rate** (MB per spawn or p
 
 #### V2. Write the verification command
 
-Start from the old server's `commandLine`, not from scratch:
+Start from the old server's `imageCmd`, not from scratch:
 
 - **Keep every game switch that exercised the problem**, for example an `-ExecCmds` that turns on the fixed code path. Removing it hides the problem instead of proving it fixed. Say which switches you kept and why.
-- **Budget:** above the expected healthy memory plus the CaptureSDK's own buffer (the trace tail, `-tracetailmb` on Unreal), and well below the old trigger's `metric_mb`. A stricter budget than before makes a silent run stronger evidence.
+- **Budget:** above the expected healthy memory plus the CaptureSDK's own buffer (the trace tail, `-tracetailmb` on Unreal), and well below the old trigger's `metric_mb`. A stricter budget than before makes a silent run stronger evidence. Never below the startup memory: that budget fires once at start and then watches nothing for the rest of the run.
 - **Growth: always set it.** Below the old growth rate and above the normal rise at match start, within the growth window from `flags`. A smaller or slower leak that is left then still fires before it reaches the budget.
 - **Stall:** when the problem included long frames, a threshold above a healthy worst frame and below the old worst frame.
 - **Cooldown:** short (for example 60 s), so a problem that comes back is captured more than once.
@@ -199,7 +199,7 @@ Give the whole command, the new image ID, and how long to play: the same scenari
 Recommend one more server on the same image with the same command, except for one trigger that must fire. Use the first of these that the "before" data supports:
 
 1. **A growth trigger below the normal match-start rise.** For example, if memory climbed about 300 MB from idle into the match, use a growth value of 100 MB. It fires during real play, so it also shows that a mid-match capture is written and collected.
-2. **A budget below idle memory**, for example the measured startup memory minus 50 MB. It fires right after start.
+2. **A budget below idle memory**, for example the measured startup memory minus 50 MB. It fires right after start, and only proves capturing works: use it on the control server, never as the verification server's budget.
 
 Get its flags from `capture-guidance` too, and expect a `growth_exceeded` or `budget_exceeded` capture. If it sends one, capturing works end to end on this image and fleet. If it does not, capturing is broken: stop and use the AMS Capture Setup playbook. The control costs one short server; it is recommended, not required.
 
@@ -218,7 +218,7 @@ Say **fixed (inferred bound)** only when every check passes. Otherwise say **inc
 | Check | Route | If it fails |
 |---|---|---|
 | The image can capture: `can_capture: true` | image | The build cannot record captures; give each `readiness` item's `how_to_fix` |
-| The server's own `commandLine` has the budget flag and the capture folder from the guidance, and the growth and stall flags when the verification command set them | server | The flags were not applied: the fleet changed after the server started |
+| The server's own `imageCmd` has the budget flag and the capture folder from the guidance, and the growth and stall flags when the verification command set them | server | The flags were not applied: the fleet changed after the server started |
 | The server played the scenario for longer than the old time to first trigger | history (claimed to removed) | The run was too short to show anything |
 | It ended cleanly, not killed or crashed | history | A server killed for running out of memory writes no capture: a failure, not a pass |
 | AMS collected its files | artifacts | Nothing reached AMS Insights; check the fleet's artifact sampling |
@@ -272,7 +272,7 @@ For `.html`, write one self-contained file: inline SVG and CSS, with no external
 
 ### Verification self-check
 
-- Did you start the command from the old server's `commandLine`, keep the switches that exercise the fix, and take the budget and growth flags from `capture-guidance`?
+- Did you start the command from the old server's `imageCmd`, keep the switches that exercise the fix, and take the budget and growth flags from `capture-guidance`?
 - Did you include a growth trigger, and recommend a control server?
 - Did you state the pass criteria, including the old time to first trigger?
 - Before saying "fixed", did every check in step V5 pass? If not, did you say "inconclusive" and which check failed?

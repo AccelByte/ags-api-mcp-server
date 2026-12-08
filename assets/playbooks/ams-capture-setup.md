@@ -23,14 +23,14 @@ The routes are in two specs. Call each one with `run-apis`, the full `apiId`, an
 | Step | apiId |
 |---|---|
 | 1 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/status` |
-| 2 | `ams:GET:/ams/v1/admin/namespaces/{namespace}/fleets` |
-| 3 | `ams:GET:/ams/v1/admin/namespaces/{namespace}/fleets/{fleetID}` |
+| 2 | `fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/fleets` |
+| 3 | `fleet-commander:GET:/ams/v1/admin/namespaces/{namespace}/fleets/{fleetID}` |
 | 4 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/images/{imageId}` |
 | 5 | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/settings/capture-guidance` |
 | — | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures` (an existing capture's trigger, step 1) |
 | — | `ams-insights:GET:/ams-insights/v1/admin/namespaces/{namespace}/captures/{captureId}/overview` (its `capture_trigger`, step 1) |
 
-If you need a route that is not in this table, call `search-apis` with `spec: "ams"` or `spec: "ams-insights"`. Call `describe-apis` before you use a route for the first time.
+If you need a route that is not in this table, call `search-apis` with `spec: "fleet-commander"` or `spec: "ams-insights"`. Call `describe-apis` before you use a route for the first time.
 
 ## Steps
 
@@ -61,7 +61,7 @@ Read `can_capture`, `readiness` and `readiness_note`:
 
 The budget is a number of MB for the memory that the budget flag's purpose in `flags` describes. If an earlier capture exists, its `capture_trigger.metric` names that memory, and `metric_mb` shows how much was in use when it fired. Choose the budget with the user:
 
-- **Above** the server's normal memory, including the buffer that the CaptureSDK holds in memory. Its flag is in `flags` (the engine notes name it), and `notes` say how it counts.
+- **Above** the server's normal memory, including the buffer that the CaptureSDK holds in memory. Its flag is in `flags` (the engine notes name it), and `notes` say how it counts. A budget below the server's startup memory fires once, right after start, and then never again for that server: the rest of the match goes unwatched.
 - **Below** the memory that one server can use on its instance, with room left. A server that runs out of memory is killed before the CaptureSDK can write a capture.
 - Add a growth trigger (`growthMb`) only for fast jumps: it fires when memory grows by that many MB within the growth window that the growth flag's purpose in `flags` gives, even below the budget.
 
