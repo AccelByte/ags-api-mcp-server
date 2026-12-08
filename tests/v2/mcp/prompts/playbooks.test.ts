@@ -158,3 +158,38 @@ describe("bundled AMS Insights playbooks", () => {
     assert.equal(map.get("ams-capture-setup")?.displayTitle, "Run AMS Capture Setup Playbook");
   });
 });
+
+describe("bundled Crash Reporter playbook", () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+
+  it("loads the crash investigation playbook with its title", async () => {
+    const map = await loadPlaybooks(join(root, "assets/playbooks"));
+    assert.ok(map);
+    assert.equal(map.get("crash-investigation")?.displayTitle, "Run Crash Investigation Playbook");
+  });
+
+  it("only cites routes that the bundled adt-core-service spec has", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const spec = JSON.parse(await readFile(join(root, "openapi-specs/crashreporting.json"), "utf8"));
+    assert.equal(spec.info.title, "adt-core-service");
+    const text = await readFile(join(root, "assets/playbooks/crash-investigation.md"), "utf8");
+    const ids = [...text.matchAll(/`adt-core-service:(GET|POST|PUT|PATCH|DELETE):([^`]+)`/g)];
+    assert.deepEqual(
+      ids.map(([, method, path]) => `${method} ${path}`),
+      [
+        "GET /adt-core/v1/admin/namespaces/{namespace}/crash-groups",
+        "GET /adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}",
+      ],
+    );
+    const detail = spec.paths["/adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}"].get;
+    const detailRef = detail.responses["200"].schema.$ref.split("/").pop();
+    assert.equal(spec.definitions[detailRef].properties.latest_crash.$ref, "#/definitions/models.CrashDetail");
+    assert.match(text, /<user>/);
+    const list = spec.paths["/adt-core/v1/admin/namespaces/{namespace}/crash-groups"].get;
+    assert.match(list.description, /Most recently seen first/);
+    assert.match(text, /most recently seen first/);
+    for (const [, method, path] of ids) {
+      assert.ok(spec.paths[path]?.[method.toLowerCase()], `${method} ${path} is in the spec`);
+    }
+  });
+});

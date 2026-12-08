@@ -242,6 +242,14 @@ The `ams-insights` spec is bundled, so the generic tools reach the AMS Insights 
 | `ams-build-size-review` | A server image is large: find what takes the space and what a dedicated server does not need |
 | `ams-capture-setup` | Choose a memory budget and add the CaptureSDK flags to a fleet's launch command |
 
+### Crash Reporter playbook
+
+The `adt-core-service` spec (AGS Crash Reporter, `openapi-specs/crashreporting.json`, from the spec pipeline) is bundled, so the generic tools reach its routes: sessions, crash groups, crashes, FPS drops, releases, data deletions and settings. One playbook gives the method, as a prompt and as a resource (`resource://playbooks/crash-investigation`):
+
+| Playbook | Use it for |
+|---|---|
+| `crash-investigation` | A game client crashed: find the crash group, read the callstack, open the code and propose the fix |
+
 ## Troubleshooting
 
 ### `mcp-remote` opens a browser every time
