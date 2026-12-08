@@ -22,7 +22,6 @@ Every route below is in the **`adt-core-service`** spec. Call each one with `run
 |---|---|
 | 1 | `adt-core-service:GET:/adt-core/v1/admin/namespaces/{namespace}/crash-groups` |
 | 2 | `adt-core-service:GET:/adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}` |
-| 3 | `adt-core-service:GET:/adt-core/v1/admin/namespaces/{namespace}/crashes/{crashId}` |
 
 Call `describe-apis` before you use a route for the first time.
 
@@ -36,9 +35,11 @@ Call step 1 with `limit` 20. The route returns crash groups most recently seen f
 
 ### 2. Read the latest crash in the group
 
-Call step 2 and take `latest_crash`. Call step 3 with that crash id. Read `crash_type`, `exception_message` and `callstack`.
+Call step 2 with the group's `id` as `groupId`. Its `latest_crash` field is the whole latest crash, so you need no other call. Read `crash_type`, `exception_message` and `callstack` from `latest_crash`.
 
 Never print `log_file_url`: it is a signed link that carries temporary credentials. Never print the player's user name, computer name or hardware details from `additional_info`, `hardware` or `session`.
+
+The same details can also appear inside the text you do read. Before you quote a line from `callstack`, `exception_message` or `modules`, replace the player's user name in any home folder path with `<user>` (for example `C:\Users\<user>\...` or `/home/<user>/...`), and replace any computer name or host name with `<machine>`. Keep the file name and line number: you need them in the next step.
 
 ### 3. Find the code
 

@@ -4,8 +4,8 @@
 
 ### Added
 
-- **AGS Crash Reporter through the generic tools.** The `adt-core-service` OpenAPI spec (version 0.7.0, the version on production) is bundled as `crash-reporting`, so `search-apis`, `describe-apis` and `run-apis` reach the full Crash Reporter route set (sessions, crash groups, crashes and the crash log, crash limit and usage, releases, data deletions, namespace settings and the public upload routes), with the studio admin token.
-- **"Run Crash Investigation Playbook".** Finds the newest crash group, reads its latest crash and callstack, opens the matching code in the user's project and proposes the smallest fix. It never prints the signed log link or player details.
+- **AGS Crash Reporter through the generic tools.** The `adt-core-service` OpenAPI spec is bundled as `crashreporting`, taken from the spec pipeline (justice-codegen-sdk-spec `spec/development_main/crashreporting.json`, version 0.8.0) through `process-openapi-specs.cjs`, like the other bundled specs. `search-apis`, `describe-apis` and `run-apis` reach the Crash Reporter routes (sessions, crash groups, crashes and the crash log, FPS drops, crash limit and usage, releases, data deletions, namespace settings and the public upload routes) with the studio admin token. The AMS server crash routes are left out, as the spec pipeline leaves them out.
+- **"Run Crash Investigation Playbook".** Finds the newest crash group, reads its latest crash and callstack, opens the matching code in the user's project and proposes the smallest fix. It reads the latest crash from the crash group in one call, never prints the signed log link or player details, and replaces user names and machine names in quoted callstack lines.
 
 ### Fixed
 

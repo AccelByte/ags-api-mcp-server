@@ -1,0 +1,4520 @@
+{
+  "info": {
+    "contact": {
+      "email": "engineering@accelbyte.io",
+      "name": "Engineering Team at AccelByte",
+      "url": "https://accelbyte.io"
+    },
+    "description": "API for ADT Core Service",
+    "title": "adt-core-service",
+    "version": "0.8.0"
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "authorization": {
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "paths": {
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-groups": {
+      "get": {
+        "description": "Most recently seen first. Event IDs: 1200401200, 1200401400, 1200401500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminListCrashGroups",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "1 to 100. Default 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "0 or more. Default 0",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash groups",
+            "schema": {
+              "$ref": "#/definitions/models.CrashGroupListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists crash groups",
+        "tags": [
+          "Crash Group"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/crash-groups/v1/list"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}": {
+      "get": {
+        "description": "With the latest crash and the representative session. Event IDs: 1200402200, 1200402400, 1200402401, 1200402500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetCrashGroup",
+        "parameters": [
+          {
+            "description": "Crash group ID (UUID)",
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash group",
+            "schema": {
+              "$ref": "#/definitions/models.CrashGroupDetail"
+            }
+          },
+          "400": {
+            "description": "Invalid crash group ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash group not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets a crash group",
+        "tags": [
+          "Crash Group"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/crash-groups/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}/crashes": {
+      "get": {
+        "description": "Newest first. Event IDs: 1200403200, 1200403400, 1200403401, 1200403500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminListCrashGroupCrashes",
+        "parameters": [
+          {
+            "description": "Crash group ID (UUID)",
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "1 to 100. Default 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "0 or more. Default 0",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crashes",
+            "schema": {
+              "$ref": "#/definitions/models.CrashListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash group not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists the crashes of a crash group",
+        "tags": [
+          "Crash Group"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/crash-groups/v1/list-crashes"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-limit": {
+      "get": {
+        "description": "AccelByte only. The monthly crash limit of the studio the namespace belongs to (ADR-0012), or the default with `is_default`. Never creates a tenant. Event IDs: 1201401200, 1201401400, 1201401500, 1201401502.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [READ]`",
+        "operationId": "AdminGetCrashLimit",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash limit",
+            "schema": {
+              "$ref": "#/definitions/models.CrashLimitResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "The studio namespace could not be resolved",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the crash limit of the studio",
+        "tags": [
+          "Settings"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/internal/v1/get-crash-limit"
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "AccelByte only. Sets the monthly crash limit of the studio the namespace belongs to (ADR-0012). Every game namespace of the studio shares it. Crash uploads use it within CRASH_LIMIT_CACHE_TTL. Stored crashes are kept when it goes below the count. Never creates a tenant. Event IDs: 1201402200, 1201402400, 1201402401, 1201402402, 1201402403, 1201402500, 1201402502.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [UPDATE]`",
+        "operationId": "AdminUpdateCrashLimit",
+        "parameters": [
+          {
+            "description": "New monthly crash limit and the reason",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.CrashLimitRequest"
+            }
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash limit",
+            "schema": {
+              "$ref": "#/definitions/models.CrashLimitResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request or namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "The studio namespace could not be resolved",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Sets the crash limit of the studio",
+        "tags": [
+          "Settings"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT:CRASHLIMIT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/internal/v1/update-crash-limit"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crash-usage": {
+      "get": {
+        "description": "The crash count and monthly crash limit of the studio the namespace belongs to, for the current UTC month (ADR-0012). Every game namespace of a studio shares them. The namespace may be a game or a studio namespace. Never creates a tenant. `Cache-Control: no-store`. Event IDs: 1201301200, 1201301400, 1201301500, 1201301502.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetCrashUsage",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash usage",
+            "schema": {
+              "$ref": "#/definitions/models.CrashUsageResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "The studio namespace could not be resolved",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the crash usage of the studio",
+        "tags": [
+          "Settings"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/crash-usage/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crashes/{crashId}": {
+      "get": {
+        "description": "`log_file_url` is a presigned GET URL. Event IDs: 1200502200, 1200502400, 1200502401, 1200502500, 1200502501.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetCrash",
+        "parameters": [
+          {
+            "description": "Crash ID (UUID)",
+            "in": "path",
+            "name": "crashId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash",
+            "schema": {
+              "$ref": "#/definitions/models.CrashDetail"
+            }
+          },
+          "400": {
+            "description": "Invalid crash ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets a crash",
+        "tags": [
+          "Crash"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/crashes/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/crashes/{crashId}/log": {
+      "get": {
+        "description": "Streams the crash log as text/plain. Fallback for `log_file_url`. Event IDs: 1200503200, 1200503400, 1200503401, 1200503402, 1200503500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetCrashLog",
+        "parameters": [
+          {
+            "description": "Crash ID (UUID)",
+            "in": "path",
+            "name": "crashId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "text/plain"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crash log",
+            "schema": {
+              "type": "file"
+            }
+          },
+          "400": {
+            "description": "Invalid crash ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Crash or log not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Downloads a crash log",
+        "tags": [
+          "Crash"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/crashes/v1/download-log"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/data-deletions": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Queues a job that deletes sessions with from &lt;= started_at &lt; to, with their crashes, profiler data, and files. Event IDs: 1200701200, 1200701400, 1200701401, 1200701402, 1200701500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [DELETE]`",
+        "operationId": "AdminCreateDataDeletion",
+        "parameters": [
+          {
+            "description": "Time range of the sessions to delete, by session start time",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionRequest"
+            }
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionCreateResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Queues a bulk delete",
+        "tags": [
+          "Data Deletion"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/data-deletions/v1/create"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/data-deletions/latest": {
+      "get": {
+        "description": "The namespace&#39;s newest bulk delete job, for the Data Retention card after a reload. Event IDs: 1200703200, 1200703401, 1200703500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetLatestDataDeletion",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Job",
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionJob"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "No job in this namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the newest bulk delete job",
+        "tags": [
+          "Data Deletion"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/data-deletions/v1/get-latest"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/data-deletions/{jobId}": {
+      "get": {
+        "description": "Event IDs: 1200702200, 1200702400, 1200702401, 1200702500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetDataDeletion",
+        "parameters": [
+          {
+            "description": "Job ID (UUID)",
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Job",
+            "schema": {
+              "$ref": "#/definitions/models.DataDeletionJob"
+            }
+          },
+          "400": {
+            "description": "Invalid job ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Job not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets a bulk delete job",
+        "tags": [
+          "Data Deletion"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/data-deletions/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/fps-drop-usage": {
+      "get": {
+        "description": "FPS drops the studio of the namespace stored this UTC month, shared by all its game namespaces, and the fixed quota (FPS_DROP_MONTHLY_QUOTA). Never creates a tenant. Event IDs: 1201907200, 1201907400 invalid namespace, 1201907500, 1201907502 studio lookup unavailable.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetFpsDropUsage",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "FPS drop usage",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropUsageResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "Studio namespace lookup unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the FPS drop usage of the studio",
+        "tags": [
+          "FPS Drop"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/fps-drop-usage/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/fps-drops": {
+      "get": {
+        "description": "FPS drops of the namespace, newest first (ADR-0015). An unknown tenant returns an empty list. Event IDs: 1201904200, 1201904400, 1201904500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminListFpsDrops",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Exact session build",
+            "in": "query",
+            "name": "build",
+            "type": "string"
+          },
+          {
+            "description": "occurred_at >= from (RFC 3339)",
+            "in": "query",
+            "name": "from",
+            "type": "string"
+          },
+          {
+            "description": "Exact level",
+            "in": "query",
+            "name": "level",
+            "type": "string"
+          },
+          {
+            "description": "1 to 100. Default 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "0 or more. Default 0",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "description": "Exact session platform",
+            "in": "query",
+            "name": "platform",
+            "type": "string"
+          },
+          {
+            "description": "A session ID (dashed UUID), or a player prefix: username, display name or third-party user ID (a 32-hex AGS user ID too), case-insensitive, at most 128 characters",
+            "in": "query",
+            "name": "q",
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "query",
+            "name": "session_id",
+            "type": "string"
+          },
+          {
+            "description": "occurred_at < to (RFC 3339)",
+            "in": "query",
+            "name": "to",
+            "type": "string"
+          },
+          {
+            "description": "Exact session version",
+            "in": "query",
+            "name": "version",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "FPS drops",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists FPS drops",
+        "tags": [
+          "FPS Drop"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/fps-drops/v1/list"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/fps-drops/{fpsDropId}": {
+      "get": {
+        "description": "One FPS drop with its frame times and a presigned GET of its clip (PRESIGNED_URL_EXPIRY), null without a clip. Event IDs: 1201905200, 1201905400, 1201905404, 1201905500, 1201905501.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetFpsDrop",
+        "parameters": [
+          {
+            "description": "FPS drop ID (UUID)",
+            "in": "path",
+            "name": "fpsDropId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "FPS drop",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropDetailResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid FPS drop ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "FPS drop not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets an FPS drop",
+        "tags": [
+          "FPS Drop"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/fps-drops/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/releases": {
+      "get": {
+        "description": "The CLI and SDK release manifests, read from the CDN. cli and sdk hold cli_merge_release.json and sdk_merge_release.json as published, with their camelCase fields. Event IDs: 1200801200, 1200801500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetReleases",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Releases",
+            "schema": {
+              "$ref": "#/definitions/models.ReleasesResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "502": {
+            "description": "CDN unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the CLI and SDK releases",
+        "tags": [
+          "Release"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/releases/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions": {
+      "get": {
+        "description": "Search sessions, newest first. Empty sessions are included. Event IDs: 1200202200, 1200202400, 1200202500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminSearchSessions",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Exact build",
+            "in": "query",
+            "name": "build",
+            "type": "string"
+          },
+          {
+            "description": "started_at >= from (RFC 3339)",
+            "in": "query",
+            "name": "from",
+            "type": "string"
+          },
+          {
+            "description": "true returns only sessions with a crash",
+            "in": "query",
+            "name": "has_crash",
+            "type": "boolean",
+            "x-omitempty": false
+          },
+          {
+            "description": "1 to 100. Default 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "0 or more. Default 0",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "description": "Exact platform",
+            "in": "query",
+            "name": "platform",
+            "type": "string"
+          },
+          {
+            "description": "Session ID (dashed UUID), or a player name or ID prefix, including a 32-hex AGS user ID. 1 to 128 characters",
+            "in": "query",
+            "name": "q",
+            "type": "string"
+          },
+          {
+            "description": "started_at < to (RFC 3339)",
+            "in": "query",
+            "name": "to",
+            "type": "string"
+          },
+          {
+            "description": "Exact version",
+            "in": "query",
+            "name": "version",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Sessions",
+            "schema": {
+              "$ref": "#/definitions/models.SessionListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Searches sessions",
+        "tags": [
+          "Session"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/sessions/v1/search"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/facets": {
+      "get": {
+        "description": "Distinct versions, builds, and platforms, most recent first. `version` narrows builds. Event IDs: 1200203200, 1200203500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetSessionFacets",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Narrows builds to this version",
+            "in": "query",
+            "name": "version",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Facets",
+            "schema": {
+              "$ref": "#/definitions/models.SessionFacetsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the session filter values",
+        "tags": [
+          "Session"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/sessions/v1/get-facets"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/{sessionId}": {
+      "get": {
+        "description": "Event IDs: 1200204200, 1200204400, 1200204401, 1200204500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetSession",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Session",
+            "schema": {
+              "$ref": "#/definitions/models.SessionDetail"
+            }
+          },
+          "400": {
+            "description": "Invalid session ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets a session",
+        "tags": [
+          "Session"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/sessions/v1/get"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/{sessionId}/crashes": {
+      "get": {
+        "description": "Newest first, at most 100. Event IDs: 1200501200, 1200501400, 1200501401, 1200501500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminListSessionCrashes",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Crashes",
+            "schema": {
+              "$ref": "#/definitions/models.CrashListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid session ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists the crashes of a session",
+        "tags": [
+          "Session"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/sessions/v1/list-crashes"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/{sessionId}/fps-drops": {
+      "get": {
+        "description": "FPS drops of a session, newest first, at most 100. Event IDs: 1201906200, 1201906400, 1201906404, 1201906500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminListSessionFpsDrops",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "FPS drops",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropSessionListResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid session ID",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists the FPS drops of a session",
+        "tags": [
+          "FPS Drop"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/sessions/v1/list-fps-drops"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/sessions/{sessionId}/profilers": {
+      "get": {
+        "description": "Downsampled profiler series for a window of at most 1 hour. Without from and to, the first hour of data. Event IDs: 1200602200, 1200602400, 1200602401, 1200602402, 1200602500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetProfilerChart",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Window start (RFC 3339). Requires to",
+            "in": "query",
+            "name": "from",
+            "type": "string"
+          },
+          {
+            "description": "1 to 5000. Default 500",
+            "in": "query",
+            "name": "max_points",
+            "type": "integer"
+          },
+          {
+            "description": "Window end (RFC 3339). Requires from",
+            "in": "query",
+            "name": "to",
+            "type": "string"
+          },
+          {
+            "description": "Comma list of frametime, cpu, gpu, memory",
+            "in": "query",
+            "name": "types",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Chart",
+            "schema": {
+              "$ref": "#/definitions/models.ProfilerChartResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter or window",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the profiler chart of a session",
+        "tags": [
+          "Profiler"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/sessions/v1/get-profiler"
+      }
+    },
+    "/adt-core/v1/admin/namespaces/{namespace}/settings": {
+      "get": {
+        "description": "The fixed retention period (retention_days, always 30), the crash reporting switch and the FPS drop setting. A namespace with no tenant returns the defaults (switch on, FPS drop on at 5 FPS for 500 ms). Event IDs: 1200101200, 1200101500.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [READ]`",
+        "operationId": "AdminGetSettings",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "schema": {
+              "$ref": "#/definitions/models.SettingsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the settings",
+        "tags": [
+          "Settings"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/settings/v1/get"
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retention is fixed at 30 days: retention_months is accepted and ignored. Sets the crash reporting switch, which applies within CRASH_LIMIT_CACHE_TTL and at the next game start, and the FPS drop setting (min_fps 1 to 120, min_duration_ms 100 to 10000), which the SDK applies at the next game start. Every field is optional; at least one is required. Event IDs: 1200102200, 1200102400, 1200102401, 1200102500, 1200102501.&lt;br/&gt;Permission: `ADMIN:NAMESPACE:{namespace}:ADT [UPDATE]`",
+        "operationId": "AdminUpdateSettings",
+        "parameters": [
+          {
+            "description": "Any of: crash reporting switch, FPS drop setting (retention_months is ignored)",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.SettingsRequest"
+            }
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "schema": {
+              "$ref": "#/definitions/models.SettingsResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates the settings",
+        "tags": [
+          "Settings"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ADT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "crash-reporting/admin/settings/v1/update"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/crashreport": {
+      "post": {
+        "consumes": [
+          "application/octet-stream"
+        ],
+        "description": "Uploads a zlib-compressed UE crash payload (Unreal and Unity). The crash is decoded and stored inside the request. Body limit 100 MB. A crash for an unknown session is dropped with 404. A repeated upload of the same crash returns 204. A 503 carries `Retry-After`. A studio at its monthly crash limit gets 429 with `Retry-After` (seconds until 00:00 UTC on the 1st of next month); nothing is stored.&lt;br/&gt;Auth: `Authorization: Basic base64(&#34;&lt;clientId&gt;:&#34;)`. The client must belong to the namespace.&lt;br/&gt;Event IDs: 1200302200 stored, 1200302201 duplicate, 1200302400 empty body, 1200302401 body too large, 1200302402 invalid payload, 1200302403 payload too large, 1200302404 session not found, 1200302503 busy, 1200302504 deadline, 1200302500 raw write failed, 1200302501 database error, 1200302502 log upload failed, 1200302405 monthly crash limit reached, 1200302406 crash reporting switched off in Settings, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicUploadCrash",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Crash time (RFC 3339). Optional",
+            "in": "query",
+            "name": "Timestamp",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Crash stored"
+          },
+          "400": {
+            "description": "Invalid request or payload",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or crash reporting is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Monthly crash limit reached",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "Busy, timed out, or IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Uploads a crash with Basic authentication",
+        "tags": [
+          "Crash (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/upload-crash"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/crashreport/{clientId}": {
+      "post": {
+        "consumes": [
+          "application/octet-stream"
+        ],
+        "description": "Uploads a zlib-compressed UE crash payload (Unreal and Unity). The crash is decoded and stored inside the request. Body limit 100 MB. A crash for an unknown session is dropped with 404. A repeated upload of the same crash returns 204. A 503 carries `Retry-After`. A studio at its monthly crash limit gets 429 with `Retry-After` (seconds until 00:00 UTC on the 1st of next month); nothing is stored.&lt;br/&gt;Auth: the AGS IAM client ID in the path. It must belong to the namespace.&lt;br/&gt;Event IDs: 1200301200 stored, 1200301201 duplicate, 1200301400 empty body, 1200301401 body too large, 1200301402 invalid payload, 1200301403 payload too large, 1200301404 session not found, 1200301503 busy, 1200301504 deadline, 1200301500 raw write failed, 1200301501 database error, 1200301502 log upload failed, 1200301405 monthly crash limit reached, 1200301406 crash reporting switched off in Settings, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicUploadCrashUCR",
+        "parameters": [
+          {
+            "description": "AGS IAM client ID",
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Crash time (RFC 3339). Optional",
+            "in": "query",
+            "name": "Timestamp",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Crash stored"
+          },
+          "400": {
+            "description": "Invalid request or payload",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or crash reporting is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Monthly crash limit reached",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "Busy, timed out, or IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Uploads a crash from the Unreal Crash Report Client",
+        "tags": [
+          "Crash (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/upload-unreal-crash"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/profilers": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "The existing Microprofile JSON. Body limit 1 MB, at most 20,000 frames. A repeated batch is ignored. A 503 carries `Retry-After`. Auth: `Authorization: Basic base64(&#34;&lt;clientId&gt;:&#34;)`, the client must belong to the namespace.&lt;br/&gt;Event IDs: 1200601200 stored, 1200601400 malformed body, 1200601401 invalid session_id or timestamp_start, 1200601402 invalid frames, 1200601403 session not found, 1200601404 body too large, 1200601500 busy, 1200601501 database error, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicUploadProfiler",
+        "parameters": [
+          {
+            "description": "Profiling frames for an existing session",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.ProfilerUploadRequest"
+            }
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "Busy or IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Uploads a basic profiling batch",
+        "tags": [
+          "Profiler (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/upload-profiler"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/sessions": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates the session with the SDK-generated ID. Idempotent: a repeated ID returns the stored session with 200. The first write wins. Version and build are optional. Auth: `Authorization: Basic base64(&#34;&lt;clientId&gt;:&#34;)`, the IAM client must belong to the namespace.&lt;br/&gt;Event IDs: 1200201200 created, 1200201201 already exists, 1200201400 malformed body, 1200201401 missing required fields, 1200201403 id is not a UUID, 1200201405 field too long, 1200201406 crash reporting switched off in Settings, 1200201500 tenant provisioning failed, 1200201501 database error, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicCreateSession",
+        "parameters": [
+          {
+            "description": "Session to create, with its SDK-generated ID and device details",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.SessionCreateRequest"
+            }
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Session already existed",
+            "schema": {
+              "$ref": "#/definitions/models.SessionCreateResponse"
+            }
+          },
+          "201": {
+            "description": "Session created",
+            "schema": {
+              "$ref": "#/definitions/models.SessionCreateResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or crash reporting is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a session",
+        "tags": [
+          "Session (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/create-session"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/sessions/{sessionId}/fps-drops": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Stores an FPS drop with its SDK-generated ID (ADR-0015). Idempotent: a repeated ID stores nothing and returns 200. Development builds only. Refused with 403 when FPS drop is switched off in Settings. Auth: `Authorization: Basic base64(&#34;&lt;clientId&gt;:&#34;)`, the IAM client must belong to the namespace.&lt;br/&gt;Event IDs: 1201901200 created, 1201901201 already exists, 1201901400 malformed body, 1201901401 invalid field, 1201901402 build_config not Development, 1201901404 session not found, 1201901406 FPS drop switched off in Settings, 1201901429 fps_drop_quota_exceeded (the studio stored FPS_DROP_MONTHLY_QUOTA drops this UTC month; nothing stored, Retry-After until the 1st), 1201901500 database error, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicCreateFpsDrop",
+        "parameters": [
+          {
+            "description": "FPS drop with its SDK-generated ID",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropCreateRequest"
+            }
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "FPS drop already existed",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropCreateResponse"
+            }
+          },
+          "201": {
+            "description": "FPS drop stored",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropCreateResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or FPS drop is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Session not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "fps_drop_quota_exceeded: the studio's monthly FPS drop quota is used",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Stores an FPS drop of a session",
+        "tags": [
+          "FPS Drop (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/upload-fps-drop"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/sessions/{sessionId}/fps-drops/{fpsDropId}/video": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a presigned S3 PUT URL (PRESIGNED_URL_EXPIRY) for the drop&#39;s clip. The SDK PUTs the file with `Content-Type: video/mp4` and no Authorization header, then calls `.../video/confirm`. At most 2 MiB. Refused with 403 when FPS drop is switched off in Settings, and with 409 once the drop has a confirmed video: the SDK treats 409 as uploaded. Auth: `Authorization: Basic base64(&#34;&lt;clientId&gt;:&#34;)`, the IAM client must belong to the namespace.&lt;br/&gt;Event IDs: 1201902200 URL, 1201902400 invalid IDs or body, 1201902404 FPS drop not found, 1201902406 FPS drop switched off in Settings, 1201902407 FPS drop video switched off in Settings, 1201902409 video already uploaded, 1201902500 database error, 1201902501 presign error, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicPresignFpsDropVideo",
+        "parameters": [
+          {
+            "description": "The video to upload",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropVideoRequest"
+            }
+          },
+          {
+            "description": "FPS drop ID (UUID)",
+            "in": "path",
+            "name": "fpsDropId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Presigned upload URL",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropVideoUploadResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or FPS drop is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "FPS drop not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "The drop already has a confirmed video",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Returns a presigned upload URL for the video of an FPS drop",
+        "tags": [
+          "FPS Drop (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/request-fps-drop-video-upload-url"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/sessions/{sessionId}/fps-drops/{fpsDropId}/video/confirm": {
+      "post": {
+        "description": "Checks the uploaded object with an S3 HEAD and records its key and size on the drop. An object over 2 MiB is deleted and refused. The body is ignored. Refused with 403 when FPS drop is switched off in Settings. Auth: `Authorization: Basic base64(&#34;&lt;clientId&gt;:&#34;)`, the IAM client must belong to the namespace.&lt;br/&gt;Event IDs: 1201903200 confirmed, 1201903400 invalid IDs, 1201903401 not uploaded, 1201903402 larger than 2 MiB, 1201903404 FPS drop not found, 1201903406 FPS drop switched off in Settings, 1201903407 FPS drop video switched off in Settings, 1201903500 database error, 1201903501 object storage error, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicConfirmFpsDropVideo",
+        "parameters": [
+          {
+            "description": "FPS drop ID (UUID)",
+            "in": "path",
+            "name": "fpsDropId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Session ID (UUID)",
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Video recorded",
+            "schema": {
+              "$ref": "#/definitions/models.FpsDropVideoConfirmResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid IDs, video not uploaded, or larger than 2 MiB",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace, or FPS drop is switched off",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "FPS drop not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Records the uploaded video of an FPS drop",
+        "tags": [
+          "FPS Drop (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/commit-fps-drop-video-upload"
+      }
+    },
+    "/adt-core/v1/public/namespaces/{namespace}/settings": {
+      "get": {
+        "description": "The crash reporting switch of the namespace. The SDK reads it at every game start and, when it is off, creates no session and sends no profiler data or crash. Default on: a namespace with no tenant answers true and is not created. Also the FPS drop setting (default on, 5 FPS, 500 ms); the SDK treats a failed read or a missing fps_drop as FPS drop off. crash_limit_reached is true when the studio stored its monthly crash limit: the SDK keeps sessions and profiler data and sends no crash; false on a failed read. `Cache-Control: no-store`. Auth: `Authorization: Basic base64(&#34;&lt;clientId&gt;:&#34;)`, the IAM client must belong to the namespace.&lt;br/&gt;Event IDs: 1200103200, 1200103500, 12000014xx and 1200001500 client auth.",
+        "operationId": "PublicGetSettings",
+        "parameters": [
+          {
+            "description": "AGS game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "schema": {
+              "$ref": "#/definitions/models.PublicSettingsResponse"
+            }
+          },
+          "401": {
+            "description": "Invalid client credential",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Client does not belong to this namespace",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "503": {
+            "description": "IAM unavailable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Gets the settings the SDK reads at game start",
+        "tags": [
+          "Settings (Public)"
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "crash-reporting/public/internal/v1/get-settings"
+      }
+    }
+  },
+  "definitions": {
+    "models.CrashDetail": {
+      "properties": {
+        "additional_info": {
+          "type": "object"
+        },
+        "callstack": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "crash_guid": {
+          "type": "string"
+        },
+        "crash_time": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "crash_type": {
+          "type": "string"
+        },
+        "exception_message": {
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/definitions/models.CrashDetailGroup"
+        },
+        "hardware": {
+          "$ref": "#/definitions/models.Hardware"
+        },
+        "id": {
+          "type": "string"
+        },
+        "log_file_url": {
+          "type": "string"
+        },
+        "modules": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "session": {
+          "$ref": "#/definitions/models.CrashDetailSession"
+        }
+      },
+      "required": [
+        "additional_info",
+        "callstack",
+        "crash_guid",
+        "crash_time",
+        "crash_type",
+        "exception_message",
+        "group",
+        "hardware",
+        "id",
+        "log_file_url",
+        "modules",
+        "session"
+      ]
+    },
+    "models.CrashDetailGroup": {
+      "properties": {
+        "event_count": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "first_seen_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "short_key": {
+          "type": "string"
+        },
+        "user_count": {
+          "description": "Distinct players over the group's crashes, as in the crash group list",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_count",
+        "first_seen_at",
+        "id",
+        "last_seen_at",
+        "short_key",
+        "user_count"
+      ]
+    },
+    "models.CrashDetailSession": {
+      "properties": {
+        "build": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "player": {
+          "$ref": "#/definitions/models.SessionListPlayer",
+          "description": "The session's player, as in the session list. Null when the session has none"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "build",
+        "id",
+        "platform",
+        "started_at",
+        "version"
+      ]
+    },
+    "models.CrashGroupDetail": {
+      "properties": {
+        "crash_type": {
+          "type": "string"
+        },
+        "event_count": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "first_seen_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "latest_crash": {
+          "$ref": "#/definitions/models.CrashDetail"
+        },
+        "latest_session_id": {
+          "type": "string"
+        },
+        "representative_session": {
+          "$ref": "#/definitions/models.SessionListItem"
+        },
+        "short_key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "top_frame": {
+          "type": "string"
+        },
+        "user_count": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "crash_type",
+        "event_count",
+        "first_seen_at",
+        "id",
+        "last_seen_at",
+        "latest_crash",
+        "latest_session_id",
+        "representative_session",
+        "short_key",
+        "title",
+        "top_frame",
+        "user_count"
+      ]
+    },
+    "models.CrashGroupListResponse": {
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "#/definitions/models.CrashGroupSummary"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Paging"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ]
+    },
+    "models.CrashGroupSummary": {
+      "properties": {
+        "crash_type": {
+          "type": "string"
+        },
+        "event_count": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "first_seen_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "latest_session_id": {
+          "type": "string"
+        },
+        "short_key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "top_frame": {
+          "type": "string"
+        },
+        "user_count": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "crash_type",
+        "event_count",
+        "first_seen_at",
+        "id",
+        "last_seen_at",
+        "latest_session_id",
+        "short_key",
+        "title",
+        "top_frame",
+        "user_count"
+      ]
+    },
+    "models.CrashLimitRequest": {
+      "properties": {
+        "monthly_limit": {
+          "description": "Required. Integer from 0 to 100000000. 0 refuses every crash",
+          "format": "double",
+          "type": "number"
+        },
+        "reason": {
+          "description": "Required. Why the limit changes, 1 to 500 characters",
+          "type": "string"
+        }
+      },
+      "required": [
+        "monthly_limit",
+        "reason"
+      ]
+    },
+    "models.CrashLimitResponse": {
+      "properties": {
+        "is_default": {
+          "description": "True when AccelByte has not set a limit: the service default applies",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "monthly_limit": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "studio_namespace": {
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "updated_by": {
+          "description": "IAM user ID of the AccelByte user who set it",
+          "type": "string"
+        }
+      },
+      "required": [
+        "is_default",
+        "monthly_limit",
+        "studio_namespace"
+      ]
+    },
+    "models.CrashListResponse": {
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "#/definitions/models.CrashSummary"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Paging"
+        }
+      },
+      "required": [
+        "data"
+      ]
+    },
+    "models.CrashSummary": {
+      "properties": {
+        "crash_time": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "crash_type": {
+          "type": "string"
+        },
+        "exception_message": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "group_short_key": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "top_frame": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "crash_time",
+        "crash_type",
+        "exception_message",
+        "group_id",
+        "group_short_key",
+        "id",
+        "session_id",
+        "top_frame"
+      ]
+    },
+    "models.CrashUsageResponse": {
+      "properties": {
+        "crash_count": {
+          "description": "Crashes counted this month. Deleting crashes does not lower it",
+          "format": "int32",
+          "type": "integer"
+        },
+        "limit_reached": {
+          "description": "True when crash_count >= monthly_limit: new crashes are refused",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "month": {
+          "description": "Current UTC month, YYYY-MM",
+          "type": "string"
+        },
+        "monthly_limit": {
+          "description": "The studio's monthly crash limit",
+          "format": "int32",
+          "type": "integer"
+        },
+        "resets_at": {
+          "description": "00:00 UTC on the 1st of next month, when the count starts again",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "studio_namespace": {
+          "description": "Studio namespace the count and limit belong to, shared by every game namespace of the studio",
+          "type": "string"
+        }
+      },
+      "required": [
+        "crash_count",
+        "limit_reached",
+        "month",
+        "monthly_limit",
+        "resets_at",
+        "studio_namespace"
+      ]
+    },
+    "models.DataDeletionCreateResponse": {
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "status"
+      ]
+    },
+    "models.DataDeletionJob": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "deleted_sessions": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "from": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "status": {
+          "type": "string"
+        },
+        "to": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "created_at",
+        "deleted_sessions",
+        "finished_at",
+        "from",
+        "job_id",
+        "started_at",
+        "status",
+        "to"
+      ]
+    },
+    "models.DataDeletionRequest": {
+      "properties": {
+        "from": {
+          "description": "RFC 3339. Sessions with from <= started_at < to are deleted",
+          "type": "string"
+        },
+        "to": {
+          "description": "RFC 3339",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "models.Device": {
+      "properties": {
+        "cpu": {
+          "type": "string"
+        },
+        "gpu": {
+          "type": "string"
+        },
+        "gpu_driver": {
+          "type": "string"
+        },
+        "memory": {
+          "format": "integer",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "operating_version": {
+          "type": "string"
+        },
+        "renderer": {
+          "type": "string"
+        },
+        "system_architecture": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "cpu",
+        "gpu",
+        "gpu_driver",
+        "memory",
+        "name",
+        "operating_system",
+        "operating_version",
+        "renderer",
+        "system_architecture"
+      ]
+    },
+    "models.FpsDropCauseFrame": {
+      "properties": {
+        "function": {
+          "description": "Name resolved on the device, or <module>+0x<offset hex>",
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "percent": {
+          "description": "count / sample_count * 100, one decimal",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "function",
+        "module",
+        "percent"
+      ]
+    },
+    "models.FpsDropCreateRequest": {
+      "properties": {
+        "avg_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "build_config": {
+          "description": "Must be Development",
+          "type": "string"
+        },
+        "drop_start_index": {
+          "description": "Index in frame_times_ms of the drop's first frame, 0 to len(frame_times_ms) - 1",
+          "format": "int32",
+          "type": "integer"
+        },
+        "duration_capped": {
+          "description": "True when the frame rate had not recovered 5 s after the drop; duration_ms is then capped there",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "duration_ms": {
+          "description": "Drop length in ms, 0 or more",
+          "format": "int32",
+          "type": "integer"
+        },
+        "frame_times_ms": {
+          "description": "At most 1,200 frame times in ms, 2 s before to 5 s after the drop",
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "game_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "gpu_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "hot_functions": {
+          "$ref": "#/definitions/models.FpsDropHotFunctions",
+          "description": "Game-thread samples taken during the drop, for the likely cause. Absent when the sampler is off"
+        },
+        "id": {
+          "description": "UUID generated by the SDK. Required; a repeat stores nothing",
+          "type": "string"
+        },
+        "level": {
+          "description": "Up to 256 characters",
+          "type": "string"
+        },
+        "min_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "occurred_at": {
+          "description": "RFC 3339 UTC start of the drop. Required",
+          "type": "string"
+        },
+        "player_x": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "player_y": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "player_z": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "render_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "start_fps": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "avg_fps",
+        "build_config",
+        "duration_ms",
+        "frame_times_ms",
+        "game_ms",
+        "gpu_ms",
+        "id",
+        "level",
+        "min_fps",
+        "occurred_at",
+        "player_x",
+        "player_y",
+        "player_z",
+        "render_ms",
+        "start_fps"
+      ]
+    },
+    "models.FpsDropCreateResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "models.FpsDropDetailResponse": {
+      "properties": {
+        "avg_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "build": {
+          "description": "From the session",
+          "type": "string"
+        },
+        "build_config": {
+          "type": "string"
+        },
+        "cause_kind": {
+          "description": "function: likely_cause names the hottest game-thread function. waiting: at least 80% of the samples were idle (GPU bound or the frame-rate limiter). unknown: no samples",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "drop_start_index": {
+          "description": "Index in the detail's frame_times_ms of the drop's first frame. Null from older SDKs",
+          "format": "int32",
+          "type": "integer"
+        },
+        "duration_capped": {
+          "description": "True when the frame rate had not recovered 5 s after the drop. Null from older SDKs",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "duration_ms": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "frame_times_ms": {
+          "items": {
+            "format": "float",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "game_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "gpu_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "has_video": {
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "hot_functions": {
+          "$ref": "#/definitions/models.FpsDropHotFunctions",
+          "description": "The samples as the SDK sent them. Null when it sent none"
+        },
+        "id": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "likely_cause": {
+          "$ref": "#/definitions/models.FpsDropCauseFrame",
+          "description": "The hottest function when cause_kind is function, else null"
+        },
+        "min_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "platform": {
+          "description": "From the session",
+          "type": "string"
+        },
+        "player": {
+          "$ref": "#/definitions/models.SessionListPlayer",
+          "description": "From the session. Null when the session has no player"
+        },
+        "player_x": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "player_y": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "player_z": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "render_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "start_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "symbolication_status": {
+          "description": "done: every top function has a name. missing_symbols: at least one is module+0xoffset because the device had no PDB. Null without top functions",
+          "type": "string"
+        },
+        "threshold_min_duration_ms": {
+          "description": "fps_drop.min_duration_ms when the drop was stored. Null for drops stored before it was kept",
+          "format": "int32",
+          "type": "integer"
+        },
+        "threshold_min_fps": {
+          "description": "fps_drop.min_fps when the drop was stored. Null for drops stored before it was kept",
+          "format": "integer",
+          "type": "integer"
+        },
+        "top_functions": {
+          "description": "Up to 5 hottest functions, highest first; empty without samples",
+          "items": {
+            "$ref": "#/definitions/models.FpsDropCauseFrame"
+          },
+          "type": "array"
+        },
+        "version": {
+          "description": "From the session",
+          "type": "string"
+        },
+        "video_bytes": {
+          "description": "Clip size. Null when there is no clip",
+          "format": "int64",
+          "type": "integer"
+        },
+        "video_url": {
+          "description": "Presigned S3 GET of the clip, valid for PRESIGNED_URL_EXPIRY. Null when there is no clip",
+          "type": "string"
+        }
+      },
+      "required": [
+        "avg_fps",
+        "build_config",
+        "cause_kind",
+        "created_at",
+        "duration_ms",
+        "frame_times_ms",
+        "game_ms",
+        "gpu_ms",
+        "has_video",
+        "id",
+        "level",
+        "min_fps",
+        "occurred_at",
+        "platform",
+        "player_x",
+        "player_y",
+        "player_z",
+        "render_ms",
+        "session_id",
+        "start_fps",
+        "top_functions"
+      ]
+    },
+    "models.FpsDropHotFunctionTop": {
+      "properties": {
+        "count": {
+          "description": "Samples at this function, 0 to sample_count",
+          "format": "int64",
+          "type": "integer"
+        },
+        "function": {
+          "description": "Name resolved on the device, up to 512 characters. Null or absent when unresolved",
+          "type": "string"
+        },
+        "module": {
+          "description": "A modules[].id",
+          "format": "int32",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Offset from the module base, 0 or more. No absolute address",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "module",
+        "offset"
+      ]
+    },
+    "models.FpsDropHotFunctions": {
+      "properties": {
+        "idle_count": {
+          "description": "Samples in a wait, a sleep or the frame-rate limiter, 0 to sample_count",
+          "format": "int64",
+          "type": "integer"
+        },
+        "modules": {
+          "description": "At most 16 modules, referenced by top[].module",
+          "items": {
+            "$ref": "#/definitions/models.FpsDropHotModule"
+          },
+          "type": "array"
+        },
+        "sample_count": {
+          "description": "Game-thread samples taken during the drop, 0 or more",
+          "format": "int64",
+          "type": "integer"
+        },
+        "top": {
+          "description": "At most 5 entries, sorted by count, highest first",
+          "items": {
+            "$ref": "#/definitions/models.FpsDropHotFunctionTop"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "idle_count",
+        "modules",
+        "sample_count",
+        "top"
+      ]
+    },
+    "models.FpsDropHotModule": {
+      "properties": {
+        "base_offset_size": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Local to this payload",
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "description": "1 to 256 characters",
+          "type": "string"
+        },
+        "pdb_age": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pdb_guid": {
+          "description": "Up to 64 characters. Kept for a future server-side symbol lookup",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "models.FpsDropItem": {
+      "properties": {
+        "avg_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "build": {
+          "description": "From the session",
+          "type": "string"
+        },
+        "cause_kind": {
+          "description": "function: likely_cause names the hottest game-thread function. waiting: at least 80% of the samples were idle (GPU bound or the frame-rate limiter). unknown: no samples",
+          "type": "string"
+        },
+        "drop_start_index": {
+          "description": "Index in the detail's frame_times_ms of the drop's first frame. Null from older SDKs",
+          "format": "int32",
+          "type": "integer"
+        },
+        "duration_capped": {
+          "description": "True when the frame rate had not recovered 5 s after the drop. Null from older SDKs",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "duration_ms": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "game_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "gpu_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "has_video": {
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "likely_cause": {
+          "$ref": "#/definitions/models.FpsDropCauseFrame",
+          "description": "The hottest function when cause_kind is function, else null"
+        },
+        "min_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "platform": {
+          "description": "From the session",
+          "type": "string"
+        },
+        "player": {
+          "$ref": "#/definitions/models.SessionListPlayer",
+          "description": "From the session. Null when the session has no player"
+        },
+        "render_ms": {
+          "format": "float",
+          "type": "number"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "start_fps": {
+          "format": "float",
+          "type": "number"
+        },
+        "symbolication_status": {
+          "description": "done: every top function has a name. missing_symbols: at least one is module+0xoffset because the device had no PDB. Null without top functions",
+          "type": "string"
+        },
+        "threshold_min_duration_ms": {
+          "description": "fps_drop.min_duration_ms when the drop was stored. Null for drops stored before it was kept",
+          "format": "int32",
+          "type": "integer"
+        },
+        "threshold_min_fps": {
+          "description": "fps_drop.min_fps when the drop was stored. Null for drops stored before it was kept",
+          "format": "integer",
+          "type": "integer"
+        },
+        "top_functions": {
+          "description": "Up to 5 hottest functions, highest first; empty without samples",
+          "items": {
+            "$ref": "#/definitions/models.FpsDropCauseFrame"
+          },
+          "type": "array"
+        },
+        "version": {
+          "description": "From the session",
+          "type": "string"
+        }
+      },
+      "required": [
+        "avg_fps",
+        "cause_kind",
+        "duration_ms",
+        "game_ms",
+        "gpu_ms",
+        "has_video",
+        "id",
+        "level",
+        "min_fps",
+        "occurred_at",
+        "platform",
+        "render_ms",
+        "session_id",
+        "start_fps",
+        "top_functions"
+      ]
+    },
+    "models.FpsDropListResponse": {
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "#/definitions/models.FpsDropItem"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Paging"
+        },
+        "total": {
+          "description": "Drops that match the filter, across all pages",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "data",
+        "paging",
+        "total"
+      ]
+    },
+    "models.FpsDropSessionListResponse": {
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "#/definitions/models.FpsDropItem"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data"
+      ]
+    },
+    "models.FpsDropSettings": {
+      "properties": {
+        "enabled": {
+          "description": "On unless turned off in Settings",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "min_duration_ms": {
+          "description": "Default 500",
+          "format": "int32",
+          "type": "integer"
+        },
+        "min_fps": {
+          "description": "Default 5",
+          "format": "integer",
+          "type": "integer"
+        },
+        "quota_exceeded": {
+          "description": "Read only. True when the studio namespace stored its monthly FPS drop quota: the SDK reports no drop and records no video until 00:00 UTC on the 1st of next month",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "video_enabled": {
+          "description": "FPS drop video clips. Off by default until the Admin Portal FPS Drop pages are live; off refuses the video upload routes, drops are still stored",
+          "type": "boolean",
+          "x-omitempty": false
+        }
+      },
+      "required": [
+        "enabled",
+        "min_duration_ms",
+        "min_fps",
+        "quota_exceeded",
+        "video_enabled"
+      ]
+    },
+    "models.FpsDropSettingsRequest": {
+      "properties": {
+        "enabled": {
+          "description": "Optional",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "min_duration_ms": {
+          "description": "Optional. Integer from 100 to 10000",
+          "format": "double",
+          "type": "number"
+        },
+        "min_fps": {
+          "description": "Optional. Integer from 1 to 120",
+          "format": "double",
+          "type": "number"
+        },
+        "video_enabled": {
+          "description": "Optional. FPS drop video clips",
+          "type": "boolean",
+          "x-omitempty": false
+        }
+      }
+    },
+    "models.FpsDropUsageResponse": {
+      "properties": {
+        "fps_drop_count": {
+          "description": "FPS drops stored this month. Deleting drops does not lower it",
+          "format": "int32",
+          "type": "integer"
+        },
+        "month": {
+          "description": "Current UTC month, YYYY-MM",
+          "type": "string"
+        },
+        "monthly_quota": {
+          "description": "FPS_DROP_MONTHLY_QUOTA. Studios cannot change it",
+          "format": "int32",
+          "type": "integer"
+        },
+        "quota_exceeded": {
+          "description": "True when fps_drop_count >= monthly_quota: new drops are refused",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "resets_at": {
+          "description": "00:00 UTC on the 1st of next month, when the count starts again",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "studio_namespace": {
+          "description": "Studio namespace the count and quota belong to, shared by every game namespace of the studio",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fps_drop_count",
+        "month",
+        "monthly_quota",
+        "quota_exceeded",
+        "resets_at",
+        "studio_namespace"
+      ]
+    },
+    "models.FpsDropVideoConfirmResponse": {
+      "properties": {
+        "video_bytes": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "video_bytes"
+      ]
+    },
+    "models.FpsDropVideoRequest": {
+      "properties": {
+        "content_type": {
+          "description": "Must be video/mp4",
+          "type": "string"
+        },
+        "size_bytes": {
+          "description": "1 to 2097152",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "content_type",
+        "size_bytes"
+      ]
+    },
+    "models.FpsDropVideoUploadResponse": {
+      "properties": {
+        "upload_url": {
+          "description": "Presigned S3 PUT. Send the file with Content-Type: video/mp4 and no Authorization header",
+          "type": "string"
+        }
+      },
+      "required": [
+        "upload_url"
+      ]
+    },
+    "models.Hardware": {
+      "properties": {
+        "device": {
+          "$ref": "#/definitions/models.Device"
+        },
+        "runtime": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "device",
+        "runtime"
+      ]
+    },
+    "models.Paging": {
+      "properties": {
+        "first": {
+          "type": "string"
+        },
+        "last": {
+          "type": "string"
+        },
+        "next": {
+          "type": "string"
+        },
+        "previous": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "first",
+        "last",
+        "next",
+        "previous"
+      ]
+    },
+    "models.ProfilerChartResponse": {
+      "properties": {
+        "data_end": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "data_start": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "from": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "series": {
+          "additionalProperties": {
+            "$ref": "#/definitions/models.ProfilerSeries"
+          },
+          "type": "object"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "to": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "data_end",
+        "data_start",
+        "from",
+        "series",
+        "session_id",
+        "to"
+      ]
+    },
+    "models.ProfilerFrame": {
+      "properties": {
+        "cpu": {
+          "format": "float",
+          "type": "number"
+        },
+        "frametime": {
+          "description": "Frame time in milliseconds",
+          "format": "float",
+          "type": "number"
+        },
+        "gpu": {
+          "format": "float",
+          "type": "number"
+        },
+        "memory": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cpu",
+        "frametime",
+        "gpu",
+        "memory"
+      ]
+    },
+    "models.ProfilerSeries": {
+      "properties": {
+        "avg": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "max": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "min": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "t": {
+          "items": {
+            "format": "date-time",
+            "type": "string",
+            "x-nullable": false
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "avg",
+        "max",
+        "min",
+        "t"
+      ]
+    },
+    "models.ProfilerUploadRequest": {
+      "properties": {
+        "frames": {
+          "items": {
+            "$ref": "#/definitions/models.ProfilerFrame"
+          },
+          "type": "array"
+        },
+        "profilers": {
+          "description": "Appended before frames",
+          "items": {
+            "$ref": "#/definitions/models.ProfilerFrame"
+          },
+          "type": "array"
+        },
+        "session_id": {
+          "description": "Existing session ID (UUID)",
+          "type": "string"
+        },
+        "timestamp_start": {
+          "description": "Start of the first frame (RFC 3339)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frames",
+        "session_id",
+        "timestamp_start"
+      ]
+    },
+    "models.PublicSettingsResponse": {
+      "properties": {
+        "crash_limit_reached": {
+          "description": "True when the studio namespace stored its monthly crash limit: keep sessions and profiler data, send no crash until 00:00 UTC on the 1st of next month. False on a failed read. Crash uploads still get 429 at the limit",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "crash_reporting_enabled": {
+          "description": "Off: create no session, send no profiler data or crash",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "fps_drop": {
+          "$ref": "#/definitions/models.FpsDropSettings",
+          "description": "Off, missing, or a failed read: report no FPS drop and record no video"
+        }
+      },
+      "required": [
+        "crash_limit_reached",
+        "crash_reporting_enabled",
+        "fps_drop"
+      ]
+    },
+    "models.ReleasesResponse": {
+      "properties": {
+        "cli": {
+          "description": "cli_merge_release.json as published",
+          "type": "object"
+        },
+        "sdk": {
+          "description": "sdk_merge_release.json as published",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cli",
+        "sdk"
+      ]
+    },
+    "models.SessionCreateRequest": {
+      "properties": {
+        "build": {
+          "description": "Optional. Up to 128 characters",
+          "type": "string"
+        },
+        "computer_username": {
+          "description": "Up to 255 characters",
+          "type": "string"
+        },
+        "id": {
+          "description": "SDK-generated session ID (UUID)",
+          "type": "string"
+        },
+        "locale": {
+          "description": "Up to 10 characters",
+          "type": "string"
+        },
+        "operating_system": {
+          "description": "Up to 256 characters",
+          "type": "string"
+        },
+        "platform": {
+          "description": "1 to 64 characters, for example Windows",
+          "type": "string"
+        },
+        "system_architecture": {
+          "description": "Up to 32 characters",
+          "type": "string"
+        },
+        "user_device": {
+          "$ref": "#/definitions/models.UserDeviceRequest"
+        },
+        "user_third_party": {
+          "$ref": "#/definitions/models.UserThirdPartyRequest"
+        },
+        "version": {
+          "description": "Optional. Up to 128 characters",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "platform",
+        "user_device"
+      ]
+    },
+    "models.SessionCreateResponse": {
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "user_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "started_at",
+        "user_id"
+      ]
+    },
+    "models.SessionDetail": {
+      "properties": {
+        "build": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "country_name": {
+          "type": "string"
+        },
+        "crash_count": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "device": {
+          "$ref": "#/definitions/models.Device"
+        },
+        "fps_drop_count": {
+          "description": "FPS drops of the session (ADR-0015)",
+          "format": "int64",
+          "type": "integer"
+        },
+        "has_crash": {
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "has_profiler": {
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_profiler_time": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "locale": {
+          "type": "string"
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "player": {
+          "$ref": "#/definitions/models.SessionDetailPlayer"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "system_architecture": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "build",
+        "country",
+        "country_name",
+        "crash_count",
+        "device",
+        "fps_drop_count",
+        "has_crash",
+        "has_profiler",
+        "id",
+        "last_profiler_time",
+        "locale",
+        "operating_system",
+        "platform",
+        "player",
+        "started_at",
+        "system_architecture",
+        "version"
+      ]
+    },
+    "models.SessionDetailPlayer": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "third_party": {
+          "$ref": "#/definitions/models.ThirdPartyAccount"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "third_party",
+        "username"
+      ]
+    },
+    "models.SessionFacetsResponse": {
+      "properties": {
+        "builds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "platforms": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "versions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "builds",
+        "platforms",
+        "versions"
+      ]
+    },
+    "models.SessionListItem": {
+      "properties": {
+        "build": {
+          "type": "string"
+        },
+        "fps_drop_count": {
+          "description": "FPS drops of the session (ADR-0015)",
+          "format": "int64",
+          "type": "integer"
+        },
+        "has_crash": {
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "has_profiler": {
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_profiler_time": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "player": {
+          "$ref": "#/definitions/models.SessionListPlayer"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "system_architecture": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "build",
+        "fps_drop_count",
+        "has_crash",
+        "has_profiler",
+        "id",
+        "last_profiler_time",
+        "operating_system",
+        "platform",
+        "player",
+        "started_at",
+        "system_architecture",
+        "version"
+      ]
+    },
+    "models.SessionListPlayer": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "models.SessionListResponse": {
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "#/definitions/models.SessionListItem"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Paging"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ]
+    },
+    "models.SettingsRequest": {
+      "properties": {
+        "crash_reporting_enabled": {
+          "description": "Optional. The crash reporting switch. Off refuses new sessions and crashes; the SDK reads it at every game start",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "fps_drop": {
+          "$ref": "#/definitions/models.FpsDropSettingsRequest",
+          "description": "Optional. FPS drop detection; at least one field when present"
+        },
+        "retention_months": {
+          "description": "Deprecated and ignored: retention is fixed at 30 days. Accepted so older clients keep working; a body with only this field changes nothing and returns the current settings",
+          "format": "double",
+          "type": "number"
+        }
+      }
+    },
+    "models.SettingsResponse": {
+      "properties": {
+        "crash_reporting_enabled": {
+          "description": "On unless turned off in Settings",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "fps_drop": {
+          "$ref": "#/definitions/models.FpsDropSettings"
+        },
+        "retention_days": {
+          "description": "Read only. Sessions, crashes, server crash data and FPS drops are kept 30 days; not settable",
+          "format": "int32",
+          "type": "integer"
+        },
+        "retention_months": {
+          "description": "Deprecated: always 1. Use retention_days",
+          "format": "integer",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "crash_reporting_enabled",
+        "fps_drop",
+        "retention_days",
+        "retention_months"
+      ]
+    },
+    "models.ThirdPartyAccount": {
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_name",
+        "platform",
+        "user_id"
+      ]
+    },
+    "models.UserDeviceRequest": {
+      "properties": {
+        "cpu": {
+          "type": "string"
+        },
+        "gpu": {
+          "type": "string"
+        },
+        "gpu_driver": {
+          "type": "string"
+        },
+        "id": {
+          "description": "SDK device ID. Required",
+          "type": "string"
+        },
+        "memory": {
+          "format": "integer",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "operating_system": {
+          "type": "string"
+        },
+        "operating_version": {
+          "type": "string"
+        },
+        "renderer": {
+          "type": "string"
+        },
+        "system_architecture": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "models.UserThirdPartyRequest": {
+      "properties": {
+        "platform": {
+          "description": "Up to 64 characters",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "user_display_name": {
+          "type": "string"
+        },
+        "user_email": {
+          "description": "Up to 64 characters",
+          "type": "string"
+        },
+        "user_id": {
+          "description": "Up to 64 characters",
+          "type": "string"
+        }
+      }
+    },
+    "response.Error": {
+      "properties": {
+        "errorCode": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "errorMessage": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "errorCode",
+        "errorMessage"
+      ]
+    }
+  },
+  "x-version": {
+    "buildDate": "2026-12-07T07:35:22+00:00",
+    "gitHash": "fd4969bf7f0b34294b314bd4a36830ab0d7c5b1c",
+    "name": "adt-core-service",
+    "version": "0.8.0",
+    "version-roles-seeding": "1.3.12"
+  }
+}

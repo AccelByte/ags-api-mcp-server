@@ -158,11 +158,21 @@ describe("bundled Crash Reporter playbook", () => {
 
   it("only cites routes that the bundled adt-core-service spec has", async () => {
     const { readFile } = await import("node:fs/promises");
-    const spec = JSON.parse(await readFile(join(root, "openapi-specs/crash-reporting.json"), "utf8"));
+    const spec = JSON.parse(await readFile(join(root, "openapi-specs/crashreporting.json"), "utf8"));
     assert.equal(spec.info.title, "adt-core-service");
     const text = await readFile(join(root, "assets/playbooks/crash-investigation.md"), "utf8");
     const ids = [...text.matchAll(/`adt-core-service:(GET|POST|PUT|PATCH|DELETE):([^`]+)`/g)];
-    assert.ok(ids.length >= 3);
+    assert.deepEqual(
+      ids.map(([, method, path]) => `${method} ${path}`),
+      [
+        "GET /adt-core/v1/admin/namespaces/{namespace}/crash-groups",
+        "GET /adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}",
+      ],
+    );
+    const detail = spec.paths["/adt-core/v1/admin/namespaces/{namespace}/crash-groups/{groupId}"].get;
+    const detailRef = detail.responses["200"].schema.$ref.split("/").pop();
+    assert.equal(spec.definitions[detailRef].properties.latest_crash.$ref, "#/definitions/models.CrashDetail");
+    assert.match(text, /<user>/);
     const list = spec.paths["/adt-core/v1/admin/namespaces/{namespace}/crash-groups"].get;
     assert.match(list.description, /Most recently seen first/);
     assert.match(text, /most recently seen first/);
