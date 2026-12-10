@@ -1,5 +1,24 @@
 # Changelog
 
+## v2026.7.0 (2026-12-10)
+
+### Added
+
+- **Challenge service through the generic tools.** The Challenge spec (justice-challenge-service 1.32.0, 48 operations) is now bundled, so `search-apis`, `describe-apis` and `run-apis` reach it.
+
+### Changed
+
+- **Bundled specs refreshed.** 22 specs updated. New operations:
+  - IAM: studio domains with DNS verification, SSO domains.
+  - Inventory: consuming items (admin and public).
+  - CSM: pentesting and v4 app logs, including log export.
+  - Platform: the latest fulfillment history of a transaction.
+  - GDPR: Xbox closure certificate upload.
+- **Some deprecated operations are no longer bundled:**
+  - CSM: the v2 app routes. Use the newer app routes.
+  - Platform: the old `fulfillment` and `fulfillment/rewards` POSTs (admin, v1 and v2). Use v3 fulfillment.
+- **Social routes carry the `/social` prefix in each path.** The prefix used to sit in `basePath`. Same routes.
+
 ## v2026.4.12 (2026-12-09)
 
 ### Added
