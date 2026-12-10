@@ -2,7 +2,7 @@
   "info": {
     "description": "Justice Session History Service",
     "title": "justice-session-history-service",
-    "version": "1.15.0"
+    "version": "1.17.3"
   },
   "schemes": [
     "https"
@@ -32,7 +32,8 @@
             "authorization": []
           }
         ],
-        "x-errorCodes": {}
+        "x-errorCodes": {},
+        "x-operationId": "session-history/public/internal/v1/check-health"
       }
     },
     "/sessionhistory/admin/internal/db-pg-stats": {
@@ -51,7 +52,8 @@
             "authorization": []
           }
         ],
-        "x-errorCodes": {}
+        "x-errorCodes": {},
+        "x-operationId": "session-history/admin/internal/v1/get-postgres-stats"
       }
     },
     "/sessionhistory/admin/internal/db-redis-stats": {
@@ -70,7 +72,8 @@
             "authorization": []
           }
         ],
-        "x-errorCodes": {}
+        "x-errorCodes": {},
+        "x-operationId": "session-history/admin/internal/v1/get-redis-stats"
       }
     },
     "/sessionhistory/healthz": {
@@ -89,7 +92,8 @@
             "authorization": []
           }
         ],
-        "x-errorCodes": {}
+        "x-errorCodes": {},
+        "x-operationId": "session-history/public/internal/v1/check-session-history-health"
       }
     },
     "/sessionhistory/v1/admin/config/env": {
@@ -138,7 +142,8 @@
               "ADMIN:CONFIG:ENV [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/config/v1/get-env"
       },
       "patch": {
         "consumes": [
@@ -196,7 +201,8 @@
               "ADMIN:CONFIG:ENV [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/config/v1/update-env"
       }
     },
     "/sessionhistory/v1/admin/config/log": {
@@ -245,7 +251,8 @@
               "ADMIN:CONFIG:LOG [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/config/v1/get-log"
       },
       "patch": {
         "consumes": [
@@ -303,7 +310,8 @@
               "ADMIN:CONFIG:LOG [UPDATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/config/v1/update-log"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/gamesessions": {
@@ -315,7 +323,7 @@
         "operationId": "adminQueryGameSessionDetail",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -340,7 +348,7 @@
             "type": "string"
           },
           {
-            "description": "End date time in RFC 3339 format: 2026-07-02T23:30:05Z",
+            "description": "End date time in RFC 3339 format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "type": "string"
@@ -396,7 +404,7 @@
             "type": "string"
           },
           {
-            "description": "Start date time in RFC 3339 format: 2026-07-02T23:30:05Z",
+            "description": "Start date time in RFC 3339 format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "type": "string"
@@ -465,7 +473,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/game-sessions/v1/list"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/gamesessions/{sessionId}": {
@@ -477,7 +486,7 @@
         "operationId": "getGameSessionDetail",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -548,7 +557,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/game-sessions/v1/get"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/matchmaking": {
@@ -560,7 +570,7 @@
         "operationId": "adminQueryMatchmakingDetail",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -662,7 +672,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/matchmaking-histories/v1/list"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/matchmaking/session/{sessionId}": {
@@ -674,7 +685,7 @@
         "operationId": "adminGetMatchmakingDetailBySessionID",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -739,7 +750,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/matchmaking-histories/v1/get-by-session-id"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/matchmaking/ticket/{ticketId}": {
@@ -751,7 +763,7 @@
         "operationId": "adminGetMatchmakingDetailByTicketID",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -816,7 +828,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/matchmaking-histories/v1/get-by-ticket-id"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/parties": {
@@ -828,7 +841,7 @@
         "operationId": "adminQueryPartyDetail",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -841,7 +854,7 @@
             "type": "string"
           },
           {
-            "description": "End date time in RFC 3339 format: 2026-07-02T23:30:05Z",
+            "description": "End date time in RFC 3339 format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "type": "string"
@@ -891,7 +904,7 @@
             "type": "string"
           },
           {
-            "description": "Start date time in RFC 3339 format: 2026-07-02T23:30:05Z",
+            "description": "Start date time in RFC 3339 format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "type": "string"
@@ -954,7 +967,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/parties/v1/list"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/parties/{sessionId}": {
@@ -966,7 +980,7 @@
         "operationId": "getPartyDetail",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1037,7 +1051,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/parties/v1/get"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/tickets": {
@@ -1049,14 +1064,14 @@
         "operationId": "adminQueryTicketDetail",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End Date 2026-07-02T23:30:05Z",
+            "description": "End Date 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "type": "string"
@@ -1100,7 +1115,7 @@
             "type": "string"
           },
           {
-            "description": "Start Date 2026-07-02T23:30:05Z",
+            "description": "Start Date 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "type": "string"
@@ -1163,7 +1178,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/tickets/v1/list"
       }
     },
     "/sessionhistory/v1/admin/namespaces/{namespace}/tickets/{ticketId}": {
@@ -1175,7 +1191,7 @@
         "operationId": "adminTicketDetailGetByTicketID",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1240,7 +1256,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/tickets/v1/get"
       }
     },
     "/sessionhistory/v1/public/namespaces/{namespace}/users/me/gamesessions": {
@@ -1252,7 +1269,7 @@
         "operationId": "publicQueryGameSessionMe",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1336,7 +1353,8 @@
               "NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/public/game-sessions/v1/list-my"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/match-pools/{poolName}": {
@@ -1348,7 +1366,7 @@
         "operationId": "queryXrayMatchPool",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1366,14 +1384,14 @@
             "type": "array"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -1437,7 +1455,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-match-pools/v2/get"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/match-pools/{poolName}/pods/{podName}/ticks": {
@@ -1449,7 +1468,7 @@
         "operationId": "queryDetailTickMatchPool",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1470,21 +1489,21 @@
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
             "type": "string"
           },
           {
-            "default": false,
+            "default": "false",
             "description": "Set value to 'true' to get all record, included with 0 value",
             "in": "query",
             "name": "all",
@@ -1563,7 +1582,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-match-pools/v2/list-ticks"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/match-pools/{poolName}/pods/{podName}/ticks/{tickId}/matches": {
@@ -1575,7 +1595,7 @@
         "operationId": "queryDetailTickMatchPoolMatches",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1660,7 +1680,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-match-pools/v2/list-tick-matches"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/match-pools/{poolName}/pods/{podName}/ticks/{tickId}/tickets": {
@@ -1672,7 +1693,7 @@
         "operationId": "queryDetailTickMatchPoolTicket",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1757,7 +1778,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-match-pools/v2/list-tick-tickets"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/matches/{matchId}/histories": {
@@ -1776,7 +1798,7 @@
             "type": "string"
           },
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1854,7 +1876,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-matches/v2/list-histories"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/matches/{matchId}/ticket-histories": {
@@ -1873,7 +1896,7 @@
             "type": "string"
           },
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -1937,7 +1960,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-matches/v2/list-ticket-histories"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/matches/{matchId}/tickets": {
@@ -1956,7 +1980,7 @@
             "type": "string"
           },
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -2020,7 +2044,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-matches/v2/list-tickets"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/acquiring-ds": {
@@ -2032,21 +2057,21 @@
         "operationId": "queryAcquiringDS",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2120,7 +2145,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-acquiring-ds"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/acquiring-ds-wait-time-avg": {
@@ -2132,21 +2158,21 @@
         "operationId": "queryAcquiringDSWaitTimeAvg",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2220,7 +2246,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-acquiring-ds-wait-time-avg"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/match-length-duration-avg": {
@@ -2232,21 +2259,21 @@
         "operationId": "queryMatchLengthDurationpAvg",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2320,7 +2347,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-match-length-duration-avg"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/match-length-duration-p99": {
@@ -2332,21 +2360,21 @@
         "operationId": "queryMatchLengthDurationp99",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2420,7 +2448,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-match-length-duration-p99"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/total-active-session": {
@@ -2432,21 +2461,21 @@
         "operationId": "queryTotalActiveSession",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2526,7 +2555,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-total-active-sessions"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/total-match": {
@@ -2538,21 +2568,21 @@
         "operationId": "queryTotalMatchmakingMatch",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2626,7 +2656,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-total-matches"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/total-player-persession-avg": {
@@ -2638,21 +2669,21 @@
         "operationId": "queryTotalPlayerPersession",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2726,7 +2757,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-total-players-per-session-avg"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/total-ticket-canceled": {
@@ -2738,21 +2770,21 @@
         "operationId": "queryTotalMatchmakingCanceled",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2826,7 +2858,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-total-tickets-canceled"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/total-ticket-created": {
@@ -2838,21 +2871,21 @@
         "operationId": "queryTotalMatchmakingCreated",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -2926,7 +2959,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-total-tickets-created"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/total-ticket-expired": {
@@ -2938,21 +2972,21 @@
         "operationId": "queryTotalMatchmakingExpired",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -3026,7 +3060,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-total-tickets-expired"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/metrics/total-ticket-match": {
@@ -3038,21 +3073,21 @@
         "operationId": "queryTotalMatchmakingMatchTicket",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -3126,7 +3161,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-metrics/v2/get-total-tickets-matched"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/tickets": {
@@ -3134,7 +3170,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create ticket observability request\nRequest body details (all attributes are optional):\nTimestamp \t\t\t\t  : timestamp when calling this endpoint           \nAction    \t\t\t\t  : support one of the following value: \n\t\t\t\t\t\t    1. &#34;matchFound&#34;\n\t\t\t\t\t\t    2. &#34;matchNotFound&#34;\n\t\t\t\t\t\t    3. &#34;flexed&#34;\nTicketID\t\t\t\t  : ticket ID            \nMatchID\t\t\t\t\t  : match ID will be filled only when match found\nNamespace           \t  : ticket current namespace\nGameMode            \t  : ticket current matchpool\nActiveAllianceRule  \t  : current active alliance ruleset \nActiveMatchingRule  \t  : current active matching ruleset\nFunction            \t  : name of the function that called the endpoint \nIteration           \t  : total iteration before match found\nTimeToMatchSec      \t  : time to match (in seconds) will be filled only when match found \nUnmatchReason       \t  : reason when unable to find match\nRemainingTickets    \t  : remaining ticket when unable to find match\nRemainingPlayersPerTicket : remaining players when unable to find match\nUnbackfillReason          : reason when unable to backfill\nIsBackfillMatch        \t  : flag to distinguish between new match and backfill match\nIsRuleSetFlexed       \t  : flag if ruleset is getting flexed\nTickID          \t\t  : tick id for the matchmaking tick\nSessionTickID \t\t\t  : session tick id for differentiate session when doing matches\n",
+        "description": "Submits a matchmaking observability record for a single ticket in the given namespace.\n\nAll body attributes are optional:\n- timestamp: submission time for this record.\n- action: matchmaking result. Valid values: `matchFound`, `matchNotFound`, `flexed`.\n- ticketID: ticket ID.\n- matchID: match ID; populated only when matchmaking finds a match.\n- namespace: current namespace of the ticket.\n- gameMode: current match pool of the ticket.\n- activeAllianceRule: current active alliance rule set.\n- activeMatchingRule: current active matching rule set.\n- function: name of the caller function.\n- iteration: total iterations before matchmaking finds a match.\n- timeToMatchSec: time to match in seconds; populated only when matchmaking finds a match.\n- unmatchReason: reason why matchmaking failed to find a match.\n- remainingTickets: remaining tickets when matchmaking fails to find a match.\n- remainingPlayersPerTicket: remaining players per ticket when matchmaking fails to find a match.\n- unbackfillReason: reason why backfill could not complete.\n- isBackfillMatch: true when this is a backfill match rather than a new match.\n- isRuleSetFlexed: true when matchmaking flexes the rule set.\n- tickID: tick ID for the matchmaking tick.\n- sessionTickID: session tick ID to distinguish sessions when matching.",
         "operationId": "createXrayTicketObservability",
         "parameters": [
           {
@@ -3147,11 +3183,12 @@
             }
           },
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -3159,13 +3196,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Ticket observability record",
             "schema": {
               "$ref": "#/definitions/apimodels.XRayTicketObservabilityResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3183,7 +3220,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3194,19 +3231,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create ticket observability request",
+        "summary": "Creates a ticket observability record",
         "tags": [
           "XRay"
         ],
         "x-errorCodes": {},
-        "x-operationid": "session-history/admin/xray-tickets/v2/create",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-tickets/v2/create"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/tickets/bulk": {
@@ -3214,7 +3251,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create bulk ticket observability request\nRequest body details (all attributes are optional):\nTimestamp \t\t\t\t  : timestamp when calling this endpoint           \nAction    \t\t\t\t  : support one of the following value: \n\t\t\t\t\t\t    1. &#34;matchFound&#34;\n\t\t\t\t\t\t    2. &#34;matchNotFound&#34;\n\t\t\t\t\t\t    3. &#34;flexed&#34;\nPartyID\t\t\t\t\t  : ticket Party ID            \nMatchID\t\t\t\t\t  : match ID will be filled only when match found\nNamespace           \t  : ticket current namespace\nGameMode            \t  : ticket current matchpool\nActiveAllianceRule  \t  : current active alliance ruleset \nActiveMatchingRule  \t  : current active matching ruleset\nFunction            \t  : name of the function that called the endpoint \nIteration           \t  : total iteration before match found\nTimeToMatchSec      \t  : time to match (in seconds) will be filled only when match found \nUnmatchReason       \t  : reason when unable to find match\nRemainingTickets    \t  : remaining ticket when unable to find match\nRemainingPlayersPerTicket : remaining players when unable to find match\nUnbackfillReason          : reason when unable to backfill\nIsBackfillMatch        \t  : flag to distinguish between new match and backfill match\nIsRuleSetFlexed       \t  : flag if ruleset is getting flexed\nTickID          \t\t  : tick id for the matchmaking tick\nSessionTickID \t\t\t  : session tick id for differentiate session when doing matches\n",
+        "description": "Submits matchmaking observability records for a batch of tickets in a single call.\n\nEach entry in `ticketObservabilities` may include the following attributes (all optional):\n- timestamp: submission time for this record.\n- action: matchmaking result. Valid values: `matchFound`, `matchNotFound`, `flexed`.\n- ticketID: ticket ID.\n- matchID: match ID; populated only when matchmaking finds a match.\n- namespace: current namespace of the ticket.\n- gameMode: current match pool of the ticket.\n- activeAllianceRule: current active alliance rule set.\n- activeMatchingRule: current active matching rule set.\n- function: name of the caller function.\n- iteration: total iterations before matchmaking finds a match.\n- timeToMatchSec: time to match in seconds; populated only when matchmaking finds a match.\n- unmatchReason: reason why matchmaking failed to find a match.\n- remainingTickets: remaining tickets when matchmaking fails to find a match.\n- remainingPlayersPerTicket: remaining players per ticket when matchmaking fails to find a match.\n- unbackfillReason: reason why backfill could not complete.\n- isBackfillMatch: true when this is a backfill match rather than a new match.\n- isRuleSetFlexed: true when matchmaking flexes the rule set.\n- tickID: tick ID for the matchmaking tick.\n- sessionTickID: session tick ID to distinguish sessions when matching.",
         "operationId": "createXrayBulkTicketObservability",
         "parameters": [
           {
@@ -3227,11 +3264,12 @@
             }
           },
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         ],
         "produces": [
@@ -3239,13 +3277,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Bulk ticket observability records",
             "schema": {
               "$ref": "#/definitions/apimodels.XRayBulkTicketObservabilityResponse"
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3263,7 +3301,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/response.Error"
             }
@@ -3274,19 +3312,19 @@
             "authorization": []
           }
         ],
-        "summary": "Create bulk ticket observability request",
+        "summary": "Creates ticket observability records in bulk",
         "tags": [
           "XRay"
         ],
         "x-errorCodes": {},
-        "x-operationid": "session-history/admin/xray-tickets/v2/bulk-create",
         "x-security": [
           {
             "userPermissions": [
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [CREATE]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-tickets/v2/bulk-create"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/tickets/{ticketId}": {
@@ -3298,7 +3336,7 @@
         "operationId": "queryXrayTimelineByTicketID",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -3312,14 +3350,14 @@
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -3397,7 +3435,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-tickets/v2/get"
       }
     },
     "/sessionhistory/v2/admin/namespaces/{namespace}/xray/users/{userId}/tickets": {
@@ -3409,7 +3448,7 @@
         "operationId": "queryXrayTimelineByUserID",
         "parameters": [
           {
-            "description": "namespace of the game",
+            "description": "Game namespace",
             "in": "path",
             "name": "namespace",
             "required": true,
@@ -3423,14 +3462,14 @@
             "type": "string"
           },
           {
-            "description": "End date time: 2026-07-02T23:30:05Z",
+            "description": "End date time: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "endDate",
             "required": true,
             "type": "string"
           },
           {
-            "description": "Start date time. Format: 2026-07-02T23:30:05Z",
+            "description": "Start date time. Format: 2026-10-15T19:11:42Z",
             "in": "query",
             "name": "startDate",
             "required": true,
@@ -3520,7 +3559,8 @@
               "ADMIN:NAMESPACE:{namespace}:SESSION:HISTORY [READ]"
             ]
           }
-        ]
+        ],
+        "x-operationId": "session-history/admin/xray-tickets/v2/list-by-user-id"
       }
     }
   },
@@ -4269,6 +4309,7 @@
     "apimodels.XRayBulkTicketObservabilityRequest": {
       "properties": {
         "ticketObservabilities": {
+          "description": "List of individual ticket observability records to submit.",
           "items": {
             "$ref": "#/definitions/apimodels.XRayTicketObservabilityRequest"
           },
@@ -4277,11 +4318,13 @@
       },
       "required": [
         "ticketObservabilities"
-      ]
+      ],
+      "description": "Bulk request for submitting matchmaking observability records for a batch of tickets in a single call."
     },
     "apimodels.XRayBulkTicketObservabilityResponse": {
       "properties": {
         "ticketIDs": {
+          "description": "Ticket IDs of the observability records the server created.",
           "items": {
             "type": "string"
           },
@@ -4290,7 +4333,8 @@
       },
       "required": [
         "ticketIDs"
-      ]
+      ],
+      "description": "Response returned after submitting a bulk ticket observability request, containing the IDs of the created records."
     },
     "apimodels.XRayCanceledMatchmakingTicketQueryResponse": {
       "properties": {
@@ -4625,42 +4669,52 @@
     "apimodels.XRayTicketObservabilityRequest": {
       "properties": {
         "action": {
+          "description": "Matchmaking result at the time of this record. Valid values: `matchFound`, `matchNotFound`, `flexed`.",
           "type": "string"
         },
         "activeAllianceRule": {
           "$ref": "#/definitions/models.AllianceRule"
         },
         "activeMatchingRule": {
+          "description": "List of matching rules that were active during this matchmaking tick.",
           "items": {
             "$ref": "#/definitions/models.MatchingRule"
           },
           "type": "array"
         },
         "function": {
+          "description": "Name of the matchmaking function that generated this record.",
           "type": "string"
         },
         "gameMode": {
+          "description": "Name of the match pool this ticket targets.",
           "type": "string"
         },
         "isBackfillMatch": {
+          "description": "Whether matchmaking processes this ticket as a backfill rather than a new match.",
           "type": "boolean",
           "x-omitempty": false
         },
         "isRuleSetFlexed": {
+          "description": "Whether matchmaking flexed the rule set during this tick.",
           "type": "boolean",
           "x-omitempty": false
         },
         "iteration": {
+          "description": "Total matchmaking iterations run before finding a match.",
           "format": "int32",
           "type": "integer"
         },
         "matchID": {
+          "description": "Unique identifier of the match created for this ticket. Populated only when the action is `matchFound`.",
           "type": "string"
         },
         "namespace": {
+          "description": "Namespace the ticket belongs to.",
           "type": "string"
         },
         "remainingPlayersPerTicket": {
+          "description": "Number of remaining players per ticket when matchmaking fails to find a match.",
           "items": {
             "format": "int32",
             "type": "integer"
@@ -4668,32 +4722,40 @@
           "type": "array"
         },
         "remainingTickets": {
+          "description": "Number of remaining tickets in the pool when matchmaking fails to find a match.",
           "format": "int32",
           "type": "integer"
         },
         "sessionTickID": {
+          "description": "Unique identifier for the matchmaking session tick, used to distinguish concurrent matching sessions.",
           "type": "string"
         },
         "tickID": {
+          "description": "Sequential tick counter identifying the matchmaking tick this record belongs to.",
           "format": "int64",
           "type": "integer"
         },
         "ticketID": {
+          "description": "Unique identifier of the matchmaking ticket.",
           "type": "string"
         },
         "timeToMatchSec": {
+          "description": "Time elapsed in seconds from ticket creation to match found. Populated only when the action is `matchFound`.",
           "format": "double",
           "type": "number"
         },
         "timestamp": {
+          "description": "Submission timestamp for this observability record. Format: ISO 8601 (RFC 3339).",
           "format": "date-time",
           "type": "string",
           "x-nullable": false
         },
         "unbackfillReason": {
+          "description": "Reason why the backfill attempt could not complete.",
           "type": "string"
         },
         "unmatchReason": {
+          "description": "Reason why matchmaking failed to find a match for this ticket.",
           "type": "string"
         }
       },
@@ -4707,17 +4769,20 @@
         "tickID",
         "ticketID",
         "timestamp"
-      ]
+      ],
+      "description": "Matchmaking observability record for a single ticket, capturing state at a specific point in the matchmaking process."
     },
     "apimodels.XRayTicketObservabilityResponse": {
       "properties": {
         "ticketID": {
+          "description": "Unique identifier for the newly created ticket observability record.",
           "type": "string"
         }
       },
       "required": [
         "ticketID"
-      ]
+      ],
+      "description": "Response returned after submitting a single ticket observability record."
     },
     "apimodels.XRayTicketQueryResponse": {
       "properties": {
@@ -4859,18 +4924,22 @@
     "models.AllianceRule": {
       "properties": {
         "max_number": {
+          "description": "Upper limit on the number of alliances (teams) in the match.",
           "format": "int32",
           "type": "integer"
         },
         "min_number": {
+          "description": "Lower limit on the number of alliances (teams) needed to form a match.",
           "format": "int32",
           "type": "integer"
         },
         "player_max_number": {
+          "description": "Upper limit on players per alliance in the match.",
           "format": "int32",
           "type": "integer"
         },
         "player_min_number": {
+          "description": "Lower limit on players per alliance needed to form a match.",
           "format": "int32",
           "type": "integer"
         }
@@ -4880,7 +4949,8 @@
         "min_number",
         "player_max_number",
         "player_min_number"
-      ]
+      ],
+      "description": "Alliance size constraints used during matchmaking, specifying team count and players per team for a valid match."
     },
     "models.BackfillProposal": {
       "properties": {
@@ -5271,14 +5341,17 @@
     "models.MatchingRule": {
       "properties": {
         "attribute": {
+          "description": "Player attribute name used in this rule, such as a skill rating or region.",
           "type": "string",
           "x-nullable": false
         },
         "criteria": {
+          "description": "Comparison operator applied to the attribute, such as \"distance\" or \"equal\".",
           "type": "string",
           "x-nullable": false
         },
         "reference": {
+          "description": "Reference value used as the threshold or target for the comparison.",
           "format": "double",
           "type": "number",
           "x-nullable": false
@@ -5288,7 +5361,8 @@
         "attribute",
         "criteria",
         "reference"
-      ]
+      ],
+      "description": "A single matching rule that defines how the matchmaker compares player attributes to find compatible opponents."
     },
     "models.MatchmakingResult": {
       "properties": {
@@ -5832,19 +5906,24 @@
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Key-value metadata associated with the error.",
           "type": "object"
         },
         "errorCode": {
+          "description": "AccelByte error code identifying the specific failure condition.",
           "format": "int32",
           "type": "integer"
         },
         "errorMessage": {
+          "description": "Detailed description of the error condition.",
           "type": "string"
         },
         "message": {
+          "description": "Short human-readable summary of the error.",
           "type": "string"
         },
         "name": {
+          "description": "Error type name.",
           "type": "string"
         }
       },
@@ -5854,13 +5933,14 @@
         "errorMessage",
         "message",
         "name"
-      ]
+      ],
+      "description": "Standard error detail returned when an operation fails."
     }
   },
   "x-version": {
-    "buildDate": "2026-07-02T23:17:46+00:00",
-    "gitHash": "7786ecf458ccc76794f306ca7377c7b75cda4058",
-    "version": "1.15.0",
+    "buildDate": "2026-12-03T07:16:08+00:00",
+    "gitHash": "17ee6a41716920de3fd82149d090b9b4a3ba98d3",
+    "version": "1.17.3",
     "version-roles-seeding": "1.2.102"
   }
 }
