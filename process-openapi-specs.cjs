@@ -28,7 +28,6 @@ const FILTERED_METHODS = [];
 // Services to be ignored during processing (by filename without extension)
 const IGNORED_SERVICES = [
     'buildinfo',
-    'challenge',
     'differ', 
     'eventlog',
     'matchmaking',
