@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { resolve4, resolve6 } from "node:dns/promises";
+import { trace } from "@opentelemetry/api";
 import axios, { AxiosError, AxiosRequestConfig, Method } from "axios";
 import { parse as parseYaml } from "yaml";
 import { UserContext } from "../mcp-server.js";
@@ -274,6 +275,8 @@ export class OpenApiTools {
 
   async describeApi(args: DescribeApiArgs = {}): Promise<object> {
     const operation = this.findOperation(args);
+    // Spec, method and path template: bounded, and free of tenant identifiers.
+    trace.getActiveSpan()?.setAttribute("ags.operation.id", operation.id);
 
     return {
       apiId: operation.id,
@@ -300,6 +303,7 @@ export class OpenApiTools {
     accessToken?: string,
   ): Promise<object> {
     const operation = this.findOperation(args);
+    trace.getActiveSpan()?.setAttribute("ags.operation.id", operation.id);
 
     logger.debug(
       {

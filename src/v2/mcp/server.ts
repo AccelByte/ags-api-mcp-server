@@ -16,6 +16,7 @@ import setupAuthTools from "./tools/auth.js";
 import setupWorkflows from "./prompts/workflows.js";
 import setupPlaybooks from "./prompts/playbooks.js";
 import setupRenderTools from "./tools/renderers/index.js";
+import traceToolCalls from "./tool-tracing.js";
 
 type ListToolsHandler = (
   ...args: unknown[]
@@ -107,6 +108,7 @@ async function createServer(
   }
 
   stripOutputSchemaDialect(server);
+  traceToolCalls(server);
 
   return server;
 }

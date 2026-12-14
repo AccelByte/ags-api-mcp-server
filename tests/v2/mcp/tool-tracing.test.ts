@@ -1,0 +1,99 @@
+// Copyright (c) 2025 AccelByte Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+import assert from "node:assert/strict";
+import { after, before, beforeEach, describe, test } from "node:test";
+import { context, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
+import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
+import {
+  InMemorySpanExporter,
+  SimpleSpanProcessor,
+  TracerProvider,
+} from "@opentelemetry/sdk-trace";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+
+import traceToolCalls from "../../../src/v2/mcp/tool-tracing.js";
+
+const exporter = new InMemorySpanExporter();
+context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
+const provider = new TracerProvider({
+  spanProcessors: [new SimpleSpanProcessor({ exporter })],
+});
+trace.setGlobalTracerProvider(provider);
+
+// SimpleSpanProcessor hands spans to the exporter asynchronously.
+async function toolSpans() {
+  await provider.forceFlush();
+  return exporter
+    .getFinishedSpans()
+    .filter((span) => span.name.startsWith("tools/call"));
+}
+
+describe("traceToolCalls", () => {
+  let server: McpServer;
+  let client: Client;
+  let activeSpanInTool: string | undefined;
+
+  before(async () => {
+    server = new McpServer({ name: "test", version: "1" });
+    server.registerTool("ok", { description: "ok" }, async () => {
+      activeSpanInTool = trace.getActiveSpan()?.spanContext().spanId;
+      return { content: [{ type: "text", text: "ok" }] };
+    });
+    server.registerTool("fails", { description: "fails" }, async () => ({
+      content: [{ type: "text", text: "nope" }],
+      isError: true,
+    }));
+    traceToolCalls(server);
+
+    client = new Client({ name: "test-client", version: "1" });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+  });
+
+  after(async () => {
+    await client.close();
+    await server.close();
+  });
+
+  beforeEach(() => {
+    exporter.reset();
+    activeSpanInTool = undefined;
+  });
+
+  test("opens one SERVER span per call, active inside the tool", async () => {
+    await client.callTool({ name: "ok", arguments: {} });
+
+    const spans = await toolSpans();
+    assert.equal(spans.length, 1);
+    const [span] = spans;
+    assert.equal(span.name, "tools/call ok");
+    assert.equal(span.kind, SpanKind.SERVER);
+    assert.equal(span.attributes["gen_ai.tool.name"], "ok");
+    assert.equal(span.attributes["mcp.method.name"], "tools/call");
+    assert.equal(span.status.code, SpanStatusCode.UNSET);
+    assert.equal(activeSpanInTool, span.spanContext().spanId);
+  });
+
+  test("marks a tool error result as an error", async () => {
+    await client.callTool({ name: "fails", arguments: {} });
+
+    const [span] = await toolSpans();
+    assert.equal(span.status.code, SpanStatusCode.ERROR);
+    assert.equal(span.attributes["error.type"], "tool_error");
+  });
+
+  test("does not put an unregistered tool name in the span name", async () => {
+    await client.callTool({ name: "made-up-name", arguments: {} });
+
+    const [span] = await toolSpans();
+    assert.equal(span.name, "tools/call unknown");
+    assert.equal(span.attributes["gen_ai.tool.name"], "unknown");
+  });
+});

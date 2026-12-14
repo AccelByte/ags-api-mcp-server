@@ -81,6 +81,8 @@
     "@codemirror/state": "^6.6.0",
     "@codemirror/view": "^6.43.0",
     "@lezer/highlight": "^1.2.3",
+    "@opentelemetry/context-async-hooks": "^3.1.2",
+    "@opentelemetry/sdk-trace": "^3.1.2",
     "@sgratzl/chartjs-chart-boxplot": "^4.4.5",
     "@types/cookie-parser": "^1.4.9",
     "@types/cors": "^2.8.19",
