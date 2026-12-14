@@ -42,12 +42,14 @@ if (isTracingEnabled(process.env)) {
     { W3CTraceContextPropagator },
     { HttpInstrumentation },
     { ExpressInstrumentation, ExpressLayerType },
+    { PinoInstrumentation },
     { name, version },
   ] = await Promise.all([
     import("@opentelemetry/sdk-node"),
     import("@opentelemetry/core"),
     import("@opentelemetry/instrumentation-http"),
     import("@opentelemetry/instrumentation-express"),
+    import("@opentelemetry/instrumentation-pino"),
     import("./version.js"),
   ]);
 
@@ -81,6 +83,8 @@ if (isTracingEnabled(process.env)) {
       new ExpressInstrumentation({
         ignoreLayersType: [ExpressLayerType.MIDDLEWARE],
       }),
+      // Correlation only: logs keep going to stderr, not to the collector.
+      new PinoInstrumentation({ disableLogSending: true }),
     ],
   });
   sdk.start();
