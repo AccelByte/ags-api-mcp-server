@@ -3,8 +3,15 @@
 
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
-import { context, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
+import {
+  context,
+  propagation,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from "@opentelemetry/api";
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
+import { W3CTraceContextPropagator } from "@opentelemetry/core";
 import {
   InMemorySpanExporter,
   SimpleSpanProcessor,
@@ -13,6 +20,7 @@ import {
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
 
 import traceToolCalls from "../../../src/v2/mcp/tool-tracing.js";
 
@@ -22,6 +30,15 @@ const provider = new TracerProvider({
   spanProcessors: [new SimpleSpanProcessor({ exporter })],
 });
 trace.setGlobalTracerProvider(provider);
+propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+
+const CALLER = {
+  traceId: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  spanId: "bbbbbbbbbbbbbbbb",
+};
+const CALLER_TRACEPARENT = `00-${CALLER.traceId}-${CALLER.spanId}-01`;
+const META_TRACEPARENT =
+  "00-cccccccccccccccccccccccccccccccc-dddddddddddddddd-01";
 
 // SimpleSpanProcessor hands spans to the exporter asynchronously.
 async function toolSpans() {
@@ -46,6 +63,14 @@ describe("traceToolCalls", () => {
       content: [{ type: "text", text: "nope" }],
       isError: true,
     }));
+    server.registerTool(
+      "with-headers",
+      {
+        description: "takes headers like run-apis",
+        inputSchema: { headers: z.record(z.string(), z.string()).optional() },
+      },
+      async () => ({ content: [{ type: "text", text: "ok" }] }),
+    );
     traceToolCalls(server);
 
     client = new Client({ name: "test-client", version: "1" });
@@ -95,5 +120,38 @@ describe("traceToolCalls", () => {
     const [span] = await toolSpans();
     assert.equal(span.name, "tools/call unknown");
     assert.equal(span.attributes["gen_ai.tool.name"], "unknown");
+  });
+
+  test("continues the trace in the run-apis headers argument", async () => {
+    await client.callTool({
+      name: "with-headers",
+      arguments: { headers: { Traceparent: CALLER_TRACEPARENT } },
+      _meta: { traceparent: META_TRACEPARENT },
+    });
+
+    const [span] = await toolSpans();
+    assert.equal(span.spanContext().traceId, CALLER.traceId);
+    assert.equal(span.parentSpanContext?.spanId, CALLER.spanId);
+  });
+
+  test("falls back to the trace context in _meta", async () => {
+    await client.callTool({
+      name: "ok",
+      arguments: {},
+      _meta: { traceparent: META_TRACEPARENT },
+    });
+
+    const [span] = await toolSpans();
+    assert.equal(span.parentSpanContext?.spanId, "dddddddddddddddd");
+  });
+
+  test("ignores a malformed traceparent", async () => {
+    await client.callTool({
+      name: "with-headers",
+      arguments: { headers: { traceparent: "not-a-traceparent" } },
+    });
+
+    const [span] = await toolSpans();
+    assert.equal(span.parentSpanContext, undefined);
   });
 });

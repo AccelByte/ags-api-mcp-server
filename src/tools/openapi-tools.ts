@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { resolve4, resolve6 } from "node:dns/promises";
-import { trace } from "@opentelemetry/api";
+import { context, propagation, trace } from "@opentelemetry/api";
 import axios, { AxiosError, AxiosRequestConfig, Method } from "axios";
 import { parse as parseYaml } from "yaml";
 import { UserContext } from "../mcp-server.js";
@@ -399,6 +399,14 @@ export class OpenApiTools {
     // and on any transport. The facade must not receive a playbook or context
     // version a caller asserted for itself.
     this.removeHeader(headers, "x-ab-afs-metadata");
+
+    // With tracing on, the HTTP instrumentation stamps this server's own trace
+    // context on the AGS call; a caller's copy would be a second traceparent.
+    // With it off, the caller's is the only link to AGS and is kept.
+    if (this.injectsTraceContext()) {
+      this.removeHeader(headers, "traceparent");
+      this.removeHeader(headers, "tracestate");
+    }
 
     // V2 request provenance is carried by AsyncLocalStorage for the lifetime of
     // this HTTP request only. It is never stored on the shared OpenAPI client.
@@ -1646,6 +1654,12 @@ export class OpenApiTools {
    * (e.g. `::ffff:127.0.0.1`) into hex form (`::ffff:7f00:1`).
    * We extract the embedded IPv4 address so the IPv4 patterns still match.
    */
+  private injectsTraceContext(): boolean {
+    const probe: Record<string, string> = {};
+    propagation.inject(context.active(), probe);
+    return probe.traceparent !== undefined;
+  }
+
   private async assertNotPrivateUrl(url: URL): Promise<void> {
     const hostname = url.hostname;
 

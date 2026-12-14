@@ -1,7 +1,17 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
+import {
+  type Context,
+  context,
+  isSpanContextValid,
+  type Link,
+  propagation,
+  ROOT_CONTEXT,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from "@opentelemetry/api";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 
@@ -11,8 +21,47 @@ type CallToolHandler = (request: unknown, extra: unknown) => Promise<unknown>;
 
 type CallToolRequest = {
   id?: string | number;
-  params?: { name?: unknown };
+  params?: { name?: unknown; arguments?: unknown; _meta?: unknown };
 };
+
+type Carrier = Record<string, string>;
+
+function traceCarrier(source: unknown): Carrier | undefined {
+  if (!source || typeof source !== "object") return undefined;
+  const carrier: Carrier = Object.fromEntries(
+    Object.entries(source)
+      .map(([key, value]) => [key.toLowerCase(), value] as const)
+      .filter(
+        (entry): entry is readonly [string, string] =>
+          (entry[0] === "traceparent" || entry[0] === "tracestate") &&
+          typeof entry[1] === "string",
+      ),
+  );
+  return carrier.traceparent ? carrier : undefined;
+}
+
+function extractValid(carrier: Carrier | undefined): Context | undefined {
+  if (!carrier) return undefined;
+  const extracted = propagation.extract(ROOT_CONTEXT, carrier);
+  const spanContext = trace.getSpanContext(extracted);
+  return spanContext && isSpanContextValid(spanContext) ? extracted : undefined;
+}
+
+/**
+ * The caller's trace context for this call, most specific first:
+ * 1. `run-apis` `headers` argument, where AGS Assistant puts it; its MCP
+ *    client sends no trace headers on the HTTP request itself.
+ * 2. The request's `_meta`, for clients that carry it in the MCP message.
+ * 3. Otherwise the active context, continued from the HTTP headers.
+ */
+function callerContext(params: CallToolRequest["params"]): Context | undefined {
+  const args = params?.arguments as { headers?: unknown } | undefined;
+  return (
+    extractValid(traceCarrier(args?.headers)) ??
+    // eslint-disable-next-line no-underscore-dangle
+    extractValid(traceCarrier(params?._meta))
+  );
+}
 
 const tracer = trace.getTracer(name, version);
 
@@ -44,10 +93,20 @@ export default function traceToolCalls(server: McpServer): void {
         ? params.name
         : "unknown";
 
+    const active = context.active();
+    const parent = callerContext(params);
+    const httpSpan = trace.getSpanContext(active);
+    // Re-parented away from the HTTP request span: keep a link back to it.
+    const links: Link[] =
+      parent && httpSpan && isSpanContextValid(httpSpan)
+        ? [{ context: httpSpan }]
+        : [];
+
     return tracer.startActiveSpan(
       `${CALL_TOOL} ${toolName}`,
       {
         kind: SpanKind.SERVER,
+        links,
         attributes: {
           "mcp.method.name": CALL_TOOL,
           "gen_ai.operation.name": "execute_tool",
@@ -55,6 +114,7 @@ export default function traceToolCalls(server: McpServer): void {
           ...(id !== undefined && { "jsonrpc.request.id": String(id) }),
         },
       },
+      parent ?? active,
       async (span) => {
         try {
           const result = await callTool(request, extra);

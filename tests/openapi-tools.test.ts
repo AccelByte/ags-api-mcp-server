@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import axios from 'axios';
+import {
+  context,
+  propagation,
+  ROOT_CONTEXT,
+  trace,
+  TraceFlags
+} from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { OpenApiTools } from '../src/tools/openapi-tools';
 import { version as pkgVersion } from '../src/v2/version.js';
 
@@ -510,4 +519,55 @@ test('runApi never forwards caller-supplied AFS provenance, even outside a reque
     !readHeader(headers, 'X-Ab-AFS-Metadata'),
     'caller-supplied AFS provenance must be stripped before the request goes out'
   );
+});
+
+test('runApi keeps a caller-supplied traceparent when this server is not tracing', async () => {
+  // The only link between a caller's trace and AGS when no SDK is running.
+  const tools = createTools({ defaultServerUrl: 'https://configured-base.invalid' });
+  const traceparent = '00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01';
+
+  const headers = await captureOutboundHeaders(() =>
+    tools.runApi({
+      spec: 'swagger-2-host-api',
+      method: 'get',
+      path: '/status',
+      headers: { traceparent }
+    })
+  );
+
+  assert.equal(readHeader(headers, 'traceparent'), traceparent);
+});
+
+test('runApi drops caller trace headers when this server injects its own', async () => {
+  const tools = createTools({ defaultServerUrl: 'https://configured-base.invalid' });
+  const contextManager = new AsyncLocalStorageContextManager().enable();
+  context.setGlobalContextManager(contextManager);
+  propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+  const active = trace.setSpanContext(ROOT_CONTEXT, {
+    traceId: '11111111111111111111111111111111',
+    spanId: '2222222222222222',
+    traceFlags: TraceFlags.SAMPLED
+  });
+
+  try {
+    const headers = await context.with(active, () =>
+      captureOutboundHeaders(() =>
+        tools.runApi({
+          spec: 'swagger-2-host-api',
+          method: 'get',
+          path: '/status',
+          headers: {
+            Traceparent: '00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbb-01',
+            TRACESTATE: 'vendor=value'
+          }
+        })
+      )
+    );
+
+    assert.ok(!readHeader(headers, 'traceparent'));
+    assert.ok(!readHeader(headers, 'tracestate'));
+  } finally {
+    propagation.disable();
+    context.disable();
+  }
 });
