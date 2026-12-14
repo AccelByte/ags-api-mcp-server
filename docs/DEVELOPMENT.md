@@ -40,7 +40,7 @@ See [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md) for the full list of op
 ## Run
 
 ```bash
-pnpm start          # production (node dist/v2/index.js)
+pnpm start          # production (node --import ./dist/v2/instrumentation.js dist/v2/index.js)
 pnpm dev            # TypeScript watch mode (recompiles on change; start server separately)
 pnpm run inspect    # start server + MCP Inspector
 ```
@@ -66,6 +66,9 @@ curl http://localhost:3000/mcp/version.json
 ```
 src/v2/
 ├── index.ts                 # Main entry point
+├── instrumentation.ts       # OpenTelemetry bootstrap (loaded with --import)
+├── tracing.ts               # Tracing on/off switch, shutdown flush
+├── sampler.ts               # Trace sampler
 ├── express.ts               # Express server setup
 ├── config.ts                # Configuration (Zod)
 ├── logger.ts                # Pino logger
@@ -77,6 +80,7 @@ src/v2/
 └── mcp/
     ├── server.ts            # MCP server factory
     ├── routes.ts            # MCP endpoint handlers
+    ├── tool-tracing.ts      # Span per tool call
     ├── elicitations.ts
     ├── tools/
     │   ├── api.ts           # OpenAPI-based tools
@@ -168,6 +172,8 @@ This cleans the specs (removes deprecated APIs, strips docs fields, prettifies).
 ## Logging
 
 The server uses [Pino](https://getpino.io/) for structured logging. Set `LOG_LEVEL=debug` for verbose output. Never log tokens or other secrets.
+
+To see traces locally without a collector, run with `OTEL_TRACES_EXPORTER=console`: spans print to stdout, and log lines inside a request gain `trace_id`. See [ARCHITECTURE.md](ARCHITECTURE.md#tracing).
 
 ---
 
@@ -337,3 +343,4 @@ docker inspect --format='{{.State.Health.Status}}' ags-api-mcp-server
 - **Resource limits** — set `--memory` and `--cpus` (or the compose `deploy.resources` block) to prevent runaway containers.
 - **Restart policy** — use `--restart=unless-stopped` so the container survives daemon restarts.
 - **Non-root user** — already configured in the Dockerfile; don't override.
+- **Custom command** — if you override the container command, keep `--import ./dist/v2/instrumentation.js`, or tracing never starts.

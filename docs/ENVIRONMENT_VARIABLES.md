@@ -138,6 +138,63 @@ export MCP_AUTH=false
 
 ---
 
+## Tracing (OpenTelemetry)
+
+Tracing uses the standard [OpenTelemetry SDK variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/). It starts only when there is somewhere to send spans, and needs the server started with `node --import ./dist/v2/instrumentation.js` (as `pnpm start` and the Docker image do). The variables can also be set in `.env`. See [ARCHITECTURE.md](ARCHITECTURE.md#tracing) for what is traced.
+
+### `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`
+- **Description**: OTLP collector endpoint. Setting either turns tracing on.
+- **Default**: Not set (tracing off)
+- **Required**: No
+- **Note**: The protocol defaults to `http/protobuf`; set `OTEL_EXPORTER_OTLP_PROTOCOL` to change it.
+
+### `OTEL_TRACES_EXPORTER`
+- **Description**: Traces exporter. Any value other than `none` turns tracing on, even without an endpoint.
+- **Default**: `otlp` once tracing is on
+- **Required**: No
+- **Options**: `otlp`, `console`, `none`
+- **Note**: `console` prints spans to stdout, useful for local debugging.
+
+### `OTEL_SDK_DISABLED`
+- **Description**: Turns tracing off whatever else is set
+- **Default**: `false`
+- **Required**: No
+
+### `OTEL_SERVICE_NAME`
+- **Description**: `service.name` on every span
+- **Default**: `ags-api-mcp-server`
+- **Required**: No
+
+### `OTEL_RESOURCE_ATTRIBUTES`
+- **Description**: Extra resource attributes, e.g. `deployment.environment.name=production`
+- **Default**: `service.version` is added from `package.json` unless set here
+- **Required**: No
+
+### `OTEL_TRACES_SAMPLER_ARG`
+- **Description**: Fraction of traces recorded, from `0` to `1`
+- **Default**: `1`
+- **Required**: No
+- **Note**: The decision is made from the trace id, whatever sampled flag the caller sent, so callers cannot change what this server records.
+
+### `OTEL_TRACES_SAMPLER`
+- **Description**: Replaces the sampler above with a standard one (e.g. `parentbased_traceidratio`)
+- **Default**: Not set
+- **Required**: No
+
+### `OTEL_METRICS_EXPORTER` / `OTEL_LOGS_EXPORTER`
+- **Description**: Metrics and log export
+- **Default**: `none`
+- **Required**: No
+- **Note**: The server emits no custom metrics yet. Log lines are only correlated (`trace_id`, `span_id`), not exported.
+
+**Example**:
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=development
+```
+
+---
+
 ## Security Configuration
 
 ### `TRUST_PROXY`

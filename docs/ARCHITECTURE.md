@@ -7,6 +7,7 @@ This document describes how the AGS API MCP Server is designed and why, includin
 - [Overview](#overview)
 - [Stateless Design](#stateless-design)
 - [Analytics & Visualization Architecture](#analytics--visualization-architecture)
+- [Tracing](#tracing)
 - [Performance Characteristics](#performance-characteristics)
 - [Security](#security)
 - [Design Rationale](#design-rationale)
@@ -237,6 +238,31 @@ If you intend to render via `provider="facade"`, submit with `wait_ms=0` and pol
 `openapi-specs/afs.json` joins the existing spec set, so Athena Facade access stays on the same contract as the rest of the OpenAPI-backed API surface.
 
 ---
+
+## Tracing
+
+OpenTelemetry tracing is off unless an exporter is configured (see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md#tracing-opentelemetry)). `src/v2/instrumentation.ts` is loaded with `node --import` so the ESM modules it patches (`http`, `express`, `pino`) are hooked before the app imports them. Without the flag, the server runs untraced.
+
+A traced request looks like this:
+
+```
+POST /mcp/:namespace                 HTTP server span, continues the HTTP traceparent
+└── request handler - /mcp/:namespace
+    └── tools/call run-apis           one span per tool call (may be re-parented, see below)
+        └── GET                       outbound AGS call, carries this server's traceparent
+```
+
+**Where the tool span's parent comes from.** In order: a `traceparent` in the `run-apis` `headers` argument, then one in the request's `_meta`, then the HTTP request's context. AGS Assistant uses the first: its MCP client sends no trace headers on the HTTP request. When the tool span is re-parented this way it keeps a span link to the HTTP request span.
+
+**Outbound trace headers.** With tracing on, a caller's `traceparent`/`tracestate` in `run-apis` `headers` is removed and the HTTP instrumentation injects this server's, so AGS receives exactly one. With tracing off the caller's is forwarded unchanged. Only W3C trace context is propagated, not baggage.
+
+**Attributes.** Tool spans carry `mcp.method.name`, `gen_ai.tool.name` (or `unknown` for an unregistered name), `jsonrpc.request.id` and, for `run-apis`/`describe-apis`, `ags.operation.id` (`spec:METHOD:/path/template`). Error spans record only the error type. Outbound `url.full` drops the query string, which can hold user identifiers. Request and response headers and bodies are never recorded.
+
+**Sampling.** Every request with a remote parent is sampled by trace id at `OTEL_TRACES_SAMPLER_ARG`, ignoring the caller's sampled flag: on a public endpoint that flag is caller-controlled.
+
+**Not traced.** `/health`, Express middleware layers, and outbound calls outside a request (spec loading, JWKS prewarm).
+
+**Logs.** Pino lines written inside a traced request carry `trace_id`, `span_id` and `trace_flags`. Logs still go to stderr only.
 
 ## Performance Characteristics
 
