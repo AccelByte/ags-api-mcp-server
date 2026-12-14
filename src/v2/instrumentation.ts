@@ -4,12 +4,19 @@
 // Loaded with `node --import` ahead of the app: ESM modules can only be patched
 // if the import hook is registered before they are first imported.
 
+import { ClientRequest } from "node:http";
 import { register } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 
-import { isTracingEnabled, onTracingShutdown } from "./tracing.js";
+import {
+  isTracingEnabled,
+  onTracingShutdown,
+  outgoingUrlWithoutQuery,
+} from "./tracing.js";
+
+const ATTR_URL_FULL = "url.full";
 
 // config.ts loads .env later; OTEL_* set there must count here too.
 dotenv.config({
@@ -30,12 +37,19 @@ if (isTracingEnabled(process.env)) {
     createAddHookMessageChannel();
   register("import-in-the-middle/hook.mjs", import.meta.url, registerOptions);
 
-  const [{ NodeSDK }, { W3CTraceContextPropagator }, { name, version }] =
-    await Promise.all([
-      import("@opentelemetry/sdk-node"),
-      import("@opentelemetry/core"),
-      import("./version.js"),
-    ]);
+  const [
+    { NodeSDK },
+    { W3CTraceContextPropagator },
+    { HttpInstrumentation },
+    { ExpressInstrumentation, ExpressLayerType },
+    { name, version },
+  ] = await Promise.all([
+    import("@opentelemetry/sdk-node"),
+    import("@opentelemetry/core"),
+    import("@opentelemetry/instrumentation-http"),
+    import("@opentelemetry/instrumentation-express"),
+    import("./version.js"),
+  ]);
 
   const resourceAttributes = process.env.OTEL_RESOURCE_ATTRIBUTES;
   if (!resourceAttributes?.includes("service.version=")) {
@@ -52,7 +66,22 @@ if (isTracingEnabled(process.env)) {
     // No baggage: callers of a public endpoint must not be able to push
     // arbitrary key-values onward to AGS services.
     textMapPropagator: new W3CTraceContextPropagator(),
-    instrumentations: [],
+    instrumentations: [
+      new HttpInstrumentation({
+        ignoreIncomingRequestHook: (req) => req.url === "/health",
+        // Startup work (spec loading, JWKS prewarm) is not part of any request.
+        requireParentforOutgoingSpans: true,
+        requestHook: (span, request) => {
+          if (request instanceof ClientRequest) {
+            // AGS query strings can carry user identifiers such as emails.
+            span.setAttribute(ATTR_URL_FULL, outgoingUrlWithoutQuery(request));
+          }
+        },
+      }),
+      new ExpressInstrumentation({
+        ignoreLayersType: [ExpressLayerType.MIDDLEWARE],
+      }),
+    ],
   });
   sdk.start();
   onTracingShutdown(() => sdk.shutdown());

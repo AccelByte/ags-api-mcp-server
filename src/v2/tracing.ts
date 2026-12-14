@@ -24,6 +24,15 @@ export function isTracingEnabled(env: Env): boolean {
   );
 }
 
+type OutgoingRequest = { protocol: string; host: string; path: string };
+
+export function outgoingUrlWithoutQuery(request: OutgoingRequest): string {
+  const queryStart = request.path.indexOf("?");
+  const path =
+    queryStart === -1 ? request.path : request.path.slice(0, queryStart);
+  return `${request.protocol}//${request.host}${path}`;
+}
+
 let shutdownHook: (() => Promise<void>) | undefined;
 
 export function onTracingShutdown(hook: () => Promise<void>): void {

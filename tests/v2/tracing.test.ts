@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   isTracingEnabled,
   onTracingShutdown,
+  outgoingUrlWithoutQuery,
   shutdownTracing,
 } from "../../src/v2/tracing.js";
 
@@ -71,5 +72,29 @@ describe("shutdownTracing", () => {
     await shutdownTracing();
     await shutdownTracing();
     assert.equal(calls, 1);
+  });
+});
+
+describe("outgoingUrlWithoutQuery", () => {
+  test("drops the query string", () => {
+    assert.equal(
+      outgoingUrlWithoutQuery({
+        protocol: "https:",
+        host: "dev.example.io",
+        path: "/iam/v3/admin/users?emailAddress=a%40b.c",
+      }),
+      "https://dev.example.io/iam/v3/admin/users",
+    );
+  });
+
+  test("keeps a path with no query unchanged", () => {
+    assert.equal(
+      outgoingUrlWithoutQuery({
+        protocol: "https:",
+        host: "dev.example.io",
+        path: "/basic/v1/public/misc/time",
+      }),
+      "https://dev.example.io/basic/v1/public/misc/time",
+    );
   });
 });
