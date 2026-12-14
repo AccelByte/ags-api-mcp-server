@@ -40,4 +40,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=5 \
   CMD curl -sf http://127.0.0.1:3000/health >/dev/null || exit 1
 
 # Use V2 architecture (stateless, HTTP-only)
-CMD ["node", "--enable-source-maps", "dist/v2/index.js"]
+CMD ["node", "--enable-source-maps", "--import", "./dist/v2/instrumentation.js", "dist/v2/index.js"]

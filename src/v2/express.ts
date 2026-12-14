@@ -9,6 +9,7 @@ import helmet from "helmet";
 import { Server } from "http";
 import log from "./logger.js";
 import securityLog from "./security-logger.js";
+import { shutdownTracing } from "./tracing.js";
 
 function create(): Express {
   const app = express();
@@ -161,7 +162,7 @@ function stop(server: Server): void {
       process.exit(1);
     }
     log.info("Server closed successfully");
-    process.exit(0);
+    shutdownTracing().finally(() => process.exit(0));
   });
 
   // Force shutdown after timeout if graceful shutdown takes too long
@@ -190,7 +191,7 @@ function start(app: Express, port: number): Server {
     })
     .on("close", () => {
       log.info("Server is shutting down...");
-      process.exit(0);
+      shutdownTracing().finally(() => process.exit(0));
     });
 
   // Handle graceful shutdown signals
