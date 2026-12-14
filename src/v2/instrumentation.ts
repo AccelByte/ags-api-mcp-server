@@ -43,6 +43,7 @@ if (isTracingEnabled(process.env)) {
     { HttpInstrumentation },
     { ExpressInstrumentation, ExpressLayerType },
     { PinoInstrumentation },
+    { createSampler },
     { name, version },
   ] = await Promise.all([
     import("@opentelemetry/sdk-node"),
@@ -50,6 +51,7 @@ if (isTracingEnabled(process.env)) {
     import("@opentelemetry/instrumentation-http"),
     import("@opentelemetry/instrumentation-express"),
     import("@opentelemetry/instrumentation-pino"),
+    import("./sampler.js"),
     import("./version.js"),
   ]);
 
@@ -68,6 +70,7 @@ if (isTracingEnabled(process.env)) {
     // No baggage: callers of a public endpoint must not be able to push
     // arbitrary key-values onward to AGS services.
     textMapPropagator: new W3CTraceContextPropagator(),
+    sampler: createSampler(process.env),
     instrumentations: [
       new HttpInstrumentation({
         ignoreIncomingRequestHook: (req) => req.url === "/health",
