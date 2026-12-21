@@ -1,13 +1,10 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import {
-  ListToolsRequestSchema,
-  type ListToolsResult,
-} from "@modelcontextprotocol/sdk/types.js";
+import { McpServer, type ListToolsResult } from "@modelcontextprotocol/server";
 
 import { Config } from "../config.js";
+import log from "../logger.js";
 import { registerRendererResource } from "./renderer-resource.js";
 import { McpRequestContext } from "./routes.js";
 import setupApiTools from "./tools/api.js";
@@ -23,12 +20,15 @@ type ListToolsHandler = (
 ) => ListToolsResult | Promise<ListToolsResult>;
 
 /**
- * Drops the draft-07 `$schema` that the SDK's zod `toJSONSchema` call stamps on
- * each `outputSchema`; clients with a 2020-12-only validator reject it. The SDK has
- * no hook for this, so the `tools/list` handler is wrapped directly.
+ * Drops the `$schema` that the SDK's zod `toJSONSchema` call stamps on each
+ * `outputSchema` (2020-12 since SDK v2, draft-07 before); clients whose validator
+ * supports only one dialect reject the other. The SDK has no hook for this, so
+ * the `tools/list` handler is wrapped directly.
  */
+let warnedNoListTools = false;
+
 function stripOutputSchemaDialect(server: McpServer): void {
-  const method = ListToolsRequestSchema.shape.method.value;
+  const method = "tools/list";
   const handlers =
     // eslint-disable-next-line no-underscore-dangle
     (
@@ -36,8 +36,18 @@ function stripOutputSchemaDialect(server: McpServer): void {
         _requestHandlers: Map<string, ListToolsHandler>;
       }
     )._requestHandlers;
-  const listTools = handlers.get(method);
-  if (!listTools) return;
+  const listTools = handlers?.get(method);
+  if (!listTools) {
+    // A server is built per request: warn once, not on every POST.
+    if (!warnedNoListTools) {
+      warnedNoListTools = true;
+      log.warn(
+        { method },
+        "SDK tools/list handler not found; outputSchema $schema is not stripped",
+      );
+    }
+    return;
+  }
 
   handlers.set(method, async (...args) => {
     const result = await listTools(...args);

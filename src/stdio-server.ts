@@ -6,17 +6,8 @@ import { logger } from "./logger.js";
 import { openApiConfig, oauthConfig } from "./config.js";
 import { OAuthMiddleware } from "./oauth-middleware.js";
 import { sessionManager } from "./session-manager.js";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema,
-  ListResourcesRequestSchema,
-  ReadResourceRequestSchema,
-  ListPromptsRequestSchema,
-  GetPromptRequestSchema,
-  CompleteRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import { Server, type ListToolsResult } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { Resource, Prompt } from "./mcp-server.js";
 
 export class StdioMCPServer {
@@ -41,8 +32,7 @@ export class StdioMCPServer {
       "Generated session token for stdio mode OAuth authentication",
     );
 
-    // Server will be lazily initialized using dynamic import
-    // This is necessary because @modelcontextprotocol/sdk is an ES Module
+    // The MCP Server is created lazily, in initializeServer()
 
     this.staticTools = new StaticTools();
     this.openApiTools = new OpenApiTools({
@@ -110,170 +100,174 @@ export class StdioMCPServer {
     }
 
     // Handle list tools request
-    this.server.setRequestHandler(ListToolsRequestSchema, async () => {
-      logger.debug("Handling tools/list request via stdio");
+    this.server.setRequestHandler(
+      "tools/list",
+      async (): Promise<ListToolsResult> => {
+        logger.debug("Handling tools/list request via stdio");
 
-      return {
-        tools: [
-          {
-            name: "get_token_info",
-            description:
-              "Get information about the authenticated token and user from the access token",
-            inputSchema: {
-              type: "object",
-              properties: {},
+        return {
+          tools: [
+            {
+              name: "get_token_info",
+              description:
+                "Get information about the authenticated token and user from the access token",
+              inputSchema: {
+                type: "object",
+                properties: {},
+              },
             },
-          },
-          {
-            name: "search-apis",
-            description:
-              "Search across OpenAPI operations loaded from the configured specifications directory.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                query: {
-                  type: "string",
-                  description:
-                    "Free-text keywords to match against API path, summary, description, or tags.",
-                },
-                limit: {
-                  type: "integer",
-                  minimum: 1,
-                  maximum: 50,
-                  description:
-                    "Maximum number of results to return (default configured on the server).",
-                },
-                method: {
-                  type: "string",
-                  description: "Optional HTTP method filter (e.g., GET, POST).",
-                },
-                tag: {
-                  type: "string",
-                  description:
-                    "Optional tag filter; must exactly match a tag defined in the spec.",
-                },
-                spec: {
-                  type: "string",
-                  description:
-                    "Optional spec identifier (filename, title, or slug) to scope the search.",
+            {
+              name: "search-apis",
+              description:
+                "Search across OpenAPI operations loaded from the configured specifications directory.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  query: {
+                    type: "string",
+                    description:
+                      "Free-text keywords to match against API path, summary, description, or tags.",
+                  },
+                  limit: {
+                    type: "integer",
+                    minimum: 1,
+                    maximum: 50,
+                    description:
+                      "Maximum number of results to return (default configured on the server).",
+                  },
+                  method: {
+                    type: "string",
+                    description:
+                      "Optional HTTP method filter (e.g., GET, POST).",
+                  },
+                  tag: {
+                    type: "string",
+                    description:
+                      "Optional tag filter; must exactly match a tag defined in the spec.",
+                  },
+                  spec: {
+                    type: "string",
+                    description:
+                      "Optional spec identifier (filename, title, or slug) to scope the search.",
+                  },
                 },
               },
             },
-          },
-          {
-            name: "describe-apis",
-            description:
-              "Return detailed information about a specific API operation defined in the loaded OpenAPI specs.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                apiId: {
-                  type: "string",
-                  description:
-                    "Identifier returned by search-apis (format: spec:METHOD:/path).",
-                },
-                spec: {
-                  type: "string",
-                  description: "Spec identifier when apiId is not provided.",
-                },
-                method: {
-                  type: "string",
-                  description:
-                    "HTTP method (required when apiId is not provided).",
-                },
-                path: {
-                  type: "string",
-                  description:
-                    "Path template from the OpenAPI document (required when apiId is not provided).",
-                },
-              },
-            },
-          },
-          {
-            name: "run-apis",
-            description:
-              "Execute an API request against the target endpoint using details from the OpenAPI specification.",
-            inputSchema: {
-              type: "object",
-              properties: {
-                apiId: {
-                  type: "string",
-                  description:
-                    "Identifier returned by search-apis (format: spec:METHOD:/path).",
-                },
-                spec: {
-                  type: "string",
-                  description: "Spec identifier when apiId is not provided.",
-                },
-                method: {
-                  type: "string",
-                  description:
-                    "HTTP method (required when apiId is not provided).",
-                },
-                path: {
-                  type: "string",
-                  description:
-                    "Path template from the OpenAPI document (required when apiId is not provided).",
-                },
-                pathParams: {
-                  type: "object",
-                  description:
-                    "Values for templated path parameters (key/value pairs).",
-                },
-                query: {
-                  type: "object",
-                  description:
-                    "Query string parameters to append to the request URL.",
-                },
-                headers: {
-                  type: "object",
-                  description:
-                    "Additional HTTP headers to include with the request.",
-                },
-                body: {
-                  description:
-                    "Request payload for methods that support a body. Provide JSON-compatible data or a raw string.",
-                },
-                useAccessToken: {
-                  type: "boolean",
-                  description:
-                    "Set to false to skip automatically including the user access token in the Authorization header.",
-                },
-                timeoutMs: {
-                  type: "integer",
-                  minimum: 1,
-                  description:
-                    "Request timeout in milliseconds (defaults to 15000).",
+            {
+              name: "describe-apis",
+              description:
+                "Return detailed information about a specific API operation defined in the loaded OpenAPI specs.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  apiId: {
+                    type: "string",
+                    description:
+                      "Identifier returned by search-apis (format: spec:METHOD:/path).",
+                  },
+                  spec: {
+                    type: "string",
+                    description: "Spec identifier when apiId is not provided.",
+                  },
+                  method: {
+                    type: "string",
+                    description:
+                      "HTTP method (required when apiId is not provided).",
+                  },
+                  path: {
+                    type: "string",
+                    description:
+                      "Path template from the OpenAPI document (required when apiId is not provided).",
+                  },
                 },
               },
             },
-          },
-          {
-            name: "start_oauth_login",
-            description:
-              "Start OAuth login flow and get a session token. Returns a URL to open in a browser for authentication.",
-            inputSchema: {
-              type: "object",
-              properties: {},
-              required: [],
+            {
+              name: "run-apis",
+              description:
+                "Execute an API request against the target endpoint using details from the OpenAPI specification.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  apiId: {
+                    type: "string",
+                    description:
+                      "Identifier returned by search-apis (format: spec:METHOD:/path).",
+                  },
+                  spec: {
+                    type: "string",
+                    description: "Spec identifier when apiId is not provided.",
+                  },
+                  method: {
+                    type: "string",
+                    description:
+                      "HTTP method (required when apiId is not provided).",
+                  },
+                  path: {
+                    type: "string",
+                    description:
+                      "Path template from the OpenAPI document (required when apiId is not provided).",
+                  },
+                  pathParams: {
+                    type: "object",
+                    description:
+                      "Values for templated path parameters (key/value pairs).",
+                  },
+                  query: {
+                    type: "object",
+                    description:
+                      "Query string parameters to append to the request URL.",
+                  },
+                  headers: {
+                    type: "object",
+                    description:
+                      "Additional HTTP headers to include with the request.",
+                  },
+                  body: {
+                    description:
+                      "Request payload for methods that support a body. Provide JSON-compatible data or a raw string.",
+                  },
+                  useAccessToken: {
+                    type: "boolean",
+                    description:
+                      "Set to false to skip automatically including the user access token in the Authorization header.",
+                  },
+                  timeoutMs: {
+                    type: "integer",
+                    minimum: 1,
+                    description:
+                      "Request timeout in milliseconds (defaults to 15000).",
+                  },
+                },
+              },
             },
-          },
-          {
-            name: "logout",
-            description:
-              "Logout from the current OAuth session. Clears access and refresh tokens for the current session.",
-            inputSchema: {
-              type: "object",
-              properties: {},
-              required: [],
+            {
+              name: "start_oauth_login",
+              description:
+                "Start OAuth login flow and get a session token. Returns a URL to open in a browser for authentication.",
+              inputSchema: {
+                type: "object",
+                properties: {},
+                required: [],
+              },
             },
-          },
-        ],
-      };
-    });
+            {
+              name: "logout",
+              description:
+                "Logout from the current OAuth session. Clears access and refresh tokens for the current session.",
+              inputSchema: {
+                type: "object",
+                properties: {},
+                required: [],
+              },
+            },
+          ],
+        };
+      },
+    );
 
     // Handle list resources request
-    this.server.setRequestHandler(ListResourcesRequestSchema, async () => {
+    this.server.setRequestHandler("resources/list", async () => {
       logger.debug("Handling resources/list request via stdio");
 
       const resources: Resource[] = [];
@@ -287,142 +281,136 @@ export class StdioMCPServer {
     });
 
     // Handle read resource request
-    this.server.setRequestHandler(
-      ReadResourceRequestSchema,
-      async (request: any) => {
-        if (!request.params || !request.params.uri) {
-          throw new Error("Resource URI is required");
-        }
+    this.server.setRequestHandler("resources/read", async (request: any) => {
+      if (!request.params || !request.params.uri) {
+        throw new Error("Resource URI is required");
+      }
 
-        const { uri } = request.params;
+      const { uri } = request.params;
 
-        logger.info(
-          { resource: uri },
-          "Handling resources/read request via stdio",
+      logger.info(
+        { resource: uri },
+        "Handling resources/read request via stdio",
+      );
+
+      const handler = this.resourceHandlers.get(uri);
+      if (!handler) {
+        throw new Error(`Resource '${uri}' not found`);
+      }
+
+      try {
+        const userContext = await this.getUserContext();
+        const userContextWithStdioToken = {
+          ...userContext,
+          stdioSessionToken: this.sessionToken,
+        };
+
+        const result = await handler(
+          request.params || {},
+          userContextWithStdioToken,
         );
 
-        const handler = this.resourceHandlers.get(uri);
-        if (!handler) {
-          throw new Error(`Resource '${uri}' not found`);
-        }
-
-        try {
-          const userContext = await this.getUserContext();
-          const userContextWithStdioToken = {
-            ...userContext,
-            stdioSessionToken: this.sessionToken,
-          };
-
-          const result = await handler(
-            request.params || {},
-            userContextWithStdioToken,
-          );
-
-          // Format result according to MCP spec
-          const contents = Array.isArray(result)
-            ? result
-            : [
-                {
-                  uri,
-                  mimeType: this.resources.get(uri)?.mimeType || "text/plain",
-                  text:
-                    typeof result === "string"
-                      ? result
-                      : JSON.stringify(result, null, 2),
-                },
-              ];
-
-          return {
-            contents,
-          };
-        } catch (error) {
-          logger.error(
-            { error, resource: uri },
-            "Error reading resource via stdio",
-          );
-          throw error;
-        }
-      },
-    );
-
-    // Handle call tool request
-    this.server.setRequestHandler(
-      CallToolRequestSchema,
-      async (request: any) => {
-        const { name, arguments: args } = request.params;
-
-        logger.info(
-          { tool: name, args },
-          "Handling tools/call request via stdio",
-        );
-
-        try {
-          let result: any;
-
-          // Get access token from client credentials if available
-          const userContext = await this.getUserContext();
-
-          // Add stdio session token to userContext (only for stdio mode)
-          const userContextWithStdioToken = {
-            ...userContext,
-            stdioSessionToken: this.sessionToken, // SECURITY: Only used in stdio mode
-          };
-
-          switch (name) {
-            case "get_token_info":
-              result = await this.staticTools.getTokenInfo(
-                args || {},
-                userContextWithStdioToken,
-              );
-              break;
-            case "start_oauth_login":
-              result = await this.staticTools.startOAuthLogin(
-                args,
-                userContextWithStdioToken,
-              );
-              break;
-            case "logout":
-              result = await this.staticTools.logout(
-                args,
-                userContextWithStdioToken,
-              );
-              break;
-            case "search-apis":
-              result = await this.openApiTools.searchApis(args || {});
-              break;
-            case "describe-apis":
-              result = await this.openApiTools.describeApi(args || {});
-              break;
-            case "run-apis":
-              result = await this.openApiTools.runApi(
-                args || {},
-                userContextWithStdioToken,
-              );
-              break;
-            default:
-              throw new Error(`Unknown tool: ${name}`);
-          }
-
-          return {
-            content: [
+        // Format result according to MCP spec
+        const contents = Array.isArray(result)
+          ? result
+          : [
               {
-                type: "text",
+                uri,
+                mimeType: this.resources.get(uri)?.mimeType || "text/plain",
                 text:
                   typeof result === "string"
                     ? result
                     : JSON.stringify(result, null, 2),
               },
-            ],
-          };
-        } catch (error) {
-          logger.error({ error, tool: name }, "Error executing tool via stdio");
-          throw error;
+            ];
+
+        return {
+          contents,
+        };
+      } catch (error) {
+        logger.error(
+          { error, resource: uri },
+          "Error reading resource via stdio",
+        );
+        throw error;
+      }
+    });
+
+    // Handle call tool request
+    this.server.setRequestHandler("tools/call", async (request: any) => {
+      const { name, arguments: args } = request.params;
+
+      logger.info(
+        { tool: name, args },
+        "Handling tools/call request via stdio",
+      );
+
+      try {
+        let result: any;
+
+        // Get access token from client credentials if available
+        const userContext = await this.getUserContext();
+
+        // Add stdio session token to userContext (only for stdio mode)
+        const userContextWithStdioToken = {
+          ...userContext,
+          stdioSessionToken: this.sessionToken, // SECURITY: Only used in stdio mode
+        };
+
+        switch (name) {
+          case "get_token_info":
+            result = await this.staticTools.getTokenInfo(
+              args || {},
+              userContextWithStdioToken,
+            );
+            break;
+          case "start_oauth_login":
+            result = await this.staticTools.startOAuthLogin(
+              args,
+              userContextWithStdioToken,
+            );
+            break;
+          case "logout":
+            result = await this.staticTools.logout(
+              args,
+              userContextWithStdioToken,
+            );
+            break;
+          case "search-apis":
+            result = await this.openApiTools.searchApis(args || {});
+            break;
+          case "describe-apis":
+            result = await this.openApiTools.describeApi(args || {});
+            break;
+          case "run-apis":
+            result = await this.openApiTools.runApi(
+              args || {},
+              userContextWithStdioToken,
+            );
+            break;
+          default:
+            throw new Error(`Unknown tool: ${name}`);
         }
-      },
-    );
+
+        return {
+          content: [
+            {
+              type: "text",
+              text:
+                typeof result === "string"
+                  ? result
+                  : JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      } catch (error) {
+        logger.error({ error, tool: name }, "Error executing tool via stdio");
+        throw error;
+      }
+    });
 
     // Handle list prompts request
-    this.server.setRequestHandler(ListPromptsRequestSchema, async () => {
+    this.server.setRequestHandler("prompts/list", async () => {
       logger.debug("Handling prompts/list request via stdio");
 
       const prompts: Prompt[] = [];
@@ -436,66 +424,60 @@ export class StdioMCPServer {
     });
 
     // Handle get prompt request
-    this.server.setRequestHandler(
-      GetPromptRequestSchema,
-      async (request: any) => {
-        if (!request.params || !request.params.name) {
-          throw new Error("Prompt name is required");
-        }
+    this.server.setRequestHandler("prompts/get", async (request: any) => {
+      if (!request.params || !request.params.name) {
+        throw new Error("Prompt name is required");
+      }
 
-        const { name, arguments: args } = request.params;
+      const { name, arguments: args } = request.params;
 
-        logger.info(
-          { prompt: name, args },
-          "Handling prompts/get request via stdio",
-        );
+      logger.info(
+        { prompt: name, args },
+        "Handling prompts/get request via stdio",
+      );
 
-        const handler = this.promptHandlers.get(name);
-        if (!handler) {
-          throw new Error(`Prompt '${name}' not found`);
-        }
+      const handler = this.promptHandlers.get(name);
+      if (!handler) {
+        throw new Error(`Prompt '${name}' not found`);
+      }
 
-        try {
-          const userContext = await this.getUserContext();
-          const userContextWithStdioToken = {
-            ...userContext,
-            stdioSessionToken: this.sessionToken,
-          };
+      try {
+        const userContext = await this.getUserContext();
+        const userContextWithStdioToken = {
+          ...userContext,
+          stdioSessionToken: this.sessionToken,
+        };
 
-          const result = await handler(args || {}, userContextWithStdioToken);
+        const result = await handler(args || {}, userContextWithStdioToken);
 
-          const prompt = this.prompts.get(name);
+        const prompt = this.prompts.get(name);
 
-          // Format result according to MCP spec
-          return {
-            description: prompt?.description,
-            messages: Array.isArray(result)
-              ? result
-              : [
-                  {
-                    role: "user",
-                    content: {
-                      type: "text",
-                      text:
-                        typeof result === "string"
-                          ? result
-                          : JSON.stringify(result, null, 2),
-                    },
+        // Format result according to MCP spec
+        return {
+          description: prompt?.description,
+          messages: Array.isArray(result)
+            ? result
+            : [
+                {
+                  role: "user",
+                  content: {
+                    type: "text",
+                    text:
+                      typeof result === "string"
+                        ? result
+                        : JSON.stringify(result, null, 2),
                   },
-                ],
-          };
-        } catch (error) {
-          logger.error(
-            { error, prompt: name },
-            "Error getting prompt via stdio",
-          );
-          throw error;
-        }
-      },
-    );
+                },
+              ],
+        };
+      } catch (error) {
+        logger.error({ error, prompt: name }, "Error getting prompt via stdio");
+        throw error;
+      }
+    });
 
     this.server.setRequestHandler(
-      CompleteRequestSchema,
+      "completion/complete",
       async (request: any) => {
         const { ref, argument, context } = request.params || {};
         if (!ref || !argument) {

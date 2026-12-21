@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import type {
   RegisteredTool,
   ToolCallback,
-} from "@modelcontextprotocol/sdk/server/mcp.js";
+} from "@modelcontextprotocol/server";
 import { ZodError, z } from "zod";
 
 import { TextEditorOutputSchema } from "../../../../../src/v2/shared/render-schemas.js";

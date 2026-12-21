@@ -6,6 +6,12 @@
 
 - **OpenTelemetry tracing, off by default.** Set `OTEL_EXPORTER_OTLP_ENDPOINT` (or another `OTEL_*` traces exporter) and the server records a trace per MCP request: the HTTP request, one `tools/call <tool>` span per tool call, and each outbound AGS call, which carries this server's W3C `traceparent`. The tool span continues the caller's trace from the `run-apis` `headers` argument, then the request's `_meta`, then the HTTP `traceparent` header, so AGS Assistant traces now include this server's hop. While tracing is on, a caller's `traceparent`/`tracestate` in `run-apis` `headers` is replaced by this server's; with tracing off it is forwarded as before. Spans carry the tool name and `ags.operation.id` (spec, method and path template); outbound URLs drop their query string. Sampling is by trace id at `OTEL_TRACES_SAMPLER_ARG` (default 1), whatever sampled flag the caller sends. Log lines written during a traced request gain `trace_id` and `span_id`. Metrics and log export stay off. The image and `pnpm start` load the SDK with `node --import ./dist/v2/instrumentation.js`; a deployment that overrides the container command must keep that flag.
 
+### Changed
+
+- **MCP TypeScript SDK v2 (AFT-174).** The server moves from `@modelcontextprotocol/sdk` 1.x to the v2 packages (`@modelcontextprotocol/server`, `client`, `core` and `node` 2.5), `@modelcontextprotocol/ext-apps` to 2.2 and `zod` to 4.2. Tools, prompts, resources and auth work as before. Clients can see two differences:
+  - A call to a tool that doesn't exist now returns a JSON-RPC protocol error (`Tool <name> not found`) instead of a result with `isError: true`, so the client's call fails rather than returning.
+  - Error messages no longer start with `MCP error <code>: `. The code is still in the error's `code` field.
+
 ## v2026.7.0 (2026-12-10)
 
 ### Added

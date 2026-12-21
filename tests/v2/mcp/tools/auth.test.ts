@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import type {
   RegisteredTool,
   ToolCallback,
-} from "@modelcontextprotocol/sdk/server/mcp.js";
+} from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import setupAuthTools from "../../../../src/v2/mcp/tools/auth.js";
@@ -76,7 +76,7 @@ describe("get_token_info", () => {
 
   test("throws when no token is present", async () => {
     const captured = setup();
-    await assert.rejects(() => captured.callback({}, { authInfo: {} }));
+    await assert.rejects(() => captured.callback({}, { http: { authInfo: {} } }));
   });
 
   test("classifies a token carrying subject claims as user_token and omits refresh/grant fields", async () => {
@@ -85,7 +85,7 @@ describe("get_token_info", () => {
 
     const result = await captured.callback(
       {},
-      { authInfo: { token } },
+      { http: { authInfo: { token } } },
     );
 
     const claims = result.structuredContent.claims as Record<string, unknown>;
@@ -122,7 +122,7 @@ describe("get_token_info", () => {
 
     const result = await captured.callback(
       {},
-      { authInfo: { token } },
+      { http: { authInfo: { token } } },
     );
 
     const metadata = result.structuredContent.metadata as Record<
@@ -141,7 +141,7 @@ describe("get_token_info", () => {
 
     const result = await captured.callback(
       {},
-      { authInfo: { token } },
+      { http: { authInfo: { token } } },
     );
 
     assert.equal(

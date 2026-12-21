@@ -8,7 +8,7 @@
  * See docs/V2_ARCHITECTURE.md for architectural rationale and V1 comparison.
  *
  * Key V2 differences from V1:
- * - Stateless auth: tokens via extra.authInfo.token, no server-side sessions
+ * - Stateless auth: tokens via ctx.http?.authInfo.token, no server-side sessions
  * - Zod schemas for input/output validation (replaces inline JSON Schema)
  * - Structured MCP responses (content + structuredContent)
  * - Configurable max limits for search results and request timeouts
@@ -20,8 +20,11 @@
  * Opus 4.5 or Sonnet 4.5 which handle this correctly.
  */
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import {
+  McpServer,
+  ProtocolErrorCode,
+  ProtocolError,
+} from "@modelcontextprotocol/server";
 import { AxiosHeaders } from "axios";
 import { z } from "zod";
 
@@ -322,8 +325,8 @@ async function setupApiTools(
       const validatedResult = SearchApisOutputSchema.safeParse(rawResult);
 
       if (!validatedResult.success) {
-        throw new McpError(
-          ErrorCode.InternalError,
+        throw new ProtocolError(
+          ProtocolErrorCode.InternalError,
           `Search result validation failed: ${validatedResult.error.message}`,
         );
       }
@@ -353,8 +356,8 @@ async function setupApiTools(
       const validatedResult = DescribeApisOutputSchema.safeParse(rawResult);
 
       if (!validatedResult.success) {
-        throw new McpError(
-          ErrorCode.InternalError,
+        throw new ProtocolError(
+          ProtocolErrorCode.InternalError,
           `Describe API result validation failed: ${validatedResult.error.message}`,
         );
       }
@@ -387,7 +390,7 @@ async function setupApiTools(
         timeoutMs,
         allow,
       },
-      extra,
+      ctx,
     ) => {
       // Determine the HTTP method for this request
       let resolvedMethod = method;
@@ -446,7 +449,7 @@ async function setupApiTools(
       }
 
       const shouldUseToken = useAccessToken !== false;
-      const token = shouldUseToken ? extra.authInfo?.token : undefined;
+      const token = shouldUseToken ? ctx.http?.authInfo?.token : undefined;
 
       // If pathParams.namespace is not set, use defaultNamespace from the URL
       const effectivePathParams = { ...pathParams };
@@ -475,8 +478,8 @@ async function setupApiTools(
       );
 
       if (!validatedResult.success) {
-        throw new McpError(
-          ErrorCode.InternalError,
+        throw new ProtocolError(
+          ProtocolErrorCode.InternalError,
           `Run API result validation failed: ${validatedResult.error.message}`,
         );
       }

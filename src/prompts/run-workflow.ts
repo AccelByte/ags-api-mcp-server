@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { z } from "zod/v3";
-import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
+import { completable } from "@modelcontextprotocol/server";
 import { logger } from "../logger.js";
 import { Prompt, MCPServer } from "../mcp-server.js";
 import { StdioMCPServer } from "../stdio-server.js";

@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import {
+  type McpServer,
+  ProtocolError,
+  ProtocolErrorCode,
+} from "@modelcontextprotocol/server";
 import type { ZodObject, ZodType } from "zod";
 
 import { RENDERER_RESOURCE_URI } from "../../renderer-resource.js";
@@ -108,12 +111,10 @@ export function defineRenderTool<TSchema extends ZodObject>({
     },
     async (
       input: Record<string, unknown>,
-      extra: {
-        authInfo?: { token?: string };
-      },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const toolInput = input as ToolInput;
-      const token = extra.authInfo?.token ?? "";
+      const token = ctx.http?.authInfo?.token ?? "";
 
       try {
         const { columns, rows, stats, sql } = await resolveData(
@@ -170,7 +171,7 @@ export function defineRenderTool<TSchema extends ZodObject>({
           };
         }
 
-        throw new McpError(ErrorCode.InvalidParams, message);
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, message);
       }
     },
   );

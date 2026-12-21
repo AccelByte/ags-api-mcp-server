@@ -29,7 +29,7 @@ import { readFile, readdir } from "fs/promises";
 import { createHash } from "node:crypto";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "node:url";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 
 import log from "../../logger.js";
 

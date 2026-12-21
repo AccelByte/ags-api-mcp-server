@@ -7,7 +7,7 @@ import type {
   ReadResourceCallback,
   RegisteredResource,
   ResourceMetadata,
-} from "@modelcontextprotocol/sdk/server/mcp.js";
+} from "@modelcontextprotocol/server";
 
 import {
   __clearRendererCacheForTesting,

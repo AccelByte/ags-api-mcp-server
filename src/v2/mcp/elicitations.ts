@@ -1,7 +1,7 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 
 type ElicitationResult<T> =
   | { success: true; value: T }

@@ -122,7 +122,7 @@ Register the tool in `src/v2/mcp/tools/` (or a new file) and wire it into the se
 ```typescript
 // src/v2/mcp/tools/my-tool.ts
 import { z } from "zod";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 
 const InputSchema = z.object({
   param: z.string().describe("Parameter description"),
@@ -153,7 +153,7 @@ export default async function setupMyTools(server: McpServer) {
 
 Then call `setupMyTools(server)` from `src/v2/mcp/server.ts`.
 
-Tools receive the caller's bearer token via the MCP `extra.authInfo` context — use it for outbound API calls.
+Tools receive the caller's bearer token in the handler's context argument, at `ctx.http?.authInfo` — use it for outbound API calls.
 
 ---
 

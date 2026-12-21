@@ -75,7 +75,7 @@ function maskToken(
  *   // some code
  * } catch (error: unknown) {
  *   logError(error, log, { context: "MCP handler" });
- *   res.status(500).json(jsonRPCError(ErrorCode.InternalError, "Internal error"));
+ *   res.status(500).json(jsonRPCError(ProtocolErrorCode.InternalError, "Internal error"));
  * }
  */
 function logError(

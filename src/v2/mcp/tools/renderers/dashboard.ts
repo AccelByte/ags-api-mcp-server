@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import log from "../../../logger.js";
@@ -157,8 +157,8 @@ const UpdatePinnedQueryInputSchema = z.object({
   namespace: z.string().optional(),
 });
 
-function token(extra: { authInfo?: { token?: string } }): string {
-  return extra.authInfo?.token ?? "";
+function token(ctx: { http?: { authInfo?: { token?: string } } }): string {
+  return ctx.http?.authInfo?.token ?? "";
 }
 
 function resolveNamespace(
@@ -532,10 +532,10 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = OpenDashboardInputSchema.parse(input);
-      const authToken = token(extra);
+      const authToken = token(ctx);
       // The dashboard still opens without a namespace (metadata paint), but the
       // widget's follow-up load_dashboard will fail to resolve rows/usage. Log
       // why rather than swallowing it, so an inert board is diagnosable.
@@ -595,10 +595,10 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = LoadDashboardInputSchema.parse(input);
-      const authToken = token(extra);
+      const authToken = token(ctx);
       let namespace: string;
       try {
         namespace = resolveNamespace(typed, defaultNamespace);
@@ -699,7 +699,7 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = QuotaUsageInputSchema.parse(input);
       let namespace: string;
@@ -708,7 +708,7 @@ export function setupDashboardTools(
       } catch (error) {
         return facadeErrorResult(error);
       }
-      const { usage, error } = await fetchUsage(namespace, token(extra));
+      const { usage, error } = await fetchUsage(namespace, token(ctx));
       if (error) {
         return {
           content: [{ type: "text" as const, text: error.message }],
@@ -738,7 +738,7 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = PinQueryInputSchema.parse(input);
       try {
@@ -753,7 +753,7 @@ export function setupDashboardTools(
             query_id: typed.query_id,
             position: typed.position,
           },
-          token(extra),
+          token(ctx),
         );
         return {
           content: [
@@ -782,12 +782,12 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = UnpinQueryInputSchema.parse(input);
       try {
         const namespace = resolveNamespace(typed, defaultNamespace);
-        await deletePin(openApiTools, namespace, typed.pin_id, token(extra));
+        await deletePin(openApiTools, namespace, typed.pin_id, token(ctx));
         return {
           content: [
             { type: "text" as const, text: `Removed pin ${typed.pin_id}.` },
@@ -815,7 +815,7 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = UpdatePinnedQueryInputSchema.parse(input);
       try {
@@ -838,7 +838,7 @@ export function setupDashboardTools(
           namespace,
           typed.pin_id,
           { title: typed.title, span: typed.span, position: typed.position },
-          token(extra),
+          token(ctx),
         );
         return {
           content: [
@@ -872,7 +872,7 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = RefreshPinnedQueryInputSchema.parse(input);
       try {
@@ -896,7 +896,7 @@ export function setupDashboardTools(
               },
             ])[0],
           );
-          const { usage } = await fetchUsage(namespace, token(extra));
+          const { usage } = await fetchUsage(namespace, token(ctx));
           return {
             content: [
               {
@@ -916,7 +916,7 @@ export function setupDashboardTools(
           openApiTools,
           namespace,
           typed.pin_id,
-          token(extra),
+          token(ctx),
         );
         const card = cardFromResult(
           {
@@ -930,7 +930,7 @@ export function setupDashboardTools(
           },
           result,
         );
-        const { usage } = await fetchUsage(namespace, token(extra));
+        const { usage } = await fetchUsage(namespace, token(ctx));
         return {
           content: [
             { type: "text" as const, text: `Refreshed pin ${typed.pin_id}.` },
@@ -962,7 +962,7 @@ export function setupDashboardTools(
     },
     async (
       input: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
       const typed = RefreshAllPinnedInputSchema.parse(input);
       let namespace: string;
@@ -971,7 +971,7 @@ export function setupDashboardTools(
       } catch (error) {
         return facadeErrorResult(error);
       }
-      const authToken = token(extra);
+      const authToken = token(ctx);
       // Refresh exactly the widget's pin set — the cost confirmation the user
       // approved was computed against this list. Re-reading the store here could
       // re-run (and bill) pins added in another view that were never in that

@@ -20,8 +20,11 @@
 
 import jwt from "jsonwebtoken";
 import { z } from "zod";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import {
+  McpServer,
+  ProtocolErrorCode,
+  ProtocolError,
+} from "@modelcontextprotocol/server";
 
 import log from "../../logger.js";
 import { maskToken } from "../../utils.js";
@@ -178,13 +181,13 @@ function setupAuthTools(mcpServer: McpServer) {
     },
     async (
       _: Record<string, unknown>,
-      extra: { authInfo?: { token?: string } },
+      ctx: { http?: { authInfo?: { token?: string } } },
     ) => {
-      const token = extra.authInfo?.token;
+      const token = ctx.http?.authInfo?.token;
 
       if (!token) {
-        throw new McpError(
-          ErrorCode.InvalidRequest,
+        throw new ProtocolError(
+          ProtocolErrorCode.InvalidRequest,
           "Authorization header is required",
         );
       }
@@ -354,8 +357,8 @@ function setupAuthTools(mcpServer: McpServer) {
       const validatedResult = GetTokenInfoOutputSchema.safeParse(rawResult);
 
       if (!validatedResult.success) {
-        throw new McpError(
-          ErrorCode.InternalError,
+        throw new ProtocolError(
+          ProtocolErrorCode.InternalError,
           `Get token info result validation failed: ${validatedResult.error.message}`,
         );
       }

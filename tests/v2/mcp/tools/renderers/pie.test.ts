@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import type {
   RegisteredTool,
   ToolCallback,
-} from "@modelcontextprotocol/sdk/server/mcp.js";
+} from "@modelcontextprotocol/server";
 import { ZodError, z } from "zod";
 
 import { PieChartOutputSchema } from "../../../../../src/v2/shared/render-schemas.js";
@@ -70,7 +70,7 @@ describe("setupRenderPieChart", () => {
         show_labels: false,
         other_threshold: 0.1,
       },
-      { authInfo: { token: "token-123" } },
+      { http: { authInfo: { token: "token-123" } } },
     );
 
     const parsed = PieChartOutputSchema.parse(result.structuredContent);

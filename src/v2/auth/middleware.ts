@@ -4,7 +4,7 @@
 import type { Request, RequestHandler } from "express";
 import jwt, { JwtHeader, JwtPayload, SigningKeyCallback } from "jsonwebtoken";
 import jwksClient from "jwks-client";
-import { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
+import { AuthInfo } from "@modelcontextprotocol/server";
 
 import log from "../logger.js";
 import securityLog from "../security-logger.js";

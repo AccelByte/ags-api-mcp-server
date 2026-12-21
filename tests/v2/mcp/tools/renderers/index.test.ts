@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import type {
   RegisteredTool,
   ToolCallback,
-} from "@modelcontextprotocol/sdk/server/mcp.js";
+} from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import type { OpenApiTools } from "../../../../../src/tools/openapi-tools.js";

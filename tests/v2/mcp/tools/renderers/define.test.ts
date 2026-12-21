@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import type { RegisteredTool, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import type { RegisteredTool, ToolCallback } from "@modelcontextprotocol/server";
+import { ProtocolErrorCode, ProtocolError } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { RENDERER_RESOURCE_URI } from "../../../../../src/v2/mcp/renderer-resource.js";
@@ -181,7 +181,7 @@ describe("defineRenderTool", () => {
         title: "Example",
         x: "team",
       },
-      { authInfo: { token: "token-123" } },
+      { http: { authInfo: { token: "token-123" } } },
     );
 
     assert.deepEqual(result.content, [
@@ -237,7 +237,7 @@ describe("defineRenderTool", () => {
 
     const result = await captured.callback(
       { provider: "direct", x: "team" },
-      { authInfo: { token: "token-123" } },
+      { http: { authInfo: { token: "token-123" } } },
     );
 
     const structured = result.structuredContent as Record<string, unknown>;
@@ -266,7 +266,7 @@ describe("defineRenderTool", () => {
 
     const result = await captured.callback(
       { provider: "direct", x: "team" },
-      { authInfo: { token: "token-123" } },
+      { http: { authInfo: { token: "token-123" } } },
     );
 
     const structured = result.structuredContent as Record<string, unknown>;
@@ -302,7 +302,7 @@ describe("defineRenderTool", () => {
         provider: "direct",
         x: "team",
       },
-      { authInfo: { token: "token-123" } },
+      { http: { authInfo: { token: "token-123" } } },
     );
 
     assert.deepEqual(result, {
@@ -312,7 +312,7 @@ describe("defineRenderTool", () => {
     });
   });
 
-  test("wraps non-provider errors in McpError InvalidParams", async () => {
+  test("wraps non-provider errors in ProtocolError InvalidParams", async () => {
     const captured = {} as CapturedTool;
     const registry = createProviderRegistry([
       createProvider(async (): Promise<ProviderData> => {
@@ -342,12 +342,12 @@ describe("defineRenderTool", () => {
           provider: "direct",
           x: "team",
         },
-        { authInfo: { token: "token-123" } },
+        { http: { authInfo: { token: "token-123" } } },
       ),
       (error: unknown) =>
-        error instanceof McpError &&
-        error.code === ErrorCode.InvalidParams &&
-        error.message === "MCP error -32602: bad render options",
+        error instanceof ProtocolError &&
+        error.code === ProtocolErrorCode.InvalidParams &&
+        error.message === "bad render options",
     );
   });
 });

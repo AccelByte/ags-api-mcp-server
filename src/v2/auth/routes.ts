@@ -3,7 +3,7 @@
 
 import type { Express, Request, Response, NextFunction } from "express";
 
-import { OAuthProtectedResourceMetadata } from "@modelcontextprotocol/sdk/shared/auth.js";
+import { OAuthProtectedResourceMetadata } from "@modelcontextprotocol/server";
 
 import log from "../logger.js";
 import { downstreamUserAgent } from "../mcp/provenance.js";

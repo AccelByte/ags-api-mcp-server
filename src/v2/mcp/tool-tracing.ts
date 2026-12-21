@@ -12,12 +12,12 @@ import {
   SpanStatusCode,
   trace,
 } from "@opentelemetry/api";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 
+import log from "../logger.js";
 import { name, version } from "../version.js";
 
-type CallToolHandler = (request: unknown, extra: unknown) => Promise<unknown>;
+type CallToolHandler = (request: unknown, ctx: unknown) => Promise<unknown>;
 
 type CallToolRequest = {
   id?: string | number;
@@ -65,13 +65,15 @@ function callerContext(params: CallToolRequest["params"]): Context | undefined {
 
 const tracer = trace.getTracer(name, version);
 
-const CALL_TOOL = CallToolRequestSchema.shape.method.value;
+const CALL_TOOL = "tools/call";
 
 /**
  * Wraps the SDK's `tools/call` handler in one span per call, named after the
  * MCP semantic conventions. Must run after every tool is registered: the SDK
  * installs the handler on the first registration.
  */
+let warnedNoCallTool = false;
+
 export default function traceToolCalls(server: McpServer): void {
   // eslint-disable-next-line no-underscore-dangle
   const internals = server as unknown as {
@@ -80,12 +82,22 @@ export default function traceToolCalls(server: McpServer): void {
   };
   // eslint-disable-next-line no-underscore-dangle
   const handlers = internals.server._requestHandlers;
-  const callTool = handlers.get(CALL_TOOL);
-  if (!callTool) return;
+  const callTool = handlers?.get(CALL_TOOL);
+  if (!callTool) {
+    // A server is built per request: warn once, not on every POST.
+    if (!warnedNoCallTool) {
+      warnedNoCallTool = true;
+      log.warn(
+        { method: CALL_TOOL },
+        "SDK tools/call handler not found; tool calls are not traced",
+      );
+    }
+    return;
+  }
   // eslint-disable-next-line no-underscore-dangle
   const registered = internals._registeredTools;
 
-  handlers.set(CALL_TOOL, (request, extra) => {
+  handlers.set(CALL_TOOL, (request, ctx) => {
     const { id, params } = (request ?? {}) as CallToolRequest;
     // Callers choose the name; an unregistered one must not mint a new span name.
     const toolName =
@@ -117,7 +129,7 @@ export default function traceToolCalls(server: McpServer): void {
       parent ?? active,
       async (span) => {
         try {
-          const result = await callTool(request, extra);
+          const result = await callTool(request, ctx);
           if ((result as { isError?: unknown } | undefined)?.isError === true) {
             span.setAttribute("error.type", "tool_error");
             span.setStatus({ code: SpanStatusCode.ERROR });

@@ -63,7 +63,7 @@ The server extracts and uses the token per request. No tokens are stored.
 ### Validation & Error Handling
 
 - Zod schema validation for all tool inputs and outputs
-- `McpError` with proper `ErrorCode` enums
+- `ProtocolError` with proper `ProtocolErrorCode` values
 - Structured error responses
 - Output schemas defined for all tools
 

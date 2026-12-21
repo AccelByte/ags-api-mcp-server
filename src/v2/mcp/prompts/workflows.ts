@@ -16,7 +16,7 @@
  * - Unified setup: single setupWorkflows() handles resources + prompt registration
  * - In-memory caching: workflows cached per-process to avoid repeated file I/O
  * - Autocomplete: MCP completable() API for workflow name suggestions
- * - McpError: structured error codes instead of generic Error objects
+ * - ProtocolError: structured error codes instead of generic Error objects
  *
  * Related files:
  * - dist/assets/workflows/ (schema.yaml, SPECIFICATION.md, workflows.yaml)
@@ -25,9 +25,12 @@
 
 import { readFile } from "fs/promises";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import {
+  completable,
+  McpServer,
+  ProtocolErrorCode,
+  ProtocolError,
+} from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import log from "../../logger.js";
@@ -230,16 +233,16 @@ async function setupWorkflows(mcpServer: McpServer) {
     },
     async ({ workflow: workflowName }: { workflow: string }) => {
       if (!workflowName) {
-        throw new McpError(
-          ErrorCode.InvalidRequest,
+        throw new ProtocolError(
+          ProtocolErrorCode.InvalidRequest,
           `Workflow '${workflowName}' not found`,
         );
       }
 
       const workflowData = workflows[workflowName];
       if (!workflowData) {
-        throw new McpError(
-          ErrorCode.InvalidRequest,
+        throw new ProtocolError(
+          ProtocolErrorCode.InvalidRequest,
           `Workflow '${workflowName}' not found`,
         );
       }

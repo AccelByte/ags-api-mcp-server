@@ -17,9 +17,8 @@ import {
   SimpleSpanProcessor,
   TracerProvider,
 } from "@opentelemetry/sdk-trace";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Client } from "@modelcontextprotocol/client";
+import { InMemoryTransport, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import traceToolCalls from "../../../src/v2/mcp/tool-tracing.js";
@@ -115,7 +114,11 @@ describe("traceToolCalls", () => {
   });
 
   test("does not put an unregistered tool name in the span name", async () => {
-    await client.callTool({ name: "made-up-name", arguments: {} });
+    // SDK v2 answers an unknown tool with a protocol error, not an isError result.
+    await assert.rejects(
+      client.callTool({ name: "made-up-name", arguments: {} }),
+      /not found/,
+    );
 
     const [span] = await toolSpans();
     assert.equal(span.name, "tools/call unknown");

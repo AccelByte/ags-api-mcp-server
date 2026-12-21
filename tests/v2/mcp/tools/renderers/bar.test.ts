@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import type { RegisteredTool, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { RegisteredTool, ToolCallback } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { BarChartOutputSchema } from "../../../../../src/v2/shared/render-schemas.js";
@@ -74,7 +74,7 @@ describe("setupRenderBarChart", () => {
         y_label: "Scores",
         tooltip: ["team", "score", "region"],
       },
-      { authInfo: { token: "token-123" } },
+      { http: { authInfo: { token: "token-123" } } },
     );
 
     const parsed = BarChartOutputSchema.parse(result.structuredContent);

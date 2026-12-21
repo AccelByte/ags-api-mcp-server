@@ -4,10 +4,12 @@
 import { randomUUID } from "node:crypto";
 
 import type { Express, Request, Response } from "express";
-import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
+import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
+import {
+  type AuthInfo,
+  type McpServer,
+  ProtocolErrorCode,
+} from "@modelcontextprotocol/server";
 
 import setAuthFromToken, {
   parseAuthorizationHeader,
@@ -28,8 +30,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *
  * From that revision on, every request — `tools/call` included — carries the
  * calling client's name and version in `params._meta`, so no session state is
- * needed to attribute a downstream call. Read straight off the request body
- * rather than through the SDK, which as of 1.30.0 still tops out at 2025-11-25.
+ * needed to attribute a downstream call. Read straight off the request body:
+ * the SDK serves 2026-07-28 only through `createMcpHandler`, and this route
+ * still uses `NodeStreamableHTTPServerTransport`, which rejects it.
  */
 const CLIENT_INFO_META_KEY = "io.modelcontextprotocol/clientInfo";
 
@@ -174,7 +177,9 @@ function registerMcpRoutes(
     if (namespace && !/^[a-zA-Z0-9_-]+$/.test(namespace)) {
       res
         .status(400)
-        .json(jsonRPCError(ErrorCode.InvalidRequest, "Invalid namespace"));
+        .json(
+          jsonRPCError(ProtocolErrorCode.InvalidRequest, "Invalid namespace"),
+        );
       return;
     }
 
@@ -211,7 +216,7 @@ function registerMcpRoutes(
       );
       res
         .status(401)
-        .json(jsonRPCError(ErrorCode.InvalidRequest, "Unauthorized"));
+        .json(jsonRPCError(ProtocolErrorCode.InvalidRequest, "Unauthorized"));
       return;
     }
 
@@ -224,8 +229,8 @@ function registerMcpRoutes(
     // stateless (a fresh McpServer and transport per POST), so the identity is
     // gone by the time a tool call runs. The session id below is minted by this
     // route, not by MCP: 2026-07-28 removes `Mcp-Session-Id` and instructs
-    // servers not to mint or echo it. Everything in this block goes away with
-    // the SDK upgrade — see AFT-215 (blocked by AFT-174).
+    // servers not to mint or echo it. Everything in this block goes away once
+    // this route moves to `createMcpHandler` and clients speak 2026-07-28.
     const sessionId = resolveSessionId(req);
     res.setHeader("Mcp-Session-Id", sessionId);
 
@@ -284,7 +289,7 @@ function registerMcpRoutes(
     await runWithRequestProvenance(context, async () => {
       try {
         const server = await factory(context);
-        const transport = new StreamableHTTPServerTransport({
+        const transport = new NodeStreamableHTTPServerTransport({
           sessionIdGenerator: undefined,
         });
         await server.connect(transport);
@@ -298,7 +303,9 @@ function registerMcpRoutes(
         logError(error, log, { handler: "MCP POST", namespace });
         res
           .status(500)
-          .json(jsonRPCError(ErrorCode.InternalError, "Internal error"));
+          .json(
+            jsonRPCError(ProtocolErrorCode.InternalError, "Internal error"),
+          );
       }
     });
   };
@@ -358,14 +365,18 @@ function registerMcpRoutes(
       res
         .set("Allow", ALLOWED_MCP_METHODS)
         .status(405)
-        .json(jsonRPCError(ErrorCode.InvalidRequest, "Method not allowed"));
+        .json(
+          jsonRPCError(ProtocolErrorCode.InvalidRequest, "Method not allowed"),
+        );
     });
 
     app.delete(routePattern, async (_: Request, res: Response) => {
       res
         .set("Allow", ALLOWED_MCP_METHODS)
         .status(405)
-        .json(jsonRPCError(ErrorCode.InvalidRequest, "Method not allowed"));
+        .json(
+          jsonRPCError(ProtocolErrorCode.InvalidRequest, "Method not allowed"),
+        );
     });
   });
 }

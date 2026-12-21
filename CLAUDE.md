@@ -23,7 +23,7 @@ Treat this file as the **single source of truth**. Do NOT rediscover information
 
 **Purpose:** MCP server that provides AI assistants (VS Code Copilot, Cursor, Claude) with access to AccelByte Gaming Services APIs through OpenAPI integration.
 
-**Stack:** Node.js, TypeScript, Express 5, MCP SDK (@modelcontextprotocol/sdk), Zod, Docker
+**Stack:** Node.js, TypeScript, Express 5, MCP SDK v2 (@modelcontextprotocol/server, client, core, node), Zod, Docker
 
 ---
 
@@ -76,6 +76,7 @@ Treat this file as the **single source of truth**. Do NOT rediscover information
 
 * **V2 code lives in `/src/v2/`** — Do not mix with V1 code in `/src/*.ts`
 * **Commits:** Conventional commits format (`feat:`, `fix:`, `refactor:`, etc.)
+* **Changelog:** Any change a client or operator can notice (tools, specs, playbooks, error or result shapes, config, dependency upgrades with visible effects) adds an entry to `CHANGELOG.md` under `## Unreleased` in the same PR, under `### Added`, `### Changed` or `### Fixed`, led by a bold one-sentence summary.
 
 ---
 
