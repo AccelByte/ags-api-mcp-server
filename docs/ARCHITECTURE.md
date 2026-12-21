@@ -37,6 +37,10 @@ The server is built around:
 └─────────────────────────────────────┘
 ```
 
+The single POST endpoint serves both MCP protocol eras through the SDK's
+`createMcpHandler`: clients on 2026-07-28 get that revision, and 2025-era
+clients are answered statelessly, as before.
+
 **Trade-offs:**
 - Simpler deployment (no state to manage)
 - Horizontal scaling (no session affinity)

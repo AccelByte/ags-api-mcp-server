@@ -2,20 +2,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * TEMPORARY BRIDGE — delete with AFT-215, once AFT-174 lands the SDK upgrade.
+ * TEMPORARY BRIDGE — delete with AFT-215, once clients speak MCP 2026-07-28
+ * and the catalog version has another carrier.
  *
- * This entire module exists only because MCP revisions up to 2025-11-25 send
- * the client identity once, on `initialize`. Revision 2026-07-28 removes that
- * handshake and puts `clientInfo` in `params._meta` on every request, at which
- * point `routes.ts` reads it directly and nothing here is consulted. That
- * revision also instructs servers not to mint or echo `Mcp-Session-Id`, which
- * this module's key depends on — so it is not merely redundant after the
- * upgrade, it is contrary to the spec. Remove the module, the minted session
- * id in `routes.ts`, and the `Mcp-Session-Id` CORS exposure together.
+ * This module exists because MCP revisions up to 2025-11-25 send the client
+ * identity once, on `initialize`. Revision 2026-07-28 removes that handshake
+ * and puts `clientInfo` in `params._meta` on every request, which `routes.ts`
+ * reads directly. That revision also instructs servers not to mint or echo
+ * `Mcp-Session-Id`, which this module's key depends on, so `routes.ts` skips
+ * it for 2026-07-28 requests. The envelope has no field for the catalog
+ * version (`contextVersions`), though, so 2026-07-28 requests go without it:
+ * deleting this module needs a replacement carrier first, not just migrated
+ * clients. Remove the module, the minted session id in `routes.ts`, and the
+ * `Mcp-Session-Id` CORS exposure together.
  *
  * Best-effort provenance memory for a stateless MCP server.
  *
- * The V2 server builds a fresh McpServer and transport per HTTP POST, so the
+ * The V2 server builds a fresh McpServer and handler per HTTP POST, so the
  * JSON-RPC `initialize` params and any later `tools/call` land on different
  * instances. Two provenance values are only knowable across that boundary: the
  * MCP client identity (sent once, at initialize) and the analytics context

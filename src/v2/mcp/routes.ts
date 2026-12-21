@@ -4,11 +4,15 @@
 import { randomUUID } from "node:crypto";
 
 import type { Express, Request, Response } from "express";
-import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
+import { toNodeHandler, toWebRequest } from "@modelcontextprotocol/node";
 import {
   type AuthInfo,
+  createMcpHandler,
+  isLegacyRequest,
   type McpServer,
+  MissingRequiredClientCapabilityError,
   ProtocolErrorCode,
+  UnsupportedProtocolVersionError,
 } from "@modelcontextprotocol/server";
 
 import setAuthFromToken, {
@@ -30,9 +34,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *
  * From that revision on, every request — `tools/call` included — carries the
  * calling client's name and version in `params._meta`, so no session state is
- * needed to attribute a downstream call. Read straight off the request body:
- * the SDK serves 2026-07-28 only through `createMcpHandler`, and this route
- * still uses `NodeStreamableHTTPServerTransport`, which rejects it.
+ * needed to attribute a downstream call. Read straight off the request body,
+ * before the SDK handler sees it, so the provenance context is set for the
+ * whole request.
  */
 const CLIENT_INFO_META_KEY = "io.modelcontextprotocol/clientInfo";
 
@@ -46,6 +50,49 @@ function perRequestClientInfo(
   if (!isRecord(meta)) return undefined;
   const clientInfo = meta[CLIENT_INFO_META_KEY];
   return isRecord(clientInfo) ? clientInfo : undefined;
+}
+
+/**
+ * Whether `createMcpHandler` will serve this request as 2025-era traffic. Uses
+ * the SDK's own predicate, so the route and the handler never disagree about a
+ * request's era. A failure to classify keeps the 2025-era behaviour.
+ */
+async function isLegacyEra(req: Request): Promise<boolean> {
+  // No parsed body means no JSON was sent; the handler rejects that, and
+  // classifying it would only read the raw stream for nothing.
+  if (req.body === undefined) return true;
+  try {
+    return await isLegacyRequest(await toWebRequest(req, req.body), req.body);
+  } catch (error: unknown) {
+    log.warn(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Could not classify the MCP request's protocol era; treating it as 2025-era",
+    );
+    return true;
+  }
+}
+
+/**
+ * The client mistakes `createMcpHandler` reports through its `onerror`, as
+ * messages; the other two are the error classes in `isClientMistake`. Checked
+ * against every report site in SDK 2.5.0: everything else it reports there is
+ * a caught exception (a throwing factory, a failed dispatch), answered with a
+ * 500. Matched exactly, and anything not matched is logged as an error with
+ * its stack, so a server failure is never hidden as a warning, whatever its
+ * message says.
+ */
+const CLIENT_MISTAKE_MESSAGES = [
+  /^Rejected inbound request \([a-z0-9-]+\): /,
+  /^Unsupported Media Type: Content-Type must be application\/json$/,
+  /^subscriptions\/listen refused: subscription limit reached \(\d+\)$/,
+];
+
+function isClientMistake(error: Error): boolean {
+  return (
+    error instanceof UnsupportedProtocolVersionError ||
+    error instanceof MissingRequiredClientCapabilityError ||
+    CLIENT_MISTAKE_MESSAGES.some((pattern) => pattern.test(error.message))
+  );
 }
 
 export interface McpRequestContext {
@@ -226,13 +273,19 @@ function registerMcpRoutes(
 
     // --- BEGIN AFT-215 bridge: delete once clients speak MCP 2026-07-28 ---
     // Until then, `clientInfo` arrives only on `initialize`, and this server is
-    // stateless (a fresh McpServer and transport per POST), so the identity is
+    // stateless (a fresh McpServer and handler per POST), so the identity is
     // gone by the time a tool call runs. The session id below is minted by this
     // route, not by MCP: 2026-07-28 removes `Mcp-Session-Id` and instructs
-    // servers not to mint or echo it. Everything in this block goes away once
-    // this route moves to `createMcpHandler` and clients speak 2026-07-28.
-    const sessionId = resolveSessionId(req);
-    res.setHeader("Mcp-Session-Id", sessionId);
+    // servers not to mint or echo it. This route already serves 2026-07-28;
+    // everything in this block goes away once clients speak it too.
+    //
+    // A 2026-07-28 request is skipped: its client never echoes the id, so a
+    // minted one would be fresh on every request and recall nothing, and the
+    // revision forbids sending it.
+    const sessionId = (await isLegacyEra(req))
+      ? resolveSessionId(req)
+      : undefined;
+    if (sessionId) res.setHeader("Mcp-Session-Id", sessionId);
 
     // Only `initialize` may assert an identity. Honouring `clientInfo` on any
     // method would let a `tools/call` restamp its own attribution per request,
@@ -243,7 +296,7 @@ function registerMcpRoutes(
       isRecord(req.body?.params?.clientInfo)
         ? req.body.params.clientInfo
         : undefined;
-    if (legacyClientInfo) {
+    if (sessionId && legacyClientInfo) {
       rememberSession(sessionId, {
         clientName:
           typeof legacyClientInfo.name === "string"
@@ -255,12 +308,15 @@ function registerMcpRoutes(
             : undefined,
       });
     }
-    const session = recallSession(sessionId);
+    const session = sessionId ? recallSession(sessionId) : undefined;
     // --- END AFT-215 bridge ---
 
-    // The per-request envelope wins whenever it is present, so the bridge above
-    // stops being consulted on its own as clients migrate. Removing it is then
-    // a dead-code deletion rather than a behavioural change.
+    // The per-request envelope wins whenever it is present, so for client
+    // identity the bridge above stops being consulted on its own as clients
+    // migrate. It is not dead code yet: the session is also the only carrier
+    // of `contextVersions` (the catalog revision an AFS query used), which the
+    // 2026-07-28 envelope has no field for. A 2026-07-28 request has no
+    // session, so its AFS submits carry no `context` provenance member.
     const clientName = requestClientInfo?.name ?? session?.clientName;
     const clientVersion = requestClientInfo?.version ?? session?.clientVersion;
     // Resolved before the provenance scope opens, so the value the scope stores
@@ -287,20 +343,74 @@ function registerMcpRoutes(
     };
 
     await runWithRequestProvenance(context, async () => {
+      // One handler per POST, like the transport it replaces: its factory
+      // closes over this request's context (namespace, AGS host, provenance),
+      // which the SDK's own factory context does not carry. It serves MCP
+      // 2026-07-28 and answers 2025-era requests statelessly. The token
+      // reaches tools as ctx.http.authInfo because toNodeHandler passes
+      // req.auth through.
+      //
+      // `maxSubscriptions: 0` refuses `subscriptions/listen` in-band: this
+      // handler lives for one POST, so its event bus can never deliver an
+      // event, and an accepted stream would only hold a connection open with
+      // keep-alives. The servers advertise fixed lists, so well-behaved
+      // clients do not ask.
+      //
+      // The handler's `onerror` reports both client mistakes (bad content
+      // type, malformed envelope, unsupported revision, refused listen) and
+      // server failures, which the SDK answers with a 500. See
+      // `isClientMistake`.
+      const servers: McpServer[] = [];
+      const handler = createMcpHandler(
+        async () => {
+          const server = await factory(context);
+          servers.push(server);
+          return server;
+        },
+        {
+          legacy: "stateless",
+          maxSubscriptions: 0,
+          onerror: (error) => {
+            if (isClientMistake(error)) {
+              // The stack is kept so a misclassified failure still has its
+              // trail.
+              log.warn(
+                {
+                  handler: "MCP POST",
+                  namespace,
+                  error: error.message,
+                  stack: error.stack,
+                },
+                "MCP request rejected by the protocol handler",
+              );
+            } else {
+              logError(error, log, { handler: "MCP POST", namespace });
+            }
+          },
+        },
+      );
+      res.on("close", async () => {
+        // Best-effort teardown: a rejection here has no request left to fail,
+        // and must not become an unhandled rejection, so it is settled, never
+        // thrown.
+        await Promise.allSettled([
+          handler.close(),
+          ...servers.map((server) => server.close()),
+        ]);
+      });
       try {
-        const server = await factory(context);
-        const transport = new NodeStreamableHTTPServerTransport({
-          sessionIdGenerator: undefined,
-        });
-        await server.connect(transport);
-        await transport.handleRequest(req, res, req.body);
-        res.on("close", async () => {
-          await transport.close();
-          await server.close();
-        });
+        await toNodeHandler(handler, {
+          onerror: (error) =>
+            logError(error, log, { handler: "MCP POST", namespace }),
+        })(req, res, req.body);
       } catch (error: unknown) {
-        // Log error for debugging with proper type narrowing
+        // A last-resort guard: the handler answers its own failures with a 500
+        // and reports them through its `onerror`, and `toNodeHandler` reports
+        // conversion and fetch failures through its own, so this runs only if
+        // writing the response itself throws.
         logError(error, log, { handler: "MCP POST", namespace });
+        // toNodeHandler may already have started the response.
+        if (res.headersSent) return;
         res
           .status(500)
           .json(
@@ -353,9 +463,11 @@ function registerMcpRoutes(
 
     app.get(routePattern, async (_: Request, res: Response) => {
       // MCP Streamable HTTP reserves GET for server→client SSE and mandates
-      // 405 where no stream is offered. This server is stateless
-      // (sessionIdGenerator: undefined), so there is never one to open; going
-      // stateful means branching on `Accept: text/event-stream` here.
+      // 405 where no stream is offered. This server is stateless (2025-era
+      // requests are served with `legacy: "stateless"`, and 2026-07-28
+      // `subscriptions/listen` is refused in postHandler), so there is never
+      // one to open; going stateful means branching on
+      // `Accept: text/event-stream` here.
       //
       // Never answer 200: rmcp (>= 2.0, used by Codex) opens OAuth discovery
       // with a GET on this URL and reads any 200 as the RFC 9728 metadata

@@ -64,6 +64,28 @@ function stripOutputSchemaDialect(server: McpServer): void {
 }
 
 /**
+ * Advertises the tool, prompt and resource lists as fixed. The SDK turns
+ * `listChanged` on as soon as one is registered, but a server here is built per
+ * request and never changes its lists, so no change event can ever be sent.
+ * Left on, it makes 2026-07-28 clients hold a `subscriptions/listen` stream
+ * open for the whole session, waiting for events that never come.
+ */
+function advertiseFixedLists(server: McpServer): void {
+  const capabilities = server.server.getCapabilities();
+  server.server.registerCapabilities({
+    ...(capabilities.tools && {
+      tools: { ...capabilities.tools, listChanged: false },
+    }),
+    ...(capabilities.prompts && {
+      prompts: { ...capabilities.prompts, listChanged: false },
+    }),
+    ...(capabilities.resources && {
+      resources: { ...capabilities.resources, listChanged: false },
+    }),
+  });
+}
+
+/**
  * Creates a new MCP server instance with tools and prompts registered.
  *
  * @param name - Server name
@@ -117,6 +139,7 @@ async function createServer(
     await registerRendererResource(server);
   }
 
+  advertiseFixedLists(server);
   stripOutputSchemaDialect(server);
   traceToolCalls(server);
 
