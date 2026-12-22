@@ -16,6 +16,10 @@
   - A call to a tool that doesn't exist now returns a JSON-RPC protocol error (`Tool <name> not found`) instead of a result with `isError: true`, so the client's call fails rather than returning.
   - Error messages no longer start with `MCP error <code>: `. The code is still in the error's `code` field.
 
+### Fixed
+
+- **Hosted mode binds the route namespace to the tenant (AFT-116).** A request to `/mcp/<namespace>` is now rejected with `403` unless the namespace equals the leading label of the host it arrived on, and, when the token's issuer names a namespace (`https://<parent host>/<namespace>`), unless that namespace matches too. Before, only the namespace's syntax was checked, so the tools could default to one namespace while forwarding another tenant's token. The rejection happens before the token is verified and is logged as a suspicious request: `namespace_host_mismatch`, or `namespace_issuer_mismatch` for the issuer case. With the default `MCP_VALIDATE_TOKEN_ISSUER=true`, the existing issuer check usually rejects that case first and logs it as `issuer_host_mismatch`. The comparison is case-sensitive, and the base `/mcp` path and standalone mode are unchanged.
+
 ## v2026.7.0 (2026-12-10)
 
 ### Added

@@ -161,7 +161,8 @@ describe("WWW-Authenticate header in hosted mode (non-colocated AGS)", () => {
   test("namespace-aware WWW-Authenticate includes the full resource path", async () => {
     const agsHost = "teststudio-beta.internal.gamingservices.accelbyte.io";
 
-    const res = await fetch(`${baseUrl}/mcp/myns`, {
+    // The namespace matches the host's leading label, as hosted mode requires.
+    const res = await fetch(`${baseUrl}/mcp/teststudio-beta`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -186,7 +187,7 @@ describe("WWW-Authenticate header in hosted mode (non-colocated AGS)", () => {
     const match = wwwAuth!.match(/resource_metadata="([^"]+)"/);
     assert.equal(
       match![1],
-      `https://${agsHost}/.well-known/oauth-protected-resource/mcp/myns`,
+      `https://${agsHost}/.well-known/oauth-protected-resource/mcp/teststudio-beta`,
     );
   });
 
@@ -778,7 +779,9 @@ describe("hosted mode without a trusted proxy", () => {
 
   test("ignores attacker-controlled hosted headers in WWW-Authenticate", async () => {
     const attackerHost = "attacker.example.com";
-    const res = await fetch(`${untrustedBaseUrl}/mcp/myns`, {
+    // The namespace matches the forged host's leading label, so the request
+    // gets past the namespace binding and reaches the challenge under test.
+    const res = await fetch(`${untrustedBaseUrl}/mcp/attacker`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -803,7 +806,7 @@ describe("hosted mode without a trusted proxy", () => {
       res.headers
         .get("www-authenticate")
         ?.match(/resource_metadata="([^"]+)"/)?.[1],
-      `${MCP_SERVER_URL}/.well-known/oauth-protected-resource/mcp/myns`,
+      `${MCP_SERVER_URL}/.well-known/oauth-protected-resource/mcp/attacker`,
     );
 
     const metadataRes = await fetch(

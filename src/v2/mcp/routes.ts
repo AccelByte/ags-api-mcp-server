@@ -3,7 +3,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Express, Request, Response } from "express";
+import type { Express, Request, RequestHandler, Response } from "express";
 import { toNodeHandler, toWebRequest } from "@modelcontextprotocol/node";
 import {
   type AuthInfo,
@@ -18,6 +18,7 @@ import {
 import setAuthFromToken, {
   parseAuthorizationHeader,
 } from "../auth/middleware.js";
+import { extractTokenIssuer } from "../auth/host-resolver.js";
 import log from "../logger.js";
 import securityLog from "../security-logger.js";
 import { jsonRPCError, logError, derivePublicResourceBase } from "../utils.js";
@@ -94,6 +95,79 @@ function isClientMistake(error: Error): boolean {
     CLIENT_MISTAKE_MESSAGES.some((pattern) => pattern.test(error.message))
   );
 }
+
+/** The syntax a route namespace must have; checked by postHandler. */
+const NAMESPACE_SYNTAX = /^[a-zA-Z0-9_-]+$/;
+
+/**
+ * The namespace a token's issuer names, if it is a namespaced tenant issuer:
+ * `https://<parent host>/<namespace>`, presented at `<label>.<parent host>`.
+ * Any other issuer names no namespace.
+ */
+function issuerNamespace(
+  issuer: string,
+  derivedHost: string,
+): string | undefined {
+  const [issuerHost, ...segments] = issuer
+    .replace(/^https?:\/\//, "")
+    .replace(/\/$/, "")
+    .split("/");
+  if (segments.length !== 1 || !issuerHost) return undefined;
+  if (!derivedHost.endsWith(`.${issuerHost.toLowerCase()}`)) return undefined;
+  return segments[0];
+}
+
+/**
+ * Hosted mode: binds the route's `:namespace` to the tenant the request is
+ * for. The namespace must equal the derived host's leading label, and a
+ * namespaced token issuer must name the same namespace. Otherwise the tools
+ * would default to one namespace while forwarding another tenant's token.
+ * Runs before the token is verified, so a mismatch never sets `req.auth`.
+ */
+const bindRouteNamespace: RequestHandler = (req, res, next) => {
+  const { namespace } = req.params as { namespace?: string };
+  // Invalid syntax is rejected by postHandler, with its own 400.
+  if (!namespace || !NAMESPACE_SYNTAX.test(namespace)) {
+    next();
+    return;
+  }
+
+  const derivedHost = req.ags
+    ? new URL(req.ags.baseUrl).hostname.toLowerCase()
+    : undefined;
+  const token = parseAuthorizationHeader(req.headers.authorization)?.token;
+  const tokenIssuer = token ? extractTokenIssuer(token) : undefined;
+
+  let reason: string | undefined;
+  if (!derivedHost || derivedHost.split(".")[0] !== namespace) {
+    reason = "namespace_host_mismatch";
+  } else if (tokenIssuer) {
+    const named = issuerNamespace(tokenIssuer, derivedHost);
+    if (named !== undefined && named !== namespace) {
+      reason = "namespace_issuer_mismatch";
+    }
+  }
+  if (!reason) {
+    next();
+    return;
+  }
+
+  securityLog.suspiciousRequest({
+    ip: req.ip,
+    reason,
+    host: derivedHost,
+    tokenIssuer,
+    path: req.path,
+  });
+  res
+    .status(403)
+    .json(
+      jsonRPCError(
+        ProtocolErrorCode.InvalidRequest,
+        "Namespace does not match this host or token",
+      ),
+    );
+};
 
 export interface McpRequestContext {
   agsBaseUrl: string;
@@ -221,7 +295,7 @@ function registerMcpRoutes(
     const { namespace }: { namespace?: string } = req.params;
 
     // Validate namespace if present to prevent path injection
-    if (namespace && !/^[a-zA-Z0-9_-]+$/.test(namespace)) {
+    if (namespace && !NAMESPACE_SYNTAX.test(namespace)) {
       res
         .status(400)
         .json(
@@ -446,10 +520,14 @@ function registerMcpRoutes(
   // Register routes for both the base path and the namespace-parameterized path
   const routePatterns = [mcpBasePath || "/", `${mcpBasePath}/:namespace`];
 
+  // Hosted mode binds the namespace before anything else sees the request.
+  const namespaceBinding = hostedMode ? [bindRouteNamespace] : [];
+
   routePatterns.forEach((routePattern) => {
     if (enableAuth) {
       app.post(
         routePattern,
+        ...namespaceBinding,
         setAuthFromToken({
           defaultAgsBaseUrl:
             defaultAgsBaseUrl || "https://development.accelbyte.io",
@@ -458,7 +536,7 @@ function registerMcpRoutes(
         postHandler,
       );
     } else {
-      app.post(routePattern, postHandler);
+      app.post(routePattern, ...namespaceBinding, postHandler);
     }
 
     app.get(routePattern, async (_: Request, res: Response) => {
