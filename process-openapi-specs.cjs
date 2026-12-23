@@ -14,7 +14,7 @@ const path = require('path');
  * - Removes externalDocs field from specs
  * - Removes x-docs field from specs
  * - Removes realm field from x-version
- * - Ignores specified services (buildinfo, challenge, differ, eventlog, matchmaking, sessionbrowser, ugc)
+ * - Ignores specified services (buildinfo, differ, eventlog, matchmaking, sessionbrowser)
  * - Prettifies JSON output
  */
 
@@ -31,8 +31,7 @@ const IGNORED_SERVICES = [
     'differ', 
     'eventlog',
     'matchmaking',
-    'sessionbrowser',
-    'ugc'
+    'sessionbrowser'
 ];
 
 function parseArguments() {
