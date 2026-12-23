@@ -199,6 +199,22 @@ export class OpenApiTools {
     return !this.options.includeWriteRequests;
   }
 
+  /**
+   * A view of these tools that targets another server. It shares the loaded
+   * specs and leaves this instance unchanged, so it is cheap enough to create
+   * per request.
+   */
+  withDefaultServerUrl(serverUrl: string): OpenApiTools {
+    return Object.create(this, {
+      options: {
+        value: {
+          ...this.options,
+          defaultServerUrl: this.normalizeServerUrl(serverUrl),
+        },
+      },
+    }) as OpenApiTools;
+  }
+
   async searchApis(args: SearchApisArgs = {}): Promise<object> {
     if (this.operations.length === 0) {
       throw new Error(
@@ -259,7 +275,7 @@ export class OpenApiTools {
         description: operation.description,
         tags: operation.tags,
         operationId: operation.operationId,
-        servers: operation.servers,
+        servers: this.effectiveServers(operation.servers),
         parameterCount: operation.parameters.length,
         hasRequestBody: Boolean(operation.requestBody),
         score,
@@ -268,7 +284,7 @@ export class OpenApiTools {
         spec: spec.name,
         title: spec.title,
         version: spec.version,
-        servers: spec.servers,
+        servers: this.effectiveServers(spec.servers),
       })),
     };
   }
@@ -290,7 +306,7 @@ export class OpenApiTools {
       description: operation.description,
       operationId: operation.operationId,
       tags: operation.tags,
-      servers: operation.servers,
+      servers: this.effectiveServers(operation.servers),
       parameters: operation.parameters,
       requestBody: operation.requestBody,
       responses: operation.responses,
@@ -1633,11 +1649,17 @@ export class OpenApiTools {
           typeof server === "string" && server.length > 0,
       )
       .map((server) => this.normalizeServerUrl(server));
-    const uniqueServers = this.unique(normalized);
-    if (uniqueServers.length === 0 && this.options.defaultServerUrl) {
-      return [this.options.defaultServerUrl];
-    }
-    return uniqueServers;
+    return this.unique(normalized);
+  }
+
+  /**
+   * Resolved on read, never stored on the operation: the loaded specs are
+   * shared by tenants with different default server URLs.
+   */
+  private effectiveServers(servers: string[]): string[] {
+    return servers.length === 0 && this.options.defaultServerUrl
+      ? [this.options.defaultServerUrl]
+      : servers;
   }
 
   /**
