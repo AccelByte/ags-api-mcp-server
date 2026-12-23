@@ -343,7 +343,23 @@ export class OpenApiTools {
       );
     }
 
-    const url = this.operationUrl(operation, args.pathParams);
+    let url: URL;
+    try {
+      url = this.operationUrl(operation, args.pathParams);
+    } catch (error) {
+      logger.error(
+        {
+          tool: "run-apis",
+          operationId: operation.id,
+          message: "Failed to resolve path template",
+          pathTemplate: operation.path,
+          pathParams: args.pathParams,
+          error: error instanceof Error ? error.message : error,
+        },
+        "run-apis path resolution failure",
+      );
+      throw error;
+    }
 
     this.validateQueryParameters(operation, args.query);
     this.validateRequestBody(operation, args.body);
@@ -1001,26 +1017,9 @@ export class OpenApiTools {
       operation.servers[0] ||
       ""
     ).replace(/\/$/, "");
-    let resolvedPath: string;
-    try {
-      resolvedPath = this.buildPath(operation.path, pathParams);
-    } catch (error) {
-      logger.error(
-        {
-          tool: "run-apis",
-          operationId: operation.id,
-          message: "Failed to resolve path template",
-          pathTemplate: operation.path,
-          pathParams,
-          error: error instanceof Error ? error.message : error,
-        },
-        "run-apis path resolution failure",
-      );
-      throw error;
-    }
-    resolvedPath = this.applyBasePath(
+    const resolvedPath = this.applyBasePath(
       baseUrl,
-      resolvedPath,
+      this.buildPath(operation.path, pathParams),
       operation.basePath,
     );
 

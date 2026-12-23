@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
-import { after, before, beforeEach, describe, test } from "node:test";
+import { after, before, beforeEach, describe, mock, test } from "node:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +14,7 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 
+import { logger } from "../../../../src/logger.js";
 import type { Config } from "../../../../src/v2/config.js";
 import registerMcpRoutes from "../../../../src/v2/mcp/routes.js";
 import createServer from "../../../../src/v2/mcp/server.js";
@@ -116,7 +117,7 @@ describe("run-apis write approval over HTTP", () => {
         name: "run-apis",
         arguments: { apiId: "demo:POST:/items", ...args },
       });
-      const { error } = result.structuredContent as {
+      const { error } = (result.structuredContent ?? {}) as {
         error?: { message: string };
       };
       return {
@@ -195,6 +196,28 @@ describe("run-apis write approval over HTTP", () => {
     );
     assert.equal(refused.prompts, 0);
     assert.equal(downstreamCalls, 1);
+  });
+
+  [{}, { allow: true }].forEach((args) => {
+    test(`a missing path parameter is logged once, given ${JSON.stringify(args)}`, async () => {
+      const error = mock.method(logger, "error", () => {});
+      try {
+        await postItem(
+          "auto",
+          { action: "accept" },
+          { apiId: "demo:DELETE:/users/{userId}/items", ...args },
+        );
+        const failures = error.mock.calls.filter(
+          (call) =>
+            (call.arguments as unknown[])[1] ===
+            "run-apis path resolution failure",
+        );
+        assert.equal(failures.length, 1);
+        assert.equal(downstreamCalls, 0);
+      } finally {
+        error.mock.restore();
+      }
+    });
   });
 
   // 2025-era clients declare capabilities only on `initialize`, which this
