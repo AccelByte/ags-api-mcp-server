@@ -57,8 +57,8 @@ pipeline {
     stage('Build') {
       steps {
         sh "docker buildx inspect ${imageName}-builder || docker buildx create --name ${imageName}-builder --use"
-        sh "docker buildx build -t ${imageName}:test --platform linux/amd64,linux/arm64 ."
-        sh "docker buildx build -t ${imageName}:test --load ."
+        sh "docker buildx build --build-arg GIT_COMMIT=\$(git rev-parse HEAD) -t ${imageName}:test --platform linux/amd64,linux/arm64 ."
+        sh "docker buildx build --build-arg GIT_COMMIT=\$(git rev-parse HEAD) -t ${imageName}:test --load ."
       }
       post {
         always {

@@ -34,6 +34,10 @@ ENV NODE_ENV=production \
     MCP_PORT=3000 \
     MCP_PATH=/mcp
 
+# After the COPYs, so a new commit does not invalidate their layers.
+ARG GIT_COMMIT=""
+ENV GIT_COMMIT=${GIT_COMMIT}
+
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=5 \

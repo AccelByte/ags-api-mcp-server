@@ -12,6 +12,8 @@
 
 - **UGC service through the generic tools.** The UGC spec (justice-ugc-service 2.29.2, 155 operations) is now bundled, so `search-apis`, `describe-apis` and `run-apis` reach it.
 
+- **`version.json` reports the commit.** `GET /mcp/version.json` now includes `commit`, the full hash of the commit the image was built from, so two deployments on the same version can be told apart. It comes from the `GIT_COMMIT` Docker build argument, which CI sets, and is left out when that is empty.
+
 ### Changed
 
 - **MCP TypeScript SDK v2 (AFT-174).** The server moves from `@modelcontextprotocol/sdk` 1.x to the v2 packages (`@modelcontextprotocol/server`, `client`, `core` and `node` 2.5), `@modelcontextprotocol/ext-apps` to 2.2 and `zod` to 4.2. Tools, prompts, resources and auth work as before. Clients can see two differences:

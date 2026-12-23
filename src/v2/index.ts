@@ -12,7 +12,7 @@ import registerOAuthRoutes, {
 import { resolveAgsHost } from "./auth/host-resolver.js";
 import { prewarmJwksCache } from "./auth/middleware.js";
 import createServer from "./mcp/server.js";
-import { name, version } from "./version.js";
+import { commit, name, version } from "./version.js";
 
 const app: Express = createExpress();
 
@@ -48,7 +48,7 @@ registerMcpRoutes(app, mcpServerFactory, {
   // shared-auth-server topology in the first place.
   allowParentDomainIssuer:
     config.hosted.enabled && config.hosted.allowParentDomainIssuer,
-  serverInfo: { name, version },
+  serverInfo: { name, version, commit },
 });
 
 // Root informational endpoint

@@ -57,7 +57,7 @@ curl http://localhost:3000/mcp/version.json
 # {"name":"ags-api-mcp-server","version":"..."}
 ```
 
-`version.json` is the identity probe for deployments whose ingress forwards only `/mcp*` (hosted AGS), where `/` and `/health` never arrive. The MCP paths themselves answer `405`; see `src/v2/mcp/routes.ts` for why a `200` there breaks OAuth discovery.
+`version.json` is the identity probe for deployments whose ingress forwards only `/mcp*` (hosted AGS), where `/` and `/health` never arrive. Images built by CI also report `commit`, the full hash they were built from; it is left out elsewhere. The MCP paths themselves answer `405`; see `src/v2/mcp/routes.ts` for why a `200` there breaks OAuth discovery.
 
 ---
 

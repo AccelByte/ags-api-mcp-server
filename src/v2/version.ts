@@ -17,3 +17,6 @@ const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
 
 export const { name } = pkg;
 export const { version } = pkg;
+
+/** The commit the image was built from; undefined outside CI-built images. */
+export const commit = process.env.GIT_COMMIT || undefined;

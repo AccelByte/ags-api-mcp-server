@@ -236,11 +236,12 @@ interface RegisterMcpRoutesOptions {
   allowParentDomainIssuer?: boolean;
 
   /**
-   * If provided, `GET <mcpPath>/version.json` returns this {name, version}
-   * payload — the only server-identity probe hosted deployments have, whose
-   * ingress forwards /mcp* and so never reaches / or /health.
+   * If provided, `GET <mcpPath>/version.json` returns this
+   * {name, version, commit} payload, without `commit` when it is unknown — the
+   * only server-identity probe hosted deployments have, whose ingress forwards
+   * /mcp* and so never reaches / or /health.
    */
-  serverInfo?: { name: string; version: string };
+  serverInfo?: { name: string; version: string; commit?: string };
 }
 
 /**
@@ -509,8 +510,8 @@ function registerMcpRoutes(
   // with 200 serverInfo — the exact body that breaks rmcp's OAuth discovery.
   // The dot makes that collision impossible.
   //
-  // Name and version are disclosed unauthenticated by design; gate at the
-  // ingress if a deployment objects to fingerprinting.
+  // Name, version and commit are disclosed unauthenticated by design; gate at
+  // the ingress if a deployment objects to fingerprinting.
   if (serverInfo) {
     app.get(`${mcpBasePath}/version.json`, (_: Request, res: Response) => {
       res.json(serverInfo);
