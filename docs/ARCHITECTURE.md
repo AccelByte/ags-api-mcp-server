@@ -11,6 +11,8 @@ This document describes how the AGS API MCP Server is designed and why, includin
 - [Performance Characteristics](#performance-characteristics)
 - [Security](#security)
 - [Design Rationale](#design-rationale)
+- [Core Tenets](#core-tenets)
+- [Adding a Tool](#adding-a-tool)
 
 ---
 
@@ -409,6 +411,46 @@ See [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md) for configuration of th
 - **Stateless** — aligns with modern API design (JWT bearer tokens); no session bugs, leaks, or race conditions.
 - **HTTP POST-only** — most deployments are HTTP-based; MCP spec permits `405` for `GET`/`DELETE`; simpler to debug, monitor, and load-balance.
 - **No server-managed OAuth** — clients control token lifecycle and can use any auth method; keeps the server stateless.
+
+---
+
+## Core Tenets
+
+The server gives an AI assistant access to every AGS API, as the signed-in user, through one server.
+
+1. **One generic path to every API.** The model calls every API through `search-apis`, `describe-apis` and `run-apis`, not a tool per endpoint. Every tool definition takes up the model's context whether it is used or not, so the model loads an API's details through these three only when it needs them.
+2. **An improvement works for every service.** Make the model better at APIs through that shared path and the specs, not through tools for one service. A tool for one service helps only that service, and once one service has its own tools, there is no reason to refuse the next.
+3. **Know-how is content, not code.** How to do a task with the APIs (which endpoints, in what order) ships as a playbook or a workflow. It costs context only when used, and adding one needs no code.
+4. **One server to install.** New capabilities, such as analytics, are added to this server, not shipped as a separate one, so users get them without installing anything new.
+5. **The server acts as the user.** The server has no credentials of its own: AGS calls carry the caller's token, so it can never do more than the user could.
+6. **Structured output is the contract.** Tools return `structuredContent`; a consumer that needs another format builds it from that. Formatting for one consumer serves only that consumer.
+
+---
+
+## Adding a Tool
+
+A new model-facing tool is added only if the answer to every question is yes.
+
+| Question | If no, use instead |
+|----------|--------------------|
+| **Does it do something the model can't do with `search-apis`, `describe-apis` and `run-apis`?** For example: combine calls across services, show a UI, or read something the model never sees. A tool that maps to one endpoint is a no. | If the model can't find the endpoint, improve its summary in the owning service's OpenAPI spec. If it needs to know which endpoints to call and in what order, add a playbook; if the steps are fixed, a workflow. |
+| **Does it work for every service, or for none in particular?** A tool for one service (`ams_*`, `adt_*`) is a no. | Add a playbook or workflow for that service, or improve the shared path: `search-apis`, `describe-apis`, `run-apis` or the OpenAPI specs. |
+| **Is it useful to every client, not shaped for one consumer?** An export built for one destination (a Slack file, for example) is a no. | Return `structuredContent`, and let that consumer build its own format from it. |
+
+A tool that passes is still built to the design rationale and core tenets above: stateless, using the caller's token, with `structuredContent` output.
+
+**Exceptions:**
+
+- **App-only tools** (`visibility: ["app"]`) skip these questions. Only an MCP App widget calls them, and the model never sees them, so they cost it no context. They still follow the tenets.
+- **MCP App products.** An MCP App product is a UI the user works in: it shows what text can't, such as charts, or lets the user act in it, such as pinning or editing. MCP App products, such as AI Analytics (the `render_*` tools and `open_dashboard`), may be specific to one service, because an MCP App can only be opened by a tool, and tenet 4 keeps that tool in this server. They must still pass the other two questions.
+
+**When to revisit.** These rules reflect what MCP clients and models can do today. Re-review them when that changes, including but not limited to:
+
+- clients broadly support loading tools on demand or MCP skills, which changes what tenets 1 and 3 assume;
+- models handle many more tools, or larger tool arguments, without losing accuracy;
+- a proposed tool fails the questions, but the team still believes it belongs here.
+
+Change a rule by opening a PR against this section, not by adding an exception in code.
 
 ---
 

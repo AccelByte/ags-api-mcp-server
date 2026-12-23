@@ -102,6 +102,10 @@ Unless explicitly requested, avoid:
 * Modifying V1 code when working on V2 features
 * Touching files outside the current task area
 
+### Adding a Tool
+
+Before adding or proposing a model-facing tool, apply the guardrails in `docs/ARCHITECTURE.md` ("Adding a Tool"). A tool is added only if it passes every question; otherwise use the alternative listed there (usually a spec fix, a playbook or a workflow), unless one of the exceptions listed there applies. The server's core tenets are in the same file ("Core Tenets").
+
 ### Locked-In Assumptions
 
 * V2 stateless architecture is intentional (see `docs/ARCHITECTURE.md`)
@@ -115,7 +119,7 @@ Unless explicitly requested, avoid:
 * `CLAUDE.md` ← **Authoritative architectural overview** (you are here)
 * `README.md` → Main project documentation, hosted-server install
 * `INSTALL.md` → AI-assistant install guide for the hosted server
-* `docs/ARCHITECTURE.md` → Architecture, security (JWT, SSRF, rate limits), render tools, AFS operations
+* `docs/ARCHITECTURE.md` → Architecture, security (JWT, SSRF, rate limits), render tools, AFS operations, core tenets, guardrails for adding a tool
 * `docs/ENVIRONMENT_VARIABLES.md` → Environment configuration
 * `docs/DEVELOPMENT.md` → Self-hosting, development, testing, and Docker deployment
 * `docs/v1/README.md` → V1 legacy archive (single file)

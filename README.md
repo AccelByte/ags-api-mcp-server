@@ -285,7 +285,7 @@ Clearing authentication only removes the **local OAuth state** (the cached regis
 ## Documentation
 
 - [Installation Guide](INSTALL.md) — followed by the Quick Install prompt; readable on its own
-- [Architecture](docs/ARCHITECTURE.md) — design, security mechanisms, render tools, AFS operations
+- [Architecture](docs/ARCHITECTURE.md) — design, security mechanisms, render tools, AFS operations, core tenets and guardrails for adding a tool
 - [Environment Variables](docs/ENVIRONMENT_VARIABLES.md) — for self-hosters
 - [Self-Hosting & Development](docs/DEVELOPMENT.md) — build, run, test, deploy with Docker
 
