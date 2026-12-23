@@ -343,41 +343,10 @@ export class OpenApiTools {
       );
     }
 
-    const baseUrl = (
-      this.options.defaultServerUrl ||
-      operation.servers[0] ||
-      ""
-    ).replace(/\/$/, "");
-    let resolvedPath: string;
-    try {
-      resolvedPath = this.buildPath(operation.path, args.pathParams);
-    } catch (error) {
-      logger.error(
-        {
-          tool: "run-apis",
-          operationId: operation.id,
-          message: "Failed to resolve path template",
-          pathTemplate: operation.path,
-          pathParams: args.pathParams,
-          error: error instanceof Error ? error.message : error,
-        },
-        "run-apis path resolution failure",
-      );
-      throw error;
-    }
-    resolvedPath = this.applyBasePath(
-      baseUrl,
-      resolvedPath,
-      operation.basePath,
-    );
+    const url = this.operationUrl(operation, args.pathParams);
 
     this.validateQueryParameters(operation, args.query);
     this.validateRequestBody(operation, args.body);
-
-    const url = new URL(
-      baseUrl +
-        (resolvedPath.startsWith("/") ? resolvedPath : `/${resolvedPath}`),
-    );
 
     await this.assertNotPrivateUrl(url);
 
@@ -1008,6 +977,57 @@ export class OpenApiTools {
     } catch {
       return undefined;
     }
+  }
+
+  /**
+   * The method and URL (without the query string) a `run-apis` call would be
+   * sent to, or undefined when the arguments do not name a runnable operation.
+   */
+  requestTarget(args: RunApiArgs): string | undefined {
+    try {
+      const operation = this.findOperation(args);
+      return `${operation.method} ${this.operationUrl(operation, args.pathParams)}`;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private operationUrl(
+    operation: ApiOperation,
+    pathParams: RunApiArgs["pathParams"],
+  ): URL {
+    const baseUrl = (
+      this.options.defaultServerUrl ||
+      operation.servers[0] ||
+      ""
+    ).replace(/\/$/, "");
+    let resolvedPath: string;
+    try {
+      resolvedPath = this.buildPath(operation.path, pathParams);
+    } catch (error) {
+      logger.error(
+        {
+          tool: "run-apis",
+          operationId: operation.id,
+          message: "Failed to resolve path template",
+          pathTemplate: operation.path,
+          pathParams,
+          error: error instanceof Error ? error.message : error,
+        },
+        "run-apis path resolution failure",
+      );
+      throw error;
+    }
+    resolvedPath = this.applyBasePath(
+      baseUrl,
+      resolvedPath,
+      operation.basePath,
+    );
+
+    return new URL(
+      baseUrl +
+        (resolvedPath.startsWith("/") ? resolvedPath : `/${resolvedPath}`),
+    );
   }
 
   private findOperation(args: DescribeApiArgs | RunApiArgs): ApiOperation {

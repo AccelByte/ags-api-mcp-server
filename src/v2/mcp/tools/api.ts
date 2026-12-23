@@ -429,11 +429,23 @@ async function setupApiTools(
         };
       }
 
+      // If pathParams.namespace is not set, use defaultNamespace from the URL
+      const effectivePathParams = { ...pathParams };
+      if (!effectivePathParams.namespace && defaultNamespace) {
+        effectivePathParams.namespace = defaultNamespace;
+      }
+
       if (requiresConsent && resolvedMethod) {
         const methodUpper = resolvedMethod.toUpperCase();
+        const target = openApiTools.requestTarget({
+          apiId,
+          spec,
+          method,
+          path,
+          pathParams: effectivePathParams,
+        });
         const approval = elicitAllow(mcpServer, ctx, allow, {
-          message: `Do you allow this ${methodUpper} API request?`,
-          description: `Whether the user allows this ${methodUpper} API request.`,
+          message: `Allow ${target ?? `this ${methodUpper} API request`}?`,
           refused: `User did not allow this ${methodUpper} API request.`,
         });
 
@@ -453,12 +465,6 @@ async function setupApiTools(
 
       const shouldUseToken = useAccessToken !== false;
       const token = shouldUseToken ? ctx.http?.authInfo?.token : undefined;
-
-      // If pathParams.namespace is not set, use defaultNamespace from the URL
-      const effectivePathParams = { ...pathParams };
-      if (!effectivePathParams.namespace && defaultNamespace) {
-        effectivePathParams.namespace = defaultNamespace;
-      }
 
       const rawResult = await openApiTools.runApi(
         {

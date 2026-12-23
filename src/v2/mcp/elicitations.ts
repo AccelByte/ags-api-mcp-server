@@ -26,16 +26,14 @@ function elicitAllow(
   server: McpServer,
   ctx: ServerContext,
   allow: boolean | undefined,
-  messages: { message: string; description: string; refused: string },
+  messages: { message: string; refused: string },
 ): AllowResult {
   const refused: AllowResult = { status: "refused", error: messages.refused };
   if (allow !== undefined) return allow ? { status: "allowed" } : refused;
 
   const answer = inputResponse(ctx.mcpReq.inputResponses, ALLOW);
   if (answer.kind === "elicit") {
-    return answer.action === "accept" && answer.content?.[ALLOW] === true
-      ? { status: "allowed" }
-      : refused;
+    return answer.action === "accept" ? { status: "allowed" } : refused;
   }
 
   if (!server.server.getClientCapabilities()?.elicitation) {
@@ -53,10 +51,8 @@ function elicitAllow(
           message: messages.message,
           requestedSchema: {
             type: "object",
-            properties: {
-              [ALLOW]: { type: "boolean", description: messages.description },
-            },
-            required: [ALLOW],
+            // No fields: the client's own accept and decline are the answer.
+            properties: {},
           },
         }),
       },

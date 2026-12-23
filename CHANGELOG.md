@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **The write approval prompt has nothing to fill in.** Accepting it approves the `run-apis` write; before, the client also showed a required `allow` field, and accepting without switching it on refused the write. The prompt now names the request, for example `Allow DELETE https://<host>/ugc/v1/admin/namespaces/<namespace>/tags/<tagId>?`. The query string is not shown. The tool's `allow` argument is unchanged.
+
 ### Fixed
 
 - **A `run-apis` write can no longer skip approval by claiming to be a GET.** A call with the `apiId` of a write and `method: "GET"` was treated as a read, so the write was sent without asking the user. Approval now depends on the method that will be sent. Read-only mode was not affected.

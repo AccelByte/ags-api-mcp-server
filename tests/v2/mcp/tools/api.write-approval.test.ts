@@ -27,9 +27,14 @@ paths:
   /items:
     post:
       responses: { '200': { description: OK } }
+  /users/{userId}/items:
+    delete:
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses: { '200': { description: OK } }
 `;
 
-type Answer = { action: "accept" | "decline" | "cancel"; allow?: boolean };
+type Answer = { action: "accept" | "decline" | "cancel" };
 
 describe("run-apis write approval over HTTP", () => {
   const originalAdapter = axios.defaults.adapter;
@@ -96,16 +101,13 @@ describe("run-apis write approval over HTTP", () => {
       },
     );
     let prompts = 0;
+    let prompt: unknown;
     if (answer) {
-      client.setRequestHandler("elicitation/create", async () => {
+      client.setRequestHandler("elicitation/create", async ({ params }) => {
         prompts += 1;
+        prompt = params;
         assert.equal(downstreamCalls, 0, "asked only after calling AGS");
-        return {
-          action: answer.action,
-          ...(answer.allow !== undefined && {
-            content: { allow: answer.allow },
-          }),
-        };
+        return answer;
       });
     }
     await client.connect(new StreamableHTTPClientTransport(url));
@@ -117,14 +119,19 @@ describe("run-apis write approval over HTTP", () => {
       const { error } = result.structuredContent as {
         error?: { message: string };
       };
-      return { prompts, isError: result.isError, message: error?.message };
+      return {
+        prompts,
+        prompt,
+        isError: result.isError,
+        message: error?.message,
+      };
     } finally {
       await client.close();
     }
   }
 
   test("2026-07-28: asks the user, then sends the approved write once", async () => {
-    const result = await postItem("auto", { action: "accept", allow: true });
+    const result = await postItem("auto", { action: "accept" });
 
     assert.equal(result.prompts, 1);
     assert.equal(result.message, undefined);
@@ -143,11 +150,25 @@ describe("run-apis write approval over HTTP", () => {
     assert.equal(downstreamCalls, 0);
   });
 
-  const refusals: Answer[] = [
-    { action: "decline" },
-    { action: "cancel" },
-    { action: "accept", allow: false },
-  ];
+  test("the prompt names the request and has no field to fill in", async () => {
+    const { prompt } = await postItem(
+      "auto",
+      { action: "decline" },
+      {
+        apiId: "demo:DELETE:/users/{userId}/items",
+        pathParams: { userId: "a b/c" },
+      },
+    );
+    const { message, requestedSchema } = prompt as {
+      message: string;
+      requestedSchema: unknown;
+    };
+
+    assert.equal(message, `Allow DELETE ${AGS_URL}/users/a%20b%2Fc/items?`);
+    assert.deepEqual(requestedSchema, { type: "object", properties: {} });
+  });
+
+  const refusals: Answer[] = [{ action: "decline" }, { action: "cancel" }];
   refusals.forEach((answer) => {
     test(`2026-07-28: sends nothing on ${JSON.stringify(answer)}`, async () => {
       const result = await postItem("auto", answer);
@@ -169,7 +190,7 @@ describe("run-apis write approval over HTTP", () => {
 
     const refused = await postItem(
       "auto",
-      { action: "accept", allow: true },
+      { action: "accept" },
       { allow: false },
     );
     assert.equal(refused.prompts, 0);
@@ -180,7 +201,7 @@ describe("run-apis write approval over HTTP", () => {
   // stateless server has forgotten by the time a tool runs.
   const cannotAsk: ["auto" | "legacy", Answer | null][] = [
     ["auto", null],
-    ["legacy", { action: "accept", allow: true }],
+    ["legacy", { action: "accept" }],
   ];
   cannotAsk.forEach(([mode, answer]) => {
     test(`tells the model to ask when the client cannot be prompted (${mode})`, async () => {
