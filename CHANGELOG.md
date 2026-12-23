@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **A `run-apis` write can no longer skip approval by claiming to be a GET.** A call with the `apiId` of a write and `method: "GET"` was treated as a read, so the write was sent without asking the user. Approval now depends on the method that will be sent. Read-only mode was not affected.
+
 ## v2026.7.1 (2026-12-23)
 
 ### Added

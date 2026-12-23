@@ -392,8 +392,10 @@ async function setupApiTools(
       },
       ctx,
     ) => {
-      // Determine the HTTP method for this request
-      let resolvedMethod = method;
+      // The method that will be sent, not the `method` argument: with an
+      // `apiId` the two can differ, and a write must not pass as a GET.
+      let resolvedMethod =
+        openApiTools.operationMethod({ apiId, spec, method, path }) ?? method;
       if (!resolvedMethod && apiId) {
         // Extract method from apiId format: "spec:METHOD:/path"
         const [, methodFromApiId] = apiId.split(":");

@@ -131,6 +131,18 @@ describe("run-apis write approval over HTTP", () => {
     assert.equal(downstreamCalls, 1);
   });
 
+  test("a write named by apiId needs approval whatever method is claimed", async () => {
+    const result = await postItem(
+      "auto",
+      { action: "decline" },
+      { method: "GET" },
+    );
+
+    assert.equal(result.prompts, 1);
+    assert.equal(result.message, "User did not allow this POST API request.");
+    assert.equal(downstreamCalls, 0);
+  });
+
   const refusals: Answer[] = [
     { action: "decline" },
     { action: "cancel" },

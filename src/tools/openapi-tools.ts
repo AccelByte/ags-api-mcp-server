@@ -998,6 +998,18 @@ export class OpenApiTools {
     return { operationCount, skippedDeprecated };
   }
 
+  /**
+   * The method `runApi` would send for these arguments, or undefined when they
+   * name no loaded operation. `apiId` wins over `method`, as it does there.
+   */
+  operationMethod(args: RunApiArgs): string | undefined {
+    try {
+      return this.findOperation(args).method;
+    } catch {
+      return undefined;
+    }
+  }
+
   private findOperation(args: DescribeApiArgs | RunApiArgs): ApiOperation {
     if (args.apiId) {
       const operation = this.operationsById.get(args.apiId);
