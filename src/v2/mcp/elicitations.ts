@@ -1,98 +1,67 @@
 // Copyright (c) 2025 AccelByte Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-import { McpServer } from "@modelcontextprotocol/server";
+import {
+  type InputRequiredResult,
+  inputRequired,
+  inputResponse,
+  type McpServer,
+  type ServerContext,
+} from "@modelcontextprotocol/server";
 
-type ElicitationResult<T> =
-  | { success: true; value: T }
-  | { success: false; error: string };
+type AllowResult =
+  | { status: "allowed" }
+  | { status: "refused"; error: string }
+  /** Return `result` from the tool: the client asks, then retries the call. */
+  | { status: "ask"; result: InputRequiredResult };
 
-async function elicitOptionalValue<T>(
+const ALLOW = "allow";
+
+/**
+ * Resolves the user's approval from the `allow` argument, or from the answer a
+ * retried call carries, or else asks for it. The question is returned rather
+ * than sent: MCP 2026-07-28 has no server-to-client requests.
+ */
+function elicitAllow(
   server: McpServer,
-  value: T | undefined,
-  config: {
-    message: string;
-    fieldName: string;
-    schema: {
-      type: "object";
-      properties: Record<string, unknown>;
-      required?: string[];
-    };
-    errorNotImplementedMessage?: string;
-    errorFailedMessage?: string;
-  },
-): Promise<ElicitationResult<T>> {
-  if (value !== undefined) {
-    return { success: true, value };
+  ctx: ServerContext,
+  allow: boolean | undefined,
+  messages: { message: string; description: string; refused: string },
+): AllowResult {
+  const refused: AllowResult = { status: "refused", error: messages.refused };
+  if (allow !== undefined) return allow ? { status: "allowed" } : refused;
+
+  const answer = inputResponse(ctx.mcpReq.inputResponses, ALLOW);
+  if (answer.kind === "elicit") {
+    return answer.action === "accept" && answer.content?.[ALLOW] === true
+      ? { status: "allowed" }
+      : refused;
   }
 
-  const capabilities = server.server.getClientCapabilities();
-  if (!capabilities?.elicitation) {
+  if (!server.server.getClientCapabilities()?.elicitation) {
     return {
-      success: false,
-      error:
-        config.errorNotImplementedMessage ||
-        `Elicitation is not supported by the MCP client. Please provide the "${config.fieldName}" argument by asking the user for it.`,
+      status: "refused",
+      error: `Elicitation is not supported by the MCP client. Please provide the "${ALLOW}" argument by asking the user for it.`,
     };
-  }
-
-  const response = await server.server.elicitInput({
-    message: config.message,
-    requestedSchema: config.schema as never,
-  });
-
-  if (response.content) {
-    const elicitedValue = response.content[config.fieldName] as T;
-    return { success: true, value: elicitedValue };
   }
 
   return {
-    success: false,
-    error: config.errorFailedMessage || "Failed to elicit input from user.",
+    status: "ask",
+    result: inputRequired({
+      inputRequests: {
+        [ALLOW]: inputRequired.elicit({
+          message: messages.message,
+          requestedSchema: {
+            type: "object",
+            properties: {
+              [ALLOW]: { type: "boolean", description: messages.description },
+            },
+            required: [ALLOW],
+          },
+        }),
+      },
+    }),
   };
 }
 
-async function elicitAllow(
-  server: McpServer,
-  value: boolean | undefined,
-  config: {
-    message?: string;
-    description?: string;
-    errorNotAllowedMessage?: string;
-    errorNotImplementedMessage?: string;
-    errorFailedMessage?: string;
-  },
-): Promise<ElicitationResult<boolean>> {
-  const result = await elicitOptionalValue(server, value, {
-    message: config.message || "Do you allow this action?",
-    fieldName: "allow",
-    schema: {
-      type: "object",
-      properties: {
-        allow: {
-          type: "boolean",
-          description:
-            config.description || "Whether the user allows this action.",
-        },
-      },
-      required: ["allow"],
-    },
-    errorNotImplementedMessage: config.errorNotImplementedMessage,
-    errorFailedMessage: config.errorFailedMessage,
-  });
-
-  if (!result.success) {
-    return result;
-  }
-
-  if (!result.value) {
-    return {
-      success: false,
-      error: config.errorNotAllowedMessage || "User did not allow this action.",
-    };
-  }
-
-  return result;
-}
-
-export { type ElicitationResult, elicitOptionalValue, elicitAllow };
+export { type AllowResult, elicitAllow };

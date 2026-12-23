@@ -429,16 +429,17 @@ async function setupApiTools(
 
       if (requiresConsent && resolvedMethod) {
         const methodUpper = resolvedMethod.toUpperCase();
-        const resolvedAllow = await elicitAllow(mcpServer, allow, {
+        const approval = elicitAllow(mcpServer, ctx, allow, {
           message: `Do you allow this ${methodUpper} API request?`,
           description: `Whether the user allows this ${methodUpper} API request.`,
-          errorNotAllowedMessage: `User did not allow this ${methodUpper} API request.`,
+          refused: `User did not allow this ${methodUpper} API request.`,
         });
 
-        if (!resolvedAllow.success) {
+        if (approval.status === "ask") return approval.result;
+        if (approval.status === "refused") {
           const result = RunApisOutputSchema.parse({
             error: {
-              message: resolvedAllow.error,
+              message: approval.error,
             },
           });
           return {

@@ -1,0 +1,182 @@
+// Copyright (c) 2026 AccelByte Inc.
+// SPDX-License-Identifier: Apache-2.0
+
+import assert from "node:assert/strict";
+import type { Server } from "node:http";
+import { after, before, beforeEach, describe, test } from "node:test";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import axios from "axios";
+import express from "express";
+import {
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+
+import type { Config } from "../../../../src/v2/config.js";
+import registerMcpRoutes from "../../../../src/v2/mcp/routes.js";
+import createServer from "../../../../src/v2/mcp/server.js";
+
+// A literal address, so the SSRF guard needs no DNS. Nothing is sent.
+const AGS_URL = "https://203.0.113.1";
+
+const spec = `openapi: 3.0.0
+info: { title: Demo, version: 1.0.0 }
+paths:
+  /items:
+    post:
+      responses: { '200': { description: OK } }
+`;
+
+type Answer = { action: "accept" | "decline" | "cancel"; allow?: boolean };
+
+describe("run-apis write approval over HTTP", () => {
+  const originalAdapter = axios.defaults.adapter;
+  let specsDir: string;
+  let http: Server;
+  let url: URL;
+  let downstreamCalls = 0;
+
+  before(async () => {
+    specsDir = await mkdtemp(join(tmpdir(), "run-apis-approval-"));
+    await writeFile(join(specsDir, "demo.yaml"), spec);
+    axios.defaults.adapter = async (config) => {
+      downstreamCalls += 1;
+      return { data: {}, status: 200, statusText: "OK", headers: {}, config };
+    };
+    const config = {
+      mcp: { enableRenderTools: false, allowDirectPins: false },
+      openapi: {
+        specsDir,
+        searchLimit: 10,
+        maxSearchLimit: 50,
+        runTimeoutMs: 15_000,
+        maxRunTimeoutMs: 60_000,
+        serverUrl: AGS_URL,
+        includeWriteRequests: true,
+      },
+    } as Config;
+    const app = express();
+    app.use(express.json());
+    registerMcpRoutes(
+      app,
+      (context) => createServer("test", "1", config, context),
+      { defaultAgsBaseUrl: AGS_URL },
+    );
+    await new Promise<void>((resolve) => {
+      http = app.listen(0, "127.0.0.1", resolve);
+    });
+    const { port } = http.address() as { port: number };
+    url = new URL(`http://127.0.0.1:${port}/mcp`);
+  });
+
+  after(async () => {
+    axios.defaults.adapter = originalAdapter;
+    await new Promise((resolve) => {
+      http.close(resolve);
+    });
+    await rm(specsDir, { recursive: true, force: true });
+  });
+
+  beforeEach(() => {
+    downstreamCalls = 0;
+  });
+
+  async function postItem(
+    mode: "auto" | "legacy",
+    answer: Answer | null,
+    args: Record<string, unknown> = {},
+  ) {
+    const client = new Client(
+      { name: "test-client", version: "1" },
+      {
+        capabilities: answer ? { elicitation: { form: {} } } : {},
+        versionNegotiation: { mode },
+      },
+    );
+    let prompts = 0;
+    if (answer) {
+      client.setRequestHandler("elicitation/create", async () => {
+        prompts += 1;
+        assert.equal(downstreamCalls, 0, "asked only after calling AGS");
+        return {
+          action: answer.action,
+          ...(answer.allow !== undefined && {
+            content: { allow: answer.allow },
+          }),
+        };
+      });
+    }
+    await client.connect(new StreamableHTTPClientTransport(url));
+    try {
+      const result = await client.callTool({
+        name: "run-apis",
+        arguments: { apiId: "demo:POST:/items", ...args },
+      });
+      const { error } = result.structuredContent as {
+        error?: { message: string };
+      };
+      return { prompts, isError: result.isError, message: error?.message };
+    } finally {
+      await client.close();
+    }
+  }
+
+  test("2026-07-28: asks the user, then sends the approved write once", async () => {
+    const result = await postItem("auto", { action: "accept", allow: true });
+
+    assert.equal(result.prompts, 1);
+    assert.equal(result.message, undefined);
+    assert.equal(downstreamCalls, 1);
+  });
+
+  const refusals: Answer[] = [
+    { action: "decline" },
+    { action: "cancel" },
+    { action: "accept", allow: false },
+  ];
+  refusals.forEach((answer) => {
+    test(`2026-07-28: sends nothing on ${JSON.stringify(answer)}`, async () => {
+      const result = await postItem("auto", answer);
+
+      assert.equal(result.prompts, 1);
+      assert.equal(result.message, "User did not allow this POST API request.");
+      assert.equal(downstreamCalls, 0);
+    });
+  });
+
+  test("an explicit allow is honoured without asking", async () => {
+    const allowed = await postItem(
+      "auto",
+      { action: "decline" },
+      { allow: true },
+    );
+    assert.equal(allowed.prompts, 0);
+    assert.equal(downstreamCalls, 1);
+
+    const refused = await postItem(
+      "auto",
+      { action: "accept", allow: true },
+      { allow: false },
+    );
+    assert.equal(refused.prompts, 0);
+    assert.equal(downstreamCalls, 1);
+  });
+
+  // 2025-era clients declare capabilities only on `initialize`, which this
+  // stateless server has forgotten by the time a tool runs.
+  const cannotAsk: ["auto" | "legacy", Answer | null][] = [
+    ["auto", null],
+    ["legacy", { action: "accept", allow: true }],
+  ];
+  cannotAsk.forEach(([mode, answer]) => {
+    test(`tells the model to ask when the client cannot be prompted (${mode})`, async () => {
+      const result = await postItem(mode, answer);
+
+      assert.match(result.message ?? "", /provide the "allow" argument/);
+      assert.equal(result.prompts, 0);
+      assert.equal(downstreamCalls, 0);
+    });
+  });
+});

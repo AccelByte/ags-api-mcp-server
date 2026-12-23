@@ -20,6 +20,8 @@
 
 ### Fixed
 
+- **Write approval works for clients on MCP 2026-07-28.** When such a client supports elicitation, a `run-apis` write without `allow` failed with an SDK error, because that revision has no server-to-client requests. The tool now returns the question as an `input_required` result, and the client asks the user and retries the call. Declining or cancelling the prompt returns `User did not allow this <METHOD> API request.` and sends nothing. Clients that cannot be prompted are still told to supply `allow`.
+
 - **Hosted mode binds the route namespace to the tenant (AFT-116).** A request to `/mcp/<namespace>` is now rejected with `403` unless the namespace equals the leading label of the host it arrived on, and, when the token's issuer names a namespace (`https://<parent host>/<namespace>`), unless that namespace matches too. Before, only the namespace's syntax was checked, so the tools could default to one namespace while forwarding another tenant's token. The rejection happens before the token is verified and is logged as a suspicious request: `namespace_host_mismatch`, or `namespace_issuer_mismatch` for the issuer case. With the default `MCP_VALIDATE_TOKEN_ISSUER=true`, the existing issuer check usually rejects that case first and logs it as `issuer_host_mismatch`. The comparison is case-sensitive, and the base `/mcp` path and standalone mode are unchanged.
 
 ## v2026.7.0 (2026-12-10)
