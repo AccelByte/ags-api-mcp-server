@@ -77,6 +77,7 @@ Treat this file as the **single source of truth**. Do NOT rediscover information
 * **V2 code lives in `/src/v2/`** — Do not mix with V1 code in `/src/*.ts`
 * **Commits:** Conventional commits format (`feat:`, `fix:`, `refactor:`, etc.)
 * **Changelog:** Any change a client or operator can notice (tools, specs, playbooks, error or result shapes, config, dependency upgrades with visible effects) adds an entry to `CHANGELOG.md` under `## Unreleased` in the same PR, under `### Added`, `### Changed` or `### Fixed`, led by a bold one-sentence summary.
+* **Logging:** A new or changed structured log field or event that people query or alert on (the `mcp` object on `Request completed`, security events) is documented in `docs/DEVELOPMENT.md` → Logging in the same PR. Plain log messages need no entry.
 * **Versioning:** `YYYY.M.PATCH`, where `YYYY.M` is the AGS release of the same name (`2026.8.0` ships with AGS 2026.8). Between AGS releases, bump only the patch, whatever the size of the change. Bump in a separate `chore: bump version to X` commit at release time, not in feature PRs.
 
 ---

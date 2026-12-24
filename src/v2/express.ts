@@ -101,18 +101,27 @@ function create(): Express {
       "Incoming request",
     );
 
-    // Log response when finished
-    res.on("finish", () => {
+    // Log once the response is done. `close` fires whether or not the response
+    // was sent in full, so a client that disconnects mid-call, often on the
+    // slowest calls, is still logged; `finish` alone would miss it.
+    res.on("close", () => {
       const duration = Date.now() - startTime;
+      const sent = res.writableFinished;
       log.info(
         {
           method: req.method,
           url: req.url,
           host,
           hostSource,
-          statusCode: res.statusCode,
+          // The client left before the response was complete, so whatever
+          // statusCode says, it didn't get it. 499 is nginx's "client closed
+          // request".
+          statusCode: sent ? res.statusCode : 499,
+          aborted: sent ? undefined : true,
           duration,
           ip: req.ip,
+          // Set by the MCP route on authenticated MCP requests (usage-log.ts).
+          mcp: res.locals.mcpUsage,
         },
         "Request completed",
       );

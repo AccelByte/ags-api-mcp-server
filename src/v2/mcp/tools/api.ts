@@ -29,8 +29,13 @@ import { AxiosHeaders } from "axios";
 import { z } from "zod";
 
 import { Config } from "../../config.js";
-import { elicitAllow } from "../elicitations.js";
+import { type AllowResult, elicitAllow } from "../elicitations.js";
 import { OpenApiTools } from "../../../tools/openapi-tools.js";
+import {
+  type ApprovalOutcome,
+  type OperationRef,
+  recordUsage,
+} from "../usage-log.js";
 
 const HTTP_METHODS = [
   "GET",
@@ -271,6 +276,13 @@ const RunApisOutputSchema = z.object({
 
 // #endregion Schemas
 
+const APPROVAL_OUTCOMES: Record<AllowResult["status"], ApprovalOutcome> = {
+  ask: "asked",
+  allowed: "allowed",
+  refused: "refused",
+  unsupported: "unsupported",
+};
+
 // zod 4's z.record accepts only plain objects, and axios returns headers as an
 // AxiosHeaders instance.
 function withPlainHeaders(result: object): object {
@@ -306,6 +318,23 @@ async function setupApiTools(
   const SearchApisInputSchema = createSearchApisInputSchema(config);
   const RunApisInputSchema = createRunApisInputSchema(config);
 
+  // For the usage log: the operation the arguments resolve to, never the
+  // arguments themselves, since a path as sent can carry player data.
+  const operationRef = (
+    apiId?: string,
+    spec?: string,
+    method?: string,
+    path?: string,
+  ): OperationRef => {
+    const operationId = openApiTools.operationIdFor({
+      apiId,
+      spec,
+      method,
+      path,
+    });
+    return { operationFound: operationId !== undefined, operationId };
+  };
+
   mcpServer.registerTool(
     "search-apis",
     {
@@ -315,6 +344,9 @@ async function setupApiTools(
       outputSchema: SearchApisOutputSchema.shape,
     },
     async ({ query, limit, method, tag, spec }) => {
+      // Inputs only: results are deterministic for a given server version, so
+      // they can be recomputed offline.
+      recordUsage({ search: { query, limit, method, tag, spec } });
       const rawResult = await openApiTools.searchApis({
         query,
         limit,
@@ -347,6 +379,7 @@ async function setupApiTools(
       outputSchema: DescribeApisOutputSchema.shape,
     },
     async ({ apiId, spec, method, path }) => {
+      recordUsage({ describe: operationRef(apiId, spec, method, path) });
       const rawResult = await openApiTools.describeApi({
         apiId,
         spec,
@@ -392,6 +425,12 @@ async function setupApiTools(
       },
       ctx,
     ) => {
+      // The resolved operation only: the arguments, `pathParams`, `query`,
+      // `headers` and `body` stay out of logs.
+      const operation = operationRef(apiId, spec, method, path);
+      let approval: ApprovalOutcome | undefined;
+      recordUsage({ run: operation });
+
       // The method that will be sent, not the `method` argument: with an
       // `apiId` the two can differ, and a write must not pass as a GET.
       let resolvedMethod =
@@ -444,16 +483,18 @@ async function setupApiTools(
           path,
           pathParams: effectivePathParams,
         });
-        const approval = elicitAllow(mcpServer, ctx, allow, {
+        const answer = elicitAllow(mcpServer, ctx, allow, {
           message: `Allow ${target ?? `this ${methodUpper} API request`}?`,
           refused: `User did not allow this ${methodUpper} API request.`,
         });
 
-        if (approval.status === "ask") return approval.result;
-        if (approval.status === "refused") {
+        approval = APPROVAL_OUTCOMES[answer.status];
+        recordUsage({ run: { ...operation, approval } });
+        if (answer.status === "ask") return answer.result;
+        if (answer.status === "refused" || answer.status === "unsupported") {
           const result = RunApisOutputSchema.parse({
             error: {
-              message: approval.error,
+              message: answer.error,
             },
           });
           return {
@@ -492,6 +533,18 @@ async function setupApiTools(
           `Run API result validation failed: ${validatedResult.error.message}`,
         );
       }
+      const { response, error } = validatedResult.data;
+      recordUsage({
+        run: {
+          ...operation,
+          approval,
+          status: response?.status ?? error?.status,
+          // Only when AGS sent nothing back, e.g. a timeout; an HTTP error
+          // status is already in `status`.
+          errorCode: error?.status === undefined ? error?.code : undefined,
+          durationMs: response?.durationMs ?? error?.durationMs,
+        },
+      });
       return {
         content: [{ type: "text", text: JSON.stringify(validatedResult.data) }],
         structuredContent: validatedResult.data,

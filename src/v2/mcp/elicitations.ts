@@ -12,6 +12,8 @@ import {
 type AllowResult =
   | { status: "allowed" }
   | { status: "refused"; error: string }
+  /** The client cannot ask the user, so nothing was asked. */
+  | { status: "unsupported"; error: string }
   /** Return `result` from the tool: the client asks, then retries the call. */
   | { status: "ask"; result: InputRequiredResult };
 
@@ -38,7 +40,7 @@ function elicitAllow(
 
   if (!server.server.getClientCapabilities()?.elicitation) {
     return {
-      status: "refused",
+      status: "unsupported",
       error: `Elicitation is not supported by the MCP client. Please provide the "${ALLOW}" argument by asking the user for it.`,
     };
   }

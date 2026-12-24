@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **MCP usage on the request log (AFT-1156).** The `Request completed` line of an authenticated MCP request now carries an `mcp` object: `serverVersion`, `protocolVersion`, `clientName`, `clientVersion`, `rpcMethod`, `supportsUi` (whether the client declared MCP Apps support), and for tool calls `toolName` and `toolOutcome` (`ok`, `tool_error` or `protocol_error`). The outcome is whether the tool call itself worked: a `run-apis` call that gets an error back from AGS is `ok`, with the API's answer in `run.status`. `tool_error` covers any error result, including errors the tool throws; `protocol_error` is a call the SDK rejects, such as an unknown tool, logged with `toolName: "unknown"`. `prompts/get` and `resources/read` add `promptName` and `resourceUri`. The core tools add what they were asked: `search` (the `search-apis` inputs, as sent), and `describe` and `run` (the resolved operation only: `operationFound`, plus `operationId`, the spec's `spec:METHOD:/path` id, when the arguments name a real operation; the arguments themselves aren't logged, since a path can carry player data). `run` also records `approval` for writes (`asked`, `allowed`, `refused`, or `unsupported` when the client can't ask the user; an approved write on a 2026-07-28 client logs an `asked` call, then an `allowed` one), the upstream `status`, `errorCode` when AGS sent no response (for example `ECONNABORTED` on a timeout), and `durationMs`. Tokens and the `run-apis` `pathParams`, `query`, `headers` and `body` arguments are never logged. Each logged string is cut at 1,000 characters, and a cut field's original length is recorded under `truncated` (for example `"truncated": {"search.query": 52341}`). A legacy JSON-RPC batch logs only `rpcMethod: "batch"`, since its tool calls would overwrite each other's fields. Requests refused before authentication log as before. A 2025-era client declares its capabilities only on `initialize`, so `supportsUi` is set only on those lines; its revision comes from the `MCP-Protocol-Version` header, which 2025-03-26 clients don't send.
+
+### Changed
+
+- **Requests whose client disconnects are now logged (AFT-1156).** The `Request completed` line is written when the response closes, not when it finishes, so a request whose client disconnects before the response is sent is logged with `statusCode: 499`, `aborted: true`, and whatever its `mcp` object had recorded by then. Before, it wasn't logged at all. Fully sent responses log as before.
+
 ## v2026.7.3 (2026-12-24)
 
 ### Fixed

@@ -996,6 +996,18 @@ export class OpenApiTools {
   }
 
   /**
+   * The spec's own id (`spec:METHOD:/path` template) for the operation these
+   * arguments name, or undefined when they name none.
+   */
+  operationIdFor(args: DescribeApiArgs | RunApiArgs): string | undefined {
+    try {
+      return this.findOperation(args).id;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
    * The method and URL (without the query string) a `run-apis` call would be
    * sent to, or undefined when the arguments do not name a runnable operation.
    */

@@ -175,6 +175,25 @@ The server uses [Pino](https://getpino.io/) for structured logging. Set `LOG_LEV
 
 To see traces locally without a collector, run with `OTEL_TRACES_EXPORTER=console`: spans print to stdout, and log lines inside a request gain `trace_id`. See [ARCHITECTURE.md](ARCHITECTURE.md#tracing).
 
+### MCP usage fields
+
+The `Request completed` line of an authenticated `/mcp` request carries an `mcp` object (see `src/v2/mcp/usage-log.ts`). Fields that don't apply are left out.
+
+| Field | Set on | Meaning |
+|---|---|---|
+| `serverVersion`, `protocolVersion`, `clientName`, `clientVersion`, `rpcMethod` | every request | Who called, over which MCP revision. `rpcMethod` is `"batch"` for a legacy JSON-RPC batch, which records nothing else. |
+| `supportsUi` | requests that declare client capabilities (2025-era clients: `initialize` only) | Whether the client can render this server's MCP Apps. |
+| `toolName`, `toolOutcome` | `tools/call` | `ok`, `tool_error` or `protocol_error`: whether the call worked at the MCP level, not what AGS answered. |
+| `promptName`, `resourceUri` | `prompts/get`, `resources/read` | Which prompt or resource was asked for. |
+| `search` | `search-apis` | The inputs as sent: `query`, `limit`, `method`, `tag`, `spec`. |
+| `describe` | `describe-apis` | `operationFound`, and `operationId` when it resolved. |
+| `run` | `run-apis` | As `describe`, plus `approval` for writes, `status`, `errorCode` when AGS sent no response, and `durationMs`. |
+| `truncated` | when a string was cut | Original length of each string cut to 1,000 characters, by field path. |
+
+If the client disconnects before the response is sent, the line is still written, with `statusCode: 499` and `aborted: true`, and `mcp` holds what the call had recorded so far: a missing `toolOutcome` there means the client left, not that the tool failed. The call itself keeps running and nothing more is logged for it, so a write that completes upstream after the client left has no `status` on its line.
+
+Results, tokens, and the `run-apis` arguments (`apiId`, `path`, `pathParams`, `query`, `headers`, `body`) are never logged. Query them in Loki with `| json`, which flattens nested fields: `mcp_toolName`, `mcp_run_operationId`.
+
 ---
 
 ## Linting & Formatting

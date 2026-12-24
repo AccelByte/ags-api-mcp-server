@@ -16,6 +16,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 
 import log from "../logger.js";
 import { name, version } from "../version.js";
+import { recordUsage } from "./usage-log.js";
 
 type CallToolHandler = (request: unknown, ctx: unknown) => Promise<unknown>;
 
@@ -89,7 +90,7 @@ export default function traceToolCalls(server: McpServer): void {
       warnedNoCallTool = true;
       log.warn(
         { method: CALL_TOOL },
-        "SDK tools/call handler not found; tool calls are not traced",
+        "SDK tools/call handler not found; tool calls are not traced, and the usage log has no tool name or outcome",
       );
     }
     return;
@@ -128,11 +129,17 @@ export default function traceToolCalls(server: McpServer): void {
       },
       parent ?? active,
       async (span) => {
+        // Installed on every server, traced or not, so this is also where the
+        // usage log learns which tool ran and how it ended.
+        recordUsage({ toolName });
         try {
           const result = await callTool(request, ctx);
           if ((result as { isError?: unknown } | undefined)?.isError === true) {
             span.setAttribute("error.type", "tool_error");
             span.setStatus({ code: SpanStatusCode.ERROR });
+            recordUsage({ toolOutcome: "tool_error" });
+          } else {
+            recordUsage({ toolOutcome: "ok" });
           }
           return result;
         } catch (error) {
@@ -140,6 +147,7 @@ export default function traceToolCalls(server: McpServer): void {
           const type = error instanceof Error ? error.name : "unknown";
           span.setAttribute("error.type", type);
           span.setStatus({ code: SpanStatusCode.ERROR, message: type });
+          recordUsage({ toolOutcome: "protocol_error" });
           throw error;
         } finally {
           span.end();

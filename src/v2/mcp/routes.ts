@@ -29,6 +29,12 @@ import {
   DEFAULT_TENANT_PARENT_DOMAINS,
   isTenantHost,
 } from "../tenant-hosts.js";
+import {
+  createUsageRecord,
+  requestUsageFields,
+  runWithUsageRecord,
+} from "./usage-log.js";
+import { version as serverVersion } from "../version.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -443,82 +449,95 @@ function registerMcpRoutes(
       sessionId,
     };
 
-    await runWithRequestProvenance(context, async () => {
-      // One handler per POST, like the transport it replaces: its factory
-      // closes over this request's context (namespace, AGS host, provenance),
-      // which the SDK's own factory context does not carry. It serves MCP
-      // 2026-07-28 and answers 2025-era requests statelessly. The token
-      // reaches tools as ctx.http.authInfo because toNodeHandler passes
-      // req.auth through.
-      //
-      // `maxSubscriptions: 0` refuses `subscriptions/listen` in-band: this
-      // handler lives for one POST, so its event bus can never deliver an
-      // event, and an accepted stream would only hold a connection open with
-      // keep-alives. The servers advertise fixed lists, so well-behaved
-      // clients do not ask.
-      //
-      // The handler's `onerror` reports both client mistakes (bad content
-      // type, malformed envelope, unsupported revision, refused listen) and
-      // server failures, which the SDK answers with a 500. See
-      // `isClientMistake`.
-      const servers: McpServer[] = [];
-      const handler = createMcpHandler(
-        async () => {
-          const server = await factory(context);
-          servers.push(server);
-          return server;
-        },
-        {
-          legacy: "stateless",
-          maxSubscriptions: 0,
-          onerror: (error) => {
-            if (isClientMistake(error)) {
-              // The stack is kept so a misclassified failure still has its
-              // trail.
-              log.warn(
-                {
-                  handler: "MCP POST",
-                  namespace,
-                  error: error.message,
-                  stack: error.stack,
-                },
-                "MCP request rejected by the protocol handler",
-              );
-            } else {
-              logError(error, log, { handler: "MCP POST", namespace });
-            }
-          },
-        },
-      );
-      res.on("close", async () => {
-        // Best-effort teardown: a rejection here has no request left to fail,
-        // and must not become an unhandled rejection, so it is settled, never
-        // thrown.
-        await Promise.allSettled([
-          handler.close(),
-          ...servers.map((server) => server.close()),
-        ]);
-      });
-      try {
-        await toNodeHandler(handler, {
-          onerror: (error) =>
-            logError(error, log, { handler: "MCP POST", namespace }),
-        })(req, res, req.body);
-      } catch (error: unknown) {
-        // A last-resort guard: the handler answers its own failures with a 500
-        // and reports them through its `onerror`, and `toNodeHandler` reports
-        // conversion and fetch failures through its own, so this runs only if
-        // writing the response itself throws.
-        logError(error, log, { handler: "MCP POST", namespace });
-        // toNodeHandler may already have started the response.
-        if (res.headersSent) return;
-        res
-          .status(500)
-          .json(
-            jsonRPCError(ProtocolErrorCode.InternalError, "Internal error"),
-          );
-      }
+    // Logged by express.ts as the `mcp` field of "Request completed"; the
+    // tools/call wrapper and the core tools add to it while the request runs.
+    const usage = createUsageRecord({
+      serverVersion,
+      clientName: typeof clientName === "string" ? clientName : undefined,
+      clientVersion:
+        typeof clientVersion === "string" ? clientVersion : undefined,
+      ...requestUsageFields(req.body, req.headers),
     });
+    res.locals.mcpUsage = usage;
+
+    await runWithUsageRecord(usage, () =>
+      runWithRequestProvenance(context, async () => {
+        // One handler per POST, like the transport it replaces: its factory
+        // closes over this request's context (namespace, AGS host, provenance),
+        // which the SDK's own factory context does not carry. It serves MCP
+        // 2026-07-28 and answers 2025-era requests statelessly. The token
+        // reaches tools as ctx.http.authInfo because toNodeHandler passes
+        // req.auth through.
+        //
+        // `maxSubscriptions: 0` refuses `subscriptions/listen` in-band: this
+        // handler lives for one POST, so its event bus can never deliver an
+        // event, and an accepted stream would only hold a connection open with
+        // keep-alives. The servers advertise fixed lists, so well-behaved
+        // clients do not ask.
+        //
+        // The handler's `onerror` reports both client mistakes (bad content
+        // type, malformed envelope, unsupported revision, refused listen) and
+        // server failures, which the SDK answers with a 500. See
+        // `isClientMistake`.
+        const servers: McpServer[] = [];
+        const handler = createMcpHandler(
+          async () => {
+            const server = await factory(context);
+            servers.push(server);
+            return server;
+          },
+          {
+            legacy: "stateless",
+            maxSubscriptions: 0,
+            onerror: (error) => {
+              if (isClientMistake(error)) {
+                // The stack is kept so a misclassified failure still has its
+                // trail.
+                log.warn(
+                  {
+                    handler: "MCP POST",
+                    namespace,
+                    error: error.message,
+                    stack: error.stack,
+                  },
+                  "MCP request rejected by the protocol handler",
+                );
+              } else {
+                logError(error, log, { handler: "MCP POST", namespace });
+              }
+            },
+          },
+        );
+        res.on("close", async () => {
+          // Best-effort teardown: a rejection here has no request left to fail,
+          // and must not become an unhandled rejection, so it is settled, never
+          // thrown.
+          await Promise.allSettled([
+            handler.close(),
+            ...servers.map((server) => server.close()),
+          ]);
+        });
+        try {
+          await toNodeHandler(handler, {
+            onerror: (error) =>
+              logError(error, log, { handler: "MCP POST", namespace }),
+          })(req, res, req.body);
+        } catch (error: unknown) {
+          // A last-resort guard: the handler answers its own failures with a 500
+          // and reports them through its `onerror`, and `toNodeHandler` reports
+          // conversion and fetch failures through its own, so this runs only if
+          // writing the response itself throws.
+          logError(error, log, { handler: "MCP POST", namespace });
+          // toNodeHandler may already have started the response.
+          if (res.headersSent) return;
+          res
+            .status(500)
+            .json(
+              jsonRPCError(ProtocolErrorCode.InternalError, "Internal error"),
+            );
+        }
+      }),
+    );
   };
 
   // RFC 9110 §15.5.6 requires a 405 to name the methods that ARE allowed.
