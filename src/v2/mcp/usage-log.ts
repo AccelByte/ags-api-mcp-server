@@ -27,6 +27,8 @@ import {
 } from "@modelcontextprotocol/ext-apps/server";
 import type { ClientCapabilities } from "@modelcontextprotocol/server";
 
+import type { AllowSource } from "./elicitations.js";
+
 /**
  * Whether the MCP tool call itself worked, not what an API it called answered:
  * a `run-apis` call that gets a 404 or 500 from AGS has reported that result
@@ -69,6 +71,15 @@ export interface UsageRecord {
   describe?: OperationRef;
   run?: OperationRef & {
     approval?: ApprovalOutcome;
+    /**
+     * How an `allowed` or `refused` write was decided: `argument` when the
+     * model passed `allow`, so no prompt was shown; `prompt` when the decision
+     * came back through the client's prompt. A client that cannot show a
+     * prompt (every 2025-era client) always logs `argument`, since the server
+     * tells the model to ask the user in chat instead, so `argument` alone
+     * does not mean a prompt was skipped.
+     */
+    approvalSource?: AllowSource;
     /** The upstream HTTP status. */
     status?: number;
     /** The request error's code when AGS sent no response, e.g. `ECONNABORTED`. */

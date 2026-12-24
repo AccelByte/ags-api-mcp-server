@@ -29,7 +29,11 @@ import { AxiosHeaders } from "axios";
 import { z } from "zod";
 
 import { Config } from "../../config.js";
-import { type AllowResult, elicitAllow } from "../elicitations.js";
+import {
+  type AllowResult,
+  type AllowSource,
+  elicitAllow,
+} from "../elicitations.js";
 import { OpenApiTools } from "../../../tools/openapi-tools.js";
 import {
   type ApprovalOutcome,
@@ -429,6 +433,7 @@ async function setupApiTools(
       // `headers` and `body` stay out of logs.
       const operation = operationRef(apiId, spec, method, path);
       let approval: ApprovalOutcome | undefined;
+      let approvalSource: AllowSource | undefined;
       recordUsage({ run: operation });
 
       // The method that will be sent, not the `method` argument: with an
@@ -489,7 +494,8 @@ async function setupApiTools(
         });
 
         approval = APPROVAL_OUTCOMES[answer.status];
-        recordUsage({ run: { ...operation, approval } });
+        approvalSource = "source" in answer ? answer.source : undefined;
+        recordUsage({ run: { ...operation, approval, approvalSource } });
         if (answer.status === "ask") return answer.result;
         if (answer.status === "refused" || answer.status === "unsupported") {
           const result = RunApisOutputSchema.parse({
@@ -538,6 +544,7 @@ async function setupApiTools(
         run: {
           ...operation,
           approval,
+          approvalSource,
           status: response?.status ?? error?.status,
           // Only when AGS sent nothing back, e.g. a timeout; an HTTP error
           // status is already in `status`.

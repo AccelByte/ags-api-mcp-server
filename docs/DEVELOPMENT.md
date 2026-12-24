@@ -187,7 +187,7 @@ The `Request completed` line of an authenticated `/mcp` request carries an `mcp`
 | `promptName`, `resourceUri` | `prompts/get`, `resources/read` | Which prompt or resource was asked for. |
 | `search` | `search-apis` | The inputs as sent: `query`, `limit`, `method`, `tag`, `spec`. |
 | `describe` | `describe-apis` | `operationFound`, and `operationId` when it resolved. |
-| `run` | `run-apis` | As `describe`, plus `approval` for writes, `status`, `errorCode` when AGS sent no response, and `durationMs`. |
+| `run` | `run-apis` | As `describe`, plus `approval` for writes, `approvalSource` (`argument` when the model passed `allow` and no prompt was shown, `prompt` when the decision came back through the client's prompt; a client that cannot show a prompt, such as any 2025-era client, always logs `argument`) for an allowed or refused write, `status`, `errorCode` when AGS sent no response, and `durationMs`. |
 | `truncated` | when a string was cut | Original length of each string cut to 1,000 characters, by field path. |
 
 If the client disconnects before the response is sent, the line is still written, with `statusCode: 499` and `aborted: true`, and `mcp` holds what the call had recorded so far: a missing `toolOutcome` there means the client left, not that the tool failed. The call itself keeps running and nothing more is logged for it, so a write that completes upstream after the client left has no `status` on its line.

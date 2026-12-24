@@ -500,9 +500,11 @@ describe("core tools", () => {
       );
     const allowed = await write(true);
     assert.equal(allowed.run?.approval, "allowed");
+    assert.equal(allowed.run?.approvalSource, "argument");
     assert.equal(allowed.run?.status, 200);
     const refused = await write(false);
     assert.equal(refused.run?.approval, "refused");
+    assert.equal(refused.run?.approvalSource, "argument");
     assert.equal(refused.run?.status, undefined);
   });
 
@@ -515,6 +517,7 @@ describe("core tools", () => {
       }),
     );
     assert.equal(record.run?.approval, "unsupported");
+    assert.equal(record.run?.approvalSource, undefined);
     assert.equal(record.run?.status, undefined);
   });
 

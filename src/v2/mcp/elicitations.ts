@@ -9,9 +9,15 @@ import {
   type ServerContext,
 } from "@modelcontextprotocol/server";
 
+/**
+ * Where a decision came from: the model's `allow` argument, or the answer
+ * the client returned to the prompt.
+ */
+type AllowSource = "argument" | "prompt";
+
 type AllowResult =
-  | { status: "allowed" }
-  | { status: "refused"; error: string }
+  | { status: "allowed"; source: AllowSource }
+  | { status: "refused"; source: AllowSource; error: string }
   /** The client cannot ask the user, so nothing was asked. */
   | { status: "unsupported"; error: string }
   /** Return `result` from the tool: the client asks, then retries the call. */
@@ -30,12 +36,15 @@ function elicitAllow(
   allow: boolean | undefined,
   messages: { message: string; refused: string },
 ): AllowResult {
-  const refused: AllowResult = { status: "refused", error: messages.refused };
-  if (allow !== undefined) return allow ? { status: "allowed" } : refused;
+  const decide = (allowed: boolean, source: AllowSource): AllowResult =>
+    allowed
+      ? { status: "allowed", source }
+      : { status: "refused", source, error: messages.refused };
+  if (allow !== undefined) return decide(allow, "argument");
 
   const answer = inputResponse(ctx.mcpReq.inputResponses, ALLOW);
   if (answer.kind === "elicit") {
-    return answer.action === "accept" ? { status: "allowed" } : refused;
+    return decide(answer.action === "accept", "prompt");
   }
 
   if (!server.server.getClientCapabilities()?.elicitation) {
@@ -62,4 +71,4 @@ function elicitAllow(
   };
 }
 
-export { type AllowResult, elicitAllow };
+export { type AllowResult, type AllowSource, elicitAllow };

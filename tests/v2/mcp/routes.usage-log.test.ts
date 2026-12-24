@@ -149,47 +149,55 @@ describe("MCP usage record on the route", () => {
     assert.equal(record.toolName, "search-apis");
   });
 
-  test("an approved write on a 2026-07-28 client logs an asked call, then an allowed one", async () => {
-    const originalAdapter = axios.defaults.adapter;
-    axios.defaults.adapter = async (config) => ({
-      data: {},
-      status: 200,
-      statusText: "OK",
-      headers: {},
-      config,
-    });
-    try {
-      const url = await serve({ includeWriteRequests: true });
-      const client = new Client(
-        { name: "usage-test-client", version: "4.5.6" },
-        {
-          capabilities: { elicitation: { form: {} } },
-          versionNegotiation: { mode: { pin: "2026-07-28" } },
-        },
-      );
-      client.setRequestHandler("elicitation/create", async () => ({
-        action: "accept",
-        content: { allow: true },
-      }));
-      await client.connect(new StreamableHTTPClientTransport(url));
+  const promptAnswers = [
+    { action: "accept", approval: "allowed", status: 200 },
+    { action: "decline", approval: "refused", status: undefined },
+  ] as const;
+  for (const { action, approval, status } of promptAnswers) {
+    test(`a write the user answers with ${action} on a 2026-07-28 client logs an asked call, then ${approval} from the prompt`, async () => {
+      const originalAdapter = axios.defaults.adapter;
+      axios.defaults.adapter = async (config) => ({
+        data: {},
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      });
       try {
-        await client.callTool({
-          name: "run-apis",
-          arguments: { apiId: "demo:POST:/items" },
-        });
+        const url = await serve({ includeWriteRequests: true });
+        const client = new Client(
+          { name: "usage-test-client", version: "4.5.6" },
+          {
+            capabilities: { elicitation: { form: {} } },
+            versionNegotiation: { mode: { pin: "2026-07-28" } },
+          },
+        );
+        client.setRequestHandler("elicitation/create", async () => ({
+          action,
+        }));
+        await client.connect(new StreamableHTTPClientTransport(url));
+        try {
+          await client.callTool({
+            name: "run-apis",
+            arguments: { apiId: "demo:POST:/items" },
+          });
+        } finally {
+          await client.close();
+        }
+        const runs = completed.filter((r) => r?.toolName === "run-apis");
+        assert.deepEqual(
+          runs.map((r) => [r?.run?.approval, r?.run?.approvalSource]),
+          [
+            ["asked", undefined],
+            [approval, "prompt"],
+          ],
+        );
+        assert.equal(runs[1]?.run?.status, status);
       } finally {
-        await client.close();
+        axios.defaults.adapter = originalAdapter;
       }
-      const runs = completed.filter((r) => r?.toolName === "run-apis");
-      assert.deepEqual(
-        runs.map((r) => r?.run?.approval),
-        ["asked", "allowed"],
-      );
-      assert.equal(runs[1]?.run?.status, 200);
-    } finally {
-      axios.defaults.adapter = originalAdapter;
-    }
-  });
+    });
+  }
 
   test("a request refused for missing auth carries no usage record", async () => {
     const url = await serve({ enableAuth: true });
