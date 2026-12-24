@@ -13,6 +13,8 @@ import registerMcpRoutes from "../../../src/v2/mcp/routes.js";
 import securityLog from "../../../src/v2/security-logger.js";
 
 const TENANT_HOST = "teststudio-alpha.example.io";
+// The fixture's tenant parent, standing in for Shared Cloud's.
+const TENANT_PARENTS = ["example.io"];
 
 let httpServer: http.Server | undefined;
 let factoryCalls = 0;
@@ -36,10 +38,13 @@ async function serve({
   hostedMode,
   enableAuth,
   validateTokenIssuer = false,
+  tenantParentDomains = TENANT_PARENTS,
 }: {
   hostedMode: boolean;
   enableAuth: boolean;
   validateTokenIssuer?: boolean;
+  /** `null` leaves the option out, so the built-in default applies. */
+  tenantParentDomains?: readonly string[] | null;
 }): Promise<string> {
   const app = express();
   app.use(express.json());
@@ -62,6 +67,7 @@ async function serve({
       hostedMode,
       defaultAgsBaseUrl: `https://${TENANT_HOST}`,
       mcpServerUrl: "https://mcp.example.io",
+      ...(tenantParentDomains ? { tenantParentDomains } : {}),
     },
   );
   httpServer = await new Promise<http.Server>((resolve) => {
@@ -189,6 +195,16 @@ describe("hosted mode binds the route namespace to the host and token", () => {
     assert.equal(factoryCalls, 0);
   });
 
+  test("a deeper host under a tenant parent is still bound to its leading label", async () => {
+    const base = await serve({ hostedMode: true, enableAuth: false });
+    const response = await initialize(`${base}/mcp/teststudio-alpha`, {
+      host: `evil.${TENANT_HOST}`,
+    });
+    assert.equal(response.status, 403);
+    assert.deepEqual(loggedReasons(), ["namespace_host_mismatch"]);
+    assert.equal(factoryCalls, 0);
+  });
+
   test("standalone mode does not bind the namespace", async () => {
     const base = await serve({ hostedMode: false, enableAuth: false });
     const response = await initialize(`${base}/mcp/teststudio-beta`, {
@@ -196,6 +212,89 @@ describe("hosted mode binds the route namespace to the host and token", () => {
     });
     assert.equal(response.status, 200);
     assert.equal(factoryCalls, 1);
+    assert.deepEqual(loggedReasons(), []);
+  });
+});
+
+describe("hosted mode leaves hosts without a namespace unbound", () => {
+  test("an environment host serves any namespace", async () => {
+    const base = await serve({ hostedMode: true, enableAuth: false });
+    const response = await initialize(`${base}/mcp/abtestdewa`, {
+      host: "development.accelbyte.io",
+      token: tokenIssuedBy("https://development.accelbyte.io"),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(factoryCalls, 1);
+    assert.deepEqual(loggedReasons(), []);
+  });
+
+  test("an issuer on that host is not read as a namespace", async () => {
+    // A token from the namespaced sign-in on the host itself may name the
+    // namespace the user signed in to, not the one they work on.
+    const base = await serve({ hostedMode: true, enableAuth: false });
+    const response = await initialize(`${base}/mcp/abtestdewa`, {
+      host: "development.accelbyte.io",
+      token: tokenIssuedBy("https://development.accelbyte.io/publisherns"),
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(loggedReasons(), []);
+  });
+
+  test("a tokenless request there gets the 401 that starts OAuth, not a 403", async () => {
+    const base = await serve({ hostedMode: true, enableAuth: true });
+    const response = await initialize(`${base}/mcp/abtestdewa`, {
+      host: "development.accelbyte.io",
+    });
+    assert.equal(response.status, 401);
+    assert.ok(response.headers.get("www-authenticate"));
+    assert.deepEqual(loggedReasons(), []);
+    assert.equal(factoryCalls, 0);
+  });
+
+  test("a private-cloud host serves any namespace", async () => {
+    const base = await serve({ hostedMode: true, enableAuth: false });
+    const response = await initialize(`${base}/mcp/somegame`, {
+      host: "dev.krafton.accelbyte.io",
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(loggedReasons(), []);
+  });
+
+  test("by default, Shared Cloud tenant hosts are bound", async () => {
+    const base = await serve({
+      hostedMode: true,
+      enableAuth: false,
+      tenantParentDomains: null,
+    });
+    const response = await initialize(`${base}/mcp/teststudio-beta`, {
+      host: "teststudio-alpha.prod.gamingservices.accelbyte.io",
+    });
+    assert.equal(response.status, 403);
+    assert.deepEqual(loggedReasons(), ["namespace_host_mismatch"]);
+    assert.equal(factoryCalls, 0);
+  });
+
+  test("by default, a Shared Cloud root host is not bound", async () => {
+    const base = await serve({
+      hostedMode: true,
+      enableAuth: false,
+      tenantParentDomains: null,
+    });
+    const response = await initialize(`${base}/mcp/foundations`, {
+      host: "prod.gamingservices.accelbyte.io",
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(loggedReasons(), []);
+  });
+
+  test("an empty tenant parent list binds no host", async () => {
+    const base = await serve({
+      hostedMode: true,
+      enableAuth: false,
+      tenantParentDomains: [],
+    });
+    const response = await initialize(`${base}/mcp/teststudio-beta`);
+    assert.equal(response.status, 200);
     assert.deepEqual(loggedReasons(), []);
   });
 });

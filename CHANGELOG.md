@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Hosted mode binds the route namespace to the host only on Shared Cloud tenant hosts (AFT-1171).** Since v2026.7.1 (AFT-116), `/mcp/<namespace>` was rejected with `403 "Namespace does not match this host or token"` unless the namespace equalled the host's leading label. Most hosts carry no namespace, so this blocked every namespace on `development.accelbyte.io`, `stage.accelbyte.io`, private clouds, custom domains and the Shared Cloud roots, for example AGS Assistant analytics on dev. Tokenless requests were rejected too, so OAuth clients got a `403` instead of the `401` that starts sign-in. The host check now applies only to subdomains of `MCP_TENANT_PARENT_DOMAINS`, which defaults to `prod.`, `stage.` and `internal.gamingservices.accelbyte.io`, the environments where AGS itself binds the namespace to the host. On those tenant hosts, a token whose issuer names another namespace is still rejected. On other hosts the route namespace is not compared with the token, as before v2026.7.1; AGS authorization still applies to every call.
+
 ## v2026.7.2 (2026-12-23)
 
 ### Changed

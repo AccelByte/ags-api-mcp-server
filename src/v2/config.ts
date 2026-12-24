@@ -6,6 +6,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { z } from "zod";
 import log from "./logger.js";
+import {
+  DEFAULT_TENANT_PARENT_DOMAINS,
+  parseTenantParentDomains,
+} from "./tenant-hosts.js";
 
 /**
  * Determines the project root directory.
@@ -115,6 +119,12 @@ const HostedConfigSchema = z.object({
   enabled: EnvBooleanSchema.default(false),
   validateTokenIssuer: EnvBooleanSchema.default(true),
   allowParentDomainIssuer: EnvBooleanSchema.default(false),
+  // Hosts under these parents carry the namespace as their leading label; the
+  // route namespace is bound to it there only. Set to "" to bind on no host.
+  tenantParentDomains: z
+    .string()
+    .default(DEFAULT_TENANT_PARENT_DOMAINS.join(","))
+    .transform(parseTenantParentDomains),
 });
 
 type HostedConfig = z.infer<typeof HostedConfigSchema>;
@@ -187,6 +197,7 @@ function loadConfig(): Config {
         enabled: process.env.MCP_HOSTED,
         validateTokenIssuer: process.env.MCP_VALIDATE_TOKEN_ISSUER,
         allowParentDomainIssuer: process.env.ALLOW_PARENT_DOMAIN_ISSUER,
+        tenantParentDomains: process.env.MCP_TENANT_PARENT_DOMAINS,
       },
     };
 
@@ -265,6 +276,7 @@ function loadConfig(): Config {
         hostedEnabled: config.hosted.enabled,
         hostedValidateTokenIssuer: config.hosted.validateTokenIssuer,
         hostedAllowParentDomainIssuer: config.hosted.allowParentDomainIssuer,
+        hostedTenantParentDomains: config.hosted.tenantParentDomains,
       },
       "Configuration loaded",
     );

@@ -48,6 +48,7 @@ registerMcpRoutes(app, mcpServerFactory, {
   // shared-auth-server topology in the first place.
   allowParentDomainIssuer:
     config.hosted.enabled && config.hosted.allowParentDomainIssuer,
+  tenantParentDomains: config.hosted.tenantParentDomains,
   serverInfo: { name, version, commit },
 });
 

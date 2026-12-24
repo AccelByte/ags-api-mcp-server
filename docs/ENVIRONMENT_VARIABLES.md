@@ -313,6 +313,13 @@ Hosted mode enables multi-tenant deployment where the AGS base URL is derived fr
 - **Options**: `true`, `false`
 - **Note**: Some AGS deployments share a single OAuth authorization server across subdomain environments — for example, issuer `internal.gamingservices.accelbyte.io` signs tokens for `<env>.internal.gamingservices.accelbyte.io`. Without this flag the issuer check rejects such tokens. Enabling the flag accepts a token only when the derived host is a *strict* subdomain of the issuer host (`endsWith(".${issuerHost}")`); bare suffix matches like `evil-internal.foo` versus `internal.foo` are still rejected, and an issuer that includes a path component is never matched against a parent-domain rule. The JWT signature itself is still verified against the issuer's JWKS. Has no effect when `MCP_VALIDATE_TOKEN_ISSUER=false`, since the issuer check is then skipped entirely.
 
+### `MCP_TENANT_PARENT_DOMAINS`
+- **Description**: Parent domains whose subdomains are tenant hosts (`<namespace>.<parent>`). On a tenant host, a request to `/mcp/<namespace>` is rejected with `403` unless the namespace equals the host's leading label. Other hosts carry no namespace in their name, so any namespace is allowed there
+- **Default**: `prod.gamingservices.accelbyte.io,stage.gamingservices.accelbyte.io,internal.gamingservices.accelbyte.io` (Shared Cloud)
+- **Required**: No
+- **Format**: Comma-separated, case-insensitive. Set to an empty string to bind the namespace to no host
+- **Note**: Only applicable when `MCP_HOSTED=true`. A host matches when it is a strict subdomain of a listed parent, at any depth; the parent itself (for example `prod.gamingservices.accelbyte.io`) does not match. A token whose issuer names a namespace under the host's parent (`https://<parent host>/<namespace>`, presented at `<label>.<parent host>`) must still name the route's namespace. An issuer on the host itself is not read as a namespace, so on other hosts the route namespace is not compared with the token. If Shared Cloud tenants are also served as `<namespace>.<custom domain>`, add that domain here; a custom host that serves a single tenant cannot be bound this way.
+
 **Example**:
 ```bash
 # Enable hosted mode with issuer validation

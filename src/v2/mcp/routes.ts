@@ -25,6 +25,10 @@ import { jsonRPCError, logError, derivePublicResourceBase } from "../utils.js";
 import { getPlaybookVersion } from "./prompts/playbooks.js";
 import { recallSession, rememberSession } from "./session-cache.js";
 import { clientUserAgent, runWithRequestProvenance } from "./provenance.js";
+import {
+  DEFAULT_TENANT_PARENT_DOMAINS,
+  isTenantHost,
+} from "../tenant-hosts.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -119,55 +123,69 @@ function issuerNamespace(
 
 /**
  * Hosted mode: binds the route's `:namespace` to the tenant the request is
- * for. The namespace must equal the derived host's leading label, and a
- * namespaced token issuer must name the same namespace. Otherwise the tools
+ * for. On a tenant host (`<namespace>.<parent>`, a subdomain of one of
+ * `tenantParentDomains`) the namespace must equal the host's leading label.
+ * A namespaced issuer for the host's parent (`https://<parent>/<namespace>`
+ * at `<label>.<parent>`) must name the same namespace. Otherwise the tools
  * would default to one namespace while forwarding another tenant's token.
+ * Other hosts (development, private clouds, custom domains) carry no
+ * namespace, so any namespace is allowed there. An issuer on the host itself
+ * (`https://<host>/<segment>`) is not read as a namespace: there it can name
+ * the namespace the user signed in to, which may legitimately differ from the
+ * one they work on, such as a publisher token used on a game namespace.
  * Runs before the token is verified, so a mismatch never sets `req.auth`.
  */
-const bindRouteNamespace: RequestHandler = (req, res, next) => {
-  const { namespace } = req.params as { namespace?: string };
-  // Invalid syntax is rejected by postHandler, with its own 400.
-  if (!namespace || !NAMESPACE_SYNTAX.test(namespace)) {
-    next();
-    return;
-  }
-
-  const derivedHost = req.ags
-    ? new URL(req.ags.baseUrl).hostname.toLowerCase()
-    : undefined;
-  const token = parseAuthorizationHeader(req.headers.authorization)?.token;
-  const tokenIssuer = token ? extractTokenIssuer(token) : undefined;
-
-  let reason: string | undefined;
-  if (!derivedHost || derivedHost.split(".")[0] !== namespace) {
-    reason = "namespace_host_mismatch";
-  } else if (tokenIssuer) {
-    const named = issuerNamespace(tokenIssuer, derivedHost);
-    if (named !== undefined && named !== namespace) {
-      reason = "namespace_issuer_mismatch";
+const bindRouteNamespace =
+  (tenantParentDomains: readonly string[]): RequestHandler =>
+  (req, res, next) => {
+    const { namespace } = req.params as { namespace?: string };
+    // Invalid syntax is rejected by postHandler, with its own 400.
+    if (!namespace || !NAMESPACE_SYNTAX.test(namespace)) {
+      next();
+      return;
     }
-  }
-  if (!reason) {
-    next();
-    return;
-  }
 
-  securityLog.suspiciousRequest({
-    ip: req.ip,
-    reason,
-    host: derivedHost,
-    tokenIssuer,
-    path: req.path,
-  });
-  res
-    .status(403)
-    .json(
-      jsonRPCError(
-        ProtocolErrorCode.InvalidRequest,
-        "Namespace does not match this host or token",
-      ),
-    );
-};
+    const derivedHost = req.ags
+      ? new URL(req.ags.baseUrl).hostname.toLowerCase()
+      : undefined;
+    const token = parseAuthorizationHeader(req.headers.authorization)?.token;
+    const tokenIssuer = token ? extractTokenIssuer(token) : undefined;
+
+    let reason: string | undefined;
+    if (!derivedHost) {
+      reason = "namespace_host_mismatch";
+    } else if (
+      isTenantHost(derivedHost, tenantParentDomains) &&
+      derivedHost.split(".")[0] !== namespace
+    ) {
+      reason = "namespace_host_mismatch";
+    } else if (tokenIssuer) {
+      const named = issuerNamespace(tokenIssuer, derivedHost);
+      if (named !== undefined && named !== namespace) {
+        reason = "namespace_issuer_mismatch";
+      }
+    }
+    if (!reason) {
+      next();
+      return;
+    }
+
+    securityLog.suspiciousRequest({
+      ip: req.ip,
+      reason,
+      host: derivedHost,
+      tokenIssuer,
+      path: req.path,
+    });
+    res
+      .status(403)
+      .json(
+        jsonRPCError(
+          ProtocolErrorCode.InvalidRequest,
+          "Namespace does not match this host or token",
+        ),
+      );
+  };
 
 export interface McpRequestContext {
   agsBaseUrl: string;
@@ -236,6 +254,13 @@ interface RegisterMcpRoutesOptions {
   allowParentDomainIssuer?: boolean;
 
   /**
+   * Hosted mode: the parent domains whose subdomains carry the namespace as
+   * their leading label. The route namespace is bound to the host only there.
+   * Defaults to Shared Cloud's (`DEFAULT_TENANT_PARENT_DOMAINS`).
+   */
+  tenantParentDomains?: readonly string[];
+
+  /**
    * If provided, `GET <mcpPath>/version.json` returns this
    * {name, version, commit} payload, without `commit` when it is unknown — the
    * only server-identity probe hosted deployments have, whose ingress forwards
@@ -267,6 +292,7 @@ function registerMcpRoutes(
     mcpServerUrl,
     hostedMode = false,
     allowParentDomainIssuer = false,
+    tenantParentDomains = DEFAULT_TENANT_PARENT_DOMAINS,
     serverInfo,
   } = options;
 
@@ -522,7 +548,9 @@ function registerMcpRoutes(
   const routePatterns = [mcpBasePath || "/", `${mcpBasePath}/:namespace`];
 
   // Hosted mode binds the namespace before anything else sees the request.
-  const namespaceBinding = hostedMode ? [bindRouteNamespace] : [];
+  const namespaceBinding = hostedMode
+    ? [bindRouteNamespace(tenantParentDomains)]
+    : [];
 
   routePatterns.forEach((routePattern) => {
     if (enableAuth) {
