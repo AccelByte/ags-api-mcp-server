@@ -11,6 +11,10 @@
 
 - **Requests whose client disconnects are now logged (AFT-1156).** The `Request completed` line is written when the response closes, not when it finishes, so a request whose client disconnects before the response is sent is logged with `statusCode: 499`, `aborted: true`, and whatever its `mcp` object had recorded by then. Before, it wasn't logged at all. Fully sent responses log as before.
 
+### Fixed
+
+- **A very long `search-apis` query can no longer freeze the server (AFT-1183).** In V2, `query` is now limited to 500 characters; a longer one is rejected with an input validation error that names the limit. Search work grows with the number of words and runs on Node's single thread, so nothing else is answered while it runs, and a single query of `a a a …` up to the 10 MB request limit could block every other request, health checks included, for minutes. Real queries are a few words; a 500-character query takes about 30 ms with the bundled specs.
+
 ## v2026.7.3 (2026-12-24)
 
 ### Fixed

@@ -124,13 +124,20 @@ const ApiOperationIdentifierSchema = z.object({
     .describe("Path template (required when apiId is not provided)."),
 });
 
+// Search work grows with the number of words in the query, and it runs on
+// Node's single thread, so nothing else is answered while it runs: an
+// unbounded query could block every other request. Real queries are a few
+// words.
+const MAX_SEARCH_QUERY_LENGTH = 500;
+
 function createSearchApisInputSchema(config: Config) {
   return z.object({
     query: z
       .string()
+      .max(MAX_SEARCH_QUERY_LENGTH)
       .optional()
       .describe(
-        "Text search query to match against API operations (searches in paths, summaries, descriptions, and operation IDs). Case-insensitive.",
+        `Text search query to match against API operations (searches in paths, summaries, descriptions, and operation IDs). Case-insensitive. At most ${MAX_SEARCH_QUERY_LENGTH} characters.`,
       ),
     limit: z
       .number()
